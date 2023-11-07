@@ -7,8 +7,6 @@ class Jogador : public Personagem
 {
 
 protected:
-    Texture texturaPersonagem;
-    Vector2f posicao;
     int vida;
     float poder;
 
