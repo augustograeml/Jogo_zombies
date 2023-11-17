@@ -7,8 +7,13 @@ namespace Estados
 {
     namespace Fases
     {
-        Fase1::Fase1() : Fase(1)
+        Fase1::Fase1() : Fase(1), neve(false)
         {
+            if(get_neve())
+            {
+
+            }
+            
             Textura.loadFromFile("Design/imagens/cenario_op1.jpg");
             shape.setSize(Vector2f(950.f, 950.f));
             shape.setTexture(&Textura);
@@ -27,16 +32,20 @@ namespace Estados
 
         void Fase1::fim_de_jogo()
         {
-            Textura.loadFromFile("Design/imagens/fim_de_jogo1.jpeg");
+            Textura.loadFromFile("Design/imagens/fim_de_jogo2.jpeg");
             shape.setSize(Vector2f(950.f, 950.f));
             shape.setTexture(&Textura);
             shape.setPosition(sf::Vector2f(76.f, -10.f));
             pGG->desenharFundo(&shape);
         }
 
+        bool Fase1::get_neve()
+        {
+            return neve;
+        }
+
         void Fase1::executar()
         {
-
             if (gC.get_sem_inimigos())
             {
                 fim_de_jogo();
