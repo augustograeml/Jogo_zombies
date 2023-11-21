@@ -13,19 +13,13 @@ namespace Estados
         class Menu : public Estado
         {
             protected:
-                Gerenciadores::Gerenciador_Grafico* pGG;
+                static Gerenciadores::Gerenciador_Grafico* pGG;
                 int pos;
                 //o deselecionar é necessario porque como o loop pra rodar o jogo eh rapido pode acontecer de uma opcao ser selecionada duplicada no menu
                 bool selecionado, deselecionado, inicio;
 
-                sf::RectangleShape* botao;
                 sf::Font* fonte;
                 sf::Texture* imagem;
-
-                //Jogo* jogo;
-
-                sf::Vector2i posicao_mouse;
-                sf::Vector2f coordenadas_mouse;
                 
                 vector<string> opcoes;
                 vector<sf::Vector2f> coordenadas;
