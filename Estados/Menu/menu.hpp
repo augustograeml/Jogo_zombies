@@ -8,7 +8,7 @@
 
 namespace Estados
 {
-    namespace Menu
+    namespace Menus
     {
         class Menu : public Estado
         {
@@ -38,8 +38,6 @@ namespace Estados
                 ~Menu();
 
                 //vai ser chamado pra quando for escolher um ou dois jogadores no menu
-                void selecionar_modo();
-                void selecionar_fase();
 
                 void inicializa_valores();
                 void loop_evento();
