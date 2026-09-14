@@ -1,0 +1,26 @@
+name: Memoria e replay
+on:
+  push:
+    branches: [master, melhorias-programacao-avancada]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sanitizadores:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencias
+        run: sudo apt-get update && sudo apt-get install -y g++ make libsfml-dev xvfb xauth
+      - name: Compilar com ASan e UBSan
+        run: make -j4 CXXFLAGS='-std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer' LDFLAGS='-fsanitize=address,undefined' build/replay-combate build/evolucao
+      - name: Verificar memoria e combate
+        env:
+          ALSOFT_DRIVERS: 'null'
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          LSAN_OPTIONS: suppressions=tests/lsan.supp:print_suppressions=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          xvfb-run -a ./build/evolucao
+          xvfb-run -a ./build/replay-combate
