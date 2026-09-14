@@ -23,7 +23,20 @@ ConfiguracaoControles ConfiguracaoControles::carregar() {
         c.personalizado=j.at("personalizado").get<decltype(c.personalizado)>();
         if(j.contains("dispositivos"))c.dispositivos=j.at("dispositivos").get<decltype(c.dispositivos)>();
         if(j.contains("interagir"))c.interagir=j.at("interagir").get<decltype(c.interagir)>();
+        else {
+            // Mapeamentos antigos podem ocupar as novas teclas de interacao.
+            std::set<int> ocupadas;
+            for(const auto& jogador:c.teclas)ocupadas.insert(jogador.begin(),jogador.end());
+            for(auto& tecla:c.interagir) {
+                if(ocupadas.count(tecla)) {
+                    for(int candidata=0;candidata<sf::Keyboard::KeyCount;++candidata)
+                        if(candidata!=sf::Keyboard::Escape && !ocupadas.count(candidata)) {tecla=candidata;break;}
+                }
+                ocupadas.insert(tecla);
+            }
+        }
         if(j.contains("botoes_interagir"))c.botoes_interagir=j.at("botoes_interagir").get<decltype(c.botoes_interagir)>();
+        else for(unsigned n=0;n<2;++n)if(c.botoes[n]==c.botoes_interagir[n])c.botoes_interagir[n]=0;
         c.validar();
     }
     return c;
