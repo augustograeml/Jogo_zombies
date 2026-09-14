@@ -88,6 +88,11 @@ void Fase::desenhar_partida() {
     obstaculos.desenhar(visivel);
     jogadores.desenhar(visivel);
     inimigos.desenhar(visivel);
+    if(num_jogadores==2)for(auto it=jogadores.get_primeiro();it!=nullptr;++it)if(!(*it)->get_vivo()) {
+        auto* j=static_cast<Entidades::Personagens::Jogador*>(*it);
+        sf::Text ajuda(j->get_reanimacoes()>=Recursos::Balanceamento::max_reanimacoes?"Sem reanimacoes":"Aliado caido: segure interagir "+std::to_string(j->get_reanimacao()*100/Recursos::Balanceamento::reanimar_passos)+"%",Interface::fonte_interface(),18);
+        ajuda.setPosition(j->getPosicao());ajuda.setOutlineColor(sf::Color::Black);ajuda.setOutlineThickness(2);pGG->get_Janela()->draw(ajuda);
+    }
     for (auto it = inimigos.get_primeiro(); it != nullptr; ++it) {
         auto* projeteis = static_cast<Entidades::Personagens::Inimigo*>(*it)->get_projeteis();
         if (projeteis) for (auto& p : *projeteis) if (p.get_vivo() && visivel.intersects(p.get_corpo()->getGlobalBounds())) p.desenhar();

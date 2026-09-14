@@ -86,6 +86,20 @@ FimPasso simular(Mundo& m, const Comandos& comandos) {
             }
         }
     }
+    if(m.num_jogadores==2) {
+        for(auto it=jogadores.get_primeiro();it!=nullptr;++it) {
+            auto* caido=static_cast<Entidades::Personagens::Jogador*>(*it);
+            if(caido->get_vivo())continue;
+            if(caido->getPosicao().y>m.limites.top+m.limites.height+600)caido->recuperar_corpo();
+            bool ajudar=false;
+            for(const auto& a:antes)if(auto* j=dynamic_cast<Entidades::Personagens::Jogador*>(a.entidade)) {
+                if(!j->get_vivo() || j==caido || j->get_vida()<a.vida)continue;
+                const auto d=j->getPosicao()-caido->getPosicao();
+                if(comandos[j->eh_jogador2()?1:0].interagir && std::hypot(d.x,d.y)<=Recursos::Balanceamento::distancia_reanimar)ajudar=true;
+            }
+            caido->socorrer(ajudar);
+        }
+    }
     ++sessao.passos;
     for(auto it=jogadores.get_primeiro();it!=nullptr;++it)
         static_cast<Entidades::Personagens::Jogador*>(*it)->set_tempo(static_cast<double>(sessao.passos)/60.0);

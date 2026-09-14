@@ -37,7 +37,7 @@ Json Serializador::salvar(const Entidades::Entidade& e) {
         const auto& a = p->get_animacao();
         const auto& m = p->get_movimento();
         extra = {{"jogador2", p->jogador2}, {"nome", p->nome}, {"tempo", p->tempo},
-                 {"poder", p->poder}, {"leu_fase", p->leu_fase},
+                 {"reanimacoes",p->reanimacoes},{"reanimacao",p->progresso_reanimacao},{"ultimo_apoio",vetor(p->ultimo_apoio)},{"tem_apoio",p->tem_apoio},{"poder", p->poder}, {"leu_fase", p->leu_fase},
                  {"movimento",{{"origem_queda",m.origem_queda},{"queda_ativa",m.queda_ativa},{"gelo",m.gelo},{"tolerancia_salto",m.tolerancia_salto},{"comando_salto",m.comando_salto},{"pulo_pressionado",m.pulo_pressionado}}},
                  {"animacao", {{"correndo",a.correndo},{"quadro",a.quadro},{"passos",a.passos},{"direita",a.direita}}}};
     } else if (auto p = dynamic_cast<const Arqueiro*>(&e)) {
@@ -95,6 +95,10 @@ std::unique_ptr<Entidades::Entidade> Serializador::carregar(const Json& j) {
         p->nome = nome_valido(x.at("nome").get<std::string>());
         p->tempo = numero(x.at("tempo"), 0, 1e12);
         p->poder = static_cast<float>(numero(x.at("poder"), 0, 1000000));
+        p->reanimacoes=inteiro(x.value("reanimacoes",Json(0)),0,Recursos::Balanceamento::max_reanimacoes);
+        p->progresso_reanimacao=inteiro(x.value("reanimacao",Json(0)),0,Recursos::Balanceamento::reanimar_passos-1);
+        p->tem_apoio=x.value("tem_apoio",false);
+        p->ultimo_apoio=x.contains("ultimo_apoio")?vetor(x.at("ultimo_apoio")):pos;
         p->leu_fase = x.at("leu_fase").get<bool>();
         if (x.contains("movimento")) {
             const auto& m=x.at("movimento");

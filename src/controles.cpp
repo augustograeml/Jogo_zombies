@@ -40,11 +40,13 @@ Logica::Comandos ler_controles(bool solo) {
         const auto& t=c.teclas[j];
         auto pressionada=[&](int i){return K::isKeyPressed(static_cast<K::Key>(t[i]));};
         auto& a=comandos[j];a={pressionada(0),pressionada(1),pressionada(2),pressionada(3)};
+        a.interagir=K::isKeyPressed(j==0?K::E:K::RControl);
         if(solo && !c.personalizado[0]) {
             a.esquerda|=K::isKeyPressed(K::Left);a.direita|=K::isKeyPressed(K::Right);
             a.pular|=K::isKeyPressed(K::Up)||K::isKeyPressed(K::Space);a.descer|=K::isKeyPressed(K::Down);
         }
         if(sf::Joystick::isConnected(j)) {
+            a.interagir|=sf::Joystick::isButtonPressed(j,1);
             auto eixo=[&](sf::Joystick::Axis analogico,sf::Joystick::Axis digital) {
                 float v=sf::Joystick::hasAxis(j,analogico)?sf::Joystick::getAxisPosition(j,analogico):0;
                 if(sf::Joystick::hasAxis(j,digital)) {float d=sf::Joystick::getAxisPosition(j,digital);if(std::abs(d)>25)v=d;}

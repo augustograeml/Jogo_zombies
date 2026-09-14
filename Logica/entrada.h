@@ -5,7 +5,7 @@ struct Teclas {
     bool a=false,d=false,w=false,s=false;
     bool esquerda=false,direita=false,cima=false,baixo=false,espaco=false;
 };
-struct Controle { bool esquerda=false, direita=false, pular=false, descer=false; };
+struct Controle { bool esquerda=false, direita=false, pular=false, descer=false, interagir=false; };
 using Comandos = std::array<Controle,2>;
 inline Controle controles(const Teclas& t, bool segundo, bool solo) {
     if(segundo) return {t.esquerda,t.direita,t.cima,t.baixo};

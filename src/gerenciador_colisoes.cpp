@@ -96,6 +96,7 @@ namespace Gerenciadores
         if(!jogadores || !obstaculos) return;
         for(auto jog=jogadores->get_primeiro(); jog!=nullptr; ++jog) {
             auto* jogador=static_cast<Entidades::Personagens::Jogador*>(*jog);
+            if(!jogador->get_vivo())continue;
             jogador->preparar_superficie();
             bool superficie_aplicada=false;
             bool apoio_definido=false;
@@ -148,6 +149,7 @@ namespace Gerenciadores
         Listas::Lista<Entidades::Entidade>::Iterador inim = inimigos->get_primeiro();
         while (jog != nullptr)
         {
+            if(!(*jog)->get_vivo()){jog++;continue;}
             inim = inimigos->get_primeiro();
             while (inim != nullptr)
             {
@@ -157,6 +159,7 @@ namespace Gerenciadores
                     int j = colidiu(*jog, *inim);
                     if(j==4 && descendo) {
                         auto* jogador=static_cast<Entidades::Personagens::Jogador*>(*jog);
+            if(!jogador->get_vivo())continue;
                         const int base=dynamic_cast<Entidades::Personagens::Gigante*>(*inim)?Recursos::Balanceamento::pisao_gigante:Recursos::Balanceamento::pisao_comum;
                         (*inim)->receber_dano(jogador->consumir_dano_queda(base));
                         auto impulso=jogador->getVelocidade(); impulso.y=-3.f;
