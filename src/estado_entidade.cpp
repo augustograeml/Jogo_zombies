@@ -1,3 +1,4 @@
+#include "../Recursos/balanceamento.h"
 #include "../Persistencia/entidades.h"
 #include "../Estados/Fases/fase.h"
 
@@ -16,7 +17,7 @@ Json corpo_a_corpo(const Logica::EstadoCorpo& c) {
 Logica::EstadoCorpo corpo_a_corpo(const Json& c, bool gigante) {
     const int acao=inteiro(c.at("acao"),0,4), alvo=inteiro(c.at("alvo"),-1,2);
     if(alvo==0 || (gigante?acao==1:acao>1)) throw std::runtime_error("Comportamento invalido.");
-    const int limite=acao==2?41:acao==3?11:acao==4?59:0;
+    const int limite=acao==2?Recursos::Balanceamento::preparar_gigante-1:acao==3?Recursos::Balanceamento::golpe_gigante-1:acao==4?Recursos::Balanceamento::recuperar_gigante-1:0;
     const unsigned passos=static_cast<unsigned>(inteiro(c.at("passos"),0,limite));
     if((acao==1 || acao==2 || acao==3) != (alvo!=-1)) throw std::runtime_error("Alvo incoerente.");
     return {static_cast<Logica::AcaoCorpo>(acao),alvo,passos,c.at("direita").get<bool>(),
@@ -118,7 +119,7 @@ std::unique_ptr<Entidades::Entidade> Serializador::carregar(const Json& j) {
             const int alvo=inteiro(c.at("alvo"),-1,2);
             if (alvo==0) throw std::runtime_error("Alvo invalido.");
             p->restaurar_comportamento({static_cast<Logica::AcaoArqueiro>(inteiro(c.at("acao"),0,2)),
-                alvo,static_cast<unsigned>(inteiro(c.at("preparacao"),0,29)),c.at("direita").get<bool>()});
+                alvo,static_cast<unsigned>(inteiro(c.at("preparacao"),0,Recursos::Configuracao::preparacao_arqueiro-1)),c.at("direita").get<bool>()});
         }
         const auto& flechas = x.at("projeteis");
         if (!flechas.is_array() || flechas.size() > 4096) throw std::runtime_error("Lista de flechas invalida.");

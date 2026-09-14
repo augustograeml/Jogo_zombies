@@ -157,7 +157,7 @@ namespace Gerenciadores
                     int j = colidiu(*jog, *inim);
                     if(j==4 && descendo) {
                         auto* jogador=static_cast<Entidades::Personagens::Jogador*>(*jog);
-                        const int base=dynamic_cast<Entidades::Personagens::Gigante*>(*inim)?10:20;
+                        const int base=dynamic_cast<Entidades::Personagens::Gigante*>(*inim)?Recursos::Balanceamento::pisao_gigante:Recursos::Balanceamento::pisao_comum;
                         (*inim)->receber_dano(jogador->consumir_dano_queda(base));
                         auto impulso=jogador->getVelocidade(); impulso.y=-3.f;
                         jogador->setVelocidade(impulso); jogador->set_nochao(false);

@@ -1,3 +1,4 @@
+#include "../Recursos/balanceamento.h"
 #include "../Recursos/escala.h"
 #include "../Logica/entrada.h"
 #include "../Animacao/pose.h"
@@ -23,7 +24,7 @@ namespace Entidades
          jogador2(jog2), leu_fase(false), poder(1), tempo(0.0)
         {
             corpo.setSize(Recursos::Escala::jogador);
-            this->set_vida(20);
+            this->set_vida(Recursos::Balanceamento::vida_jogador);
             if (!jog2)
             {
                 corpo.setFillColor(sf::Color::Green);

@@ -21,7 +21,7 @@ namespace Entidades
 
             this->setSkin("Design/imagens/zumbi_gigante.png");
             corpo.setSize(Recursos::Escala::gigante);
-            this->set_vida(100);
+            this->set_vida(Recursos::Balanceamento::vida_gigante);
         }
 
         Gigante::~Gigante()
