@@ -12,7 +12,7 @@ void Fase::verificar_checkpoint() {
     int regiao=-1;
     for(auto it=jogadores.get_primeiro();it!=nullptr;++it) {
         auto* j=*it;const auto r=j->get_corpo()->getGlobalBounds();
-        const int atual=static_cast<int>(std::max(0.f,r.left-limites.left)/4000);
+        const int atual=Recursos::identificar_regiao(r.left,regioes);
         if(!j->get_vivo() || j->get_vida()<=0 || std::abs(j->getVelocidade().y)>.01f ||
            !gC.existe_solido({r.left,r.top+r.height,r.width,3}))return;
         if(regiao>=0 && regiao!=atual)return;

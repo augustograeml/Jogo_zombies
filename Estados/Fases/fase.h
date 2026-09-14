@@ -17,6 +17,7 @@
 #include "../../Audio/efeitos.h"
 #include "../../Logica/sessao.h"
 #include <random>
+#include "../../Recursos/regioes.h"
 #include "../../Interface/painel.h"
 #include "../../Interface/camera.h"
 
@@ -35,6 +36,7 @@ protected:
     Logica::Sessao sessao;
     Logica::ResultadoPartida resultado;
     Persistencia::Json checkpoint;
+    std::vector<Recursos::Regiao> regioes;
     int regiao_checkpoint=-1;
     std::uint64_t aviso_checkpoint_ate=0; // Apenas apresentacao, nao afeta a partida.
     void verificar_checkpoint();

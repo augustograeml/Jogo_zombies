@@ -23,6 +23,7 @@ namespace Estados::Fases {
 using Persistencia::Json;
 Fase::Fase(int id, bool carregar) : Estado(id), ja_criado(carregar),
     jogador2(id == 7 || id == 9), num_jogadores(jogador2 ? 2 : 1) {
+    regioes=Recursos::regioes(get_numero_fase());
     eventos.assinar(pontuacao);
     eventos.assinar(som);
     gC.set_jogadores(&jogadores);
