@@ -27,6 +27,11 @@ Informações técnicas do projeto:
 
 # Versão refatorada: ranking e retomada completa
 
+A rodada atual inclui campanha solo/dupla, reanimação cooperativa, cura visível,
+câmera suave, avisos de combate e navegação por controle. O ranking anterior foi
+zerado, sem categorias por versão. Veja os controles, regras e testes no
+[guia de jogabilidade](Recursos/JOGABILIDADE.md).
+
 A análise detalhada está no arquivo local `ANALISE_E_MELHORIAS.md`, que não é versionado. As instruções de compilação, uso e testes estão abaixo.
 
 ## Compilar e executar
