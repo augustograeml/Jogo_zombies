@@ -20,7 +20,7 @@ sf::FloatRect Menu::area_opcao(std::size_t i) const {
     if(id==0) return {400,690+62.f*(i-1),224,46};
     if(i==1) return {310,600,170,46};
     if(i==2) return {550,600,170,46};
-    return {427,666,170,46};
+    return {427,666+66.f*(i-3),170,46};
 }
 
 bool Menu::get_jogador2() const { return jogador2; }

@@ -27,14 +27,15 @@ void Nome::selecionar() {
     fase->registrar_resultado(nomes);
     pGE->mensagem.clear();
     // Preserva o avanco da fase 1 para a fase 2 no modo cooperativo original.
-    const auto destino=Estados::apos_resultado(fase->get_vitoria(),fase->get_numero_fase(),quantidade);
-    if (destino==Estados::Tela::Fase2Dupla) {
-        auto proxima = std::make_unique<Fases::Fase2>(9, false);
+    const auto destino=Estados::apos_resultado(fase->get_vitoria(),fase->get_numero_fase(),quantidade,fase->get_campanha());
+    if (destino==Estados::Tela::Fase2Dupla || destino==Estados::Tela::Fase2Solo) {
+        auto proxima = std::make_unique<Fases::Fase2>(8+quantidade-1, false);
         if(fase->get_assistida()) proxima->marcar_assistida();
+        proxima->definir_campanha(true);
         proxima->continuar_sessao(fase->get_passos_sessao());
         proxima->salvar();
         pGE->adicionar_estado(proxima.get()); proxima.release();
-        pGE->set_estado_atual(Estados::Tela::Fase2Dupla);
+        pGE->set_estado_atual(destino);
     } else {
         pGE->set_estado_atual(destino);
         if (!fase->get_vitoria()) pGE->mensagem = "Nome salvo. Pontos positivos disputam o ranking de pontos (tecla P).";
