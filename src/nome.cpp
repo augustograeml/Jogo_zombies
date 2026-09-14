@@ -26,11 +26,12 @@ void Nome::selecionar() {
     if (nomes.size() != static_cast<std::size_t>(quantidade)) return;
     fase->registrar_resultado(nomes);
     pGE->mensagem.clear();
-    // Preserva o avanco da fase 1 para a fase 2 no modo cooperativo original.
+    // A campanha avanca em solo e dupla, preservando a elegibilidade da tentativa.
     const auto destino=Estados::apos_resultado(fase->get_vitoria(),fase->get_numero_fase(),quantidade,fase->get_campanha());
     if (destino==Estados::Tela::Fase2Dupla || destino==Estados::Tela::Fase2Solo) {
         auto proxima = std::make_unique<Fases::Fase2>(8+quantidade-1, false);
         if(fase->get_assistida()) proxima->marcar_assistida();
+        if(!fase->get_ranking_atual()) proxima->marcar_partida_anterior();
         proxima->definir_campanha(true);
         proxima->continuar_sessao(fase->get_passos_sessao());
         proxima->salvar();
@@ -38,14 +39,17 @@ void Nome::selecionar() {
         pGE->set_estado_atual(destino);
     } else {
         pGE->set_estado_atual(destino);
-        if (!fase->get_vitoria()) pGE->mensagem = "Nome salvo. Pontos positivos disputam o ranking de pontos (tecla P).";
+        if (!fase->get_vitoria()) pGE->mensagem = fase->get_assistida() || !fase->get_ranking_atual()
+            ? "Nome salvo. Esta tentativa nao participa dos rankings."
+            : "Nome salvo. Pontos positivos disputam o ranking de pontos (tecla P).";
     }
 }
 void Nome::tratar_evento(const sf::Event& evento) {
     const std::string alfabeto="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ";
     if(evento.type==sf::Event::JoystickMoved && (evento.joystickMove.axis==sf::Joystick::X || evento.joystickMove.axis==sf::Joystick::PovX)) {
         int sentido=evento.joystickMove.position>50?1:evento.joystickMove.position<-50?-1:0;
-        if(sentido && sentido!=eixo_pad)letra_pad=(letra_pad+sentido+alfabeto.size())%alfabeto.size();eixo_pad=sentido;return;
+        if(sentido && sentido!=eixo_pad)letra_pad=(letra_pad+sentido+alfabeto.size())%alfabeto.size();
+        eixo_pad=sentido;return;
     }
     if(evento.type==sf::Event::JoystickButtonPressed) {
         const auto b=evento.joystickButton.button;
@@ -92,7 +96,8 @@ void Nome::executar() {
     Interface::Tema::painel(*pGG->get_Janela(),{130,460,760,75});
     sf::Text campo(entrada + "_", Interface::fonte_interface(), 32); campo.setPosition(150, 480);
     sf::Text resultado("Pontuacao da equipe: " + std::to_string(fase ? fase->get_pontos() : 0) +
-        (fase && fase->get_assistida()?" | Tentativa assistida: fora dos rankings.":venceu ? " | Tempo de conclusao registrado." : " | Pontos positivos entram no ranking."), Interface::fonte_interface(), 20);
+        (fase && !fase->get_ranking_atual()?" | Partida anterior: fora dos rankings.":
+         fase && fase->get_assistida()?" | Tentativa assistida: fora dos rankings.":venceu ? " | Tempo de conclusao registrado." : " | Pontos positivos entram no ranking."), Interface::fonte_interface(), 20);
     resultado.setPosition(130, 250);
     sf::Text ajuda("Esc: menu | Continuar recupera o resultado pendente", Interface::fonte_interface(), 20);
     if(fase && fase->pode_recuperar_checkpoint())

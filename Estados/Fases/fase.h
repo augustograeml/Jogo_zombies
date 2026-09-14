@@ -70,6 +70,8 @@ public:
     bool get_campanha() const { return resultado.campanha; }
     void definir_campanha(bool valor) {resultado.campanha=valor;}
     bool get_assistida() const { return resultado.assistida; }
+    bool get_ranking_atual() const { return resultado.ranking_atual; }
+    void marcar_partida_anterior() { resultado.ranking_atual=false; }
     void marcar_assistida() { resultado.assistida=true; }
     void recuperar_checkpoint();
     bool get_nomes_confirmados() const { return resultado.nomes_confirmados; }
