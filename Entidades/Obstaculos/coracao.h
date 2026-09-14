@@ -13,7 +13,8 @@ namespace Entidades
             private:
                 int cura;
             public:
-                Coracao(Vector2f pos = Vector2f(0.f, 0.f));
+                Coracao(Vector2f pos = Vector2f(0.f, 0.f), int quantidade=20);
+                void desenhar() override;
                 ~Coracao();
 
                 int get_cura() {return cura;}

@@ -33,7 +33,7 @@ void ConstrutorCenario::obstaculos(const std::string& caminho, Listas::ListaEnti
             switch (tipo) {
                 case '0': obstaculos.incluir(new Neve(pos)); break;
                 case '5': obstaculos.incluir(assentar(new Espinho(pos),pos)); break;
-                case '6': obstaculos.incluir(assentar(new Coracao(pos),pos)); break;
+                case '6': obstaculos.incluir(assentar(new Coracao(pos,((x+y)%4==0)?Recursos::Balanceamento::cura_pequena:Recursos::Balanceamento::cura_grande),pos)); break;
                 case '7': obstaculos.incluir(new Musgo(pos)); break;
                 case '8': obstaculos.incluir(assentar(new Caixa(pos),pos)); break;
                 default: break;
