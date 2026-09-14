@@ -3,6 +3,7 @@
 #include "../Recursos/catalogo.h"
 #include "../Logica/mundo.h"
 #include "../Logica/objetivo.h"
+#include "../Interface/ameacas.h"
 #include "../Interface/preferencias.h"
 #include "../Recursos/plataforma.h"
 #include "../Persistencia/mundo.h"
@@ -88,6 +89,29 @@ void Fase::desenhar_partida() {
     obstaculos.desenhar(visivel);
     jogadores.desenhar(visivel);
     inimigos.desenhar(visivel);
+    for(auto it=inimigos.get_primeiro();it!=nullptr;++it) if((*it)->get_vivo()) {
+        auto* gigante=dynamic_cast<Entidades::Personagens::Gigante*>(*it);
+        if(gigante && visivel.intersects(gigante->get_corpo()->getGlobalBounds())) {
+            const auto r=gigante->get_corpo()->getGlobalBounds();
+            const auto acao=gigante->get_comportamento().acao;
+            sf::RectangleShape barra({r.width*std::clamp(gigante->get_vida()/float(Recursos::Balanceamento::vida_gigante),0.f,1.f),6});
+            barra.setPosition(r.left,r.top-12);barra.setFillColor({176,75,60});pGG->get_Janela()->draw(barra);
+            std::string aviso=acao==Logica::AcaoCorpo::Preparando?"PREPARANDO":acao==Logica::AcaoCorpo::Golpe?"ATAQUE":acao==Logica::AcaoCorpo::Recuperando?"VULNERAVEL":"GIGANTE";
+            sf::Text t(aviso,Interface::fonte_interface(),13);t.setPosition(r.left,r.top-31);t.setOutlineThickness(1);t.setOutlineColor(sf::Color::Black);pGG->get_Janela()->draw(t);
+        }
+    }
+    for(auto it=inimigos.get_primeiro();it!=nullptr;++it) {
+        auto* fs=static_cast<Entidades::Personagens::Inimigo*>(*it)->get_projeteis();if(!fs)continue;
+        for(auto& f:*fs)if(f.get_vivo() && !visivel.intersects(f.get_corpo()->getGlobalBounds()))
+            for(auto j=jogadores.get_primeiro();j!=nullptr;++j) if((*j)->get_vivo() && visivel.intersects((*j)->get_corpo()->getGlobalBounds()) &&
+                Interface::flecha_ameaca(f.get_corpo()->getGlobalBounds(),f.getVelocidade(),(*j)->get_corpo()->getGlobalBounds(),(*j)->getVelocidade())) {
+                const auto fp=f.getPosicao(),jp=(*j)->getPosicao();
+                if(gC.existe_solido({std::min(fp.x,jp.x),fp.y,std::abs(fp.x-jp.x),5}))continue;
+                sf::Text aviso(fp.x<jp.x?"< FLECHA":"FLECHA >",Interface::fonte_interface(),18);
+                aviso.setFillColor({240,160,120});aviso.setOutlineThickness(2);aviso.setOutlineColor(sf::Color::Black);
+                aviso.setPosition(fp.x<jp.x?canto.x+8:canto.x+camera.getSize().x-90,std::clamp(fp.y,canto.y+20,canto.y+camera.getSize().y-30));pGG->get_Janela()->draw(aviso);
+            }
+    }
     if(num_jogadores==2)for(auto it=jogadores.get_primeiro();it!=nullptr;++it)if(!(*it)->get_vivo()) {
         auto* j=static_cast<Entidades::Personagens::Jogador*>(*it);
         sf::Text ajuda(j->get_reanimacoes()>=Recursos::Balanceamento::max_reanimacoes?"Sem reanimacoes":"Aliado caido: segure interagir "+std::to_string(j->get_reanimacao()*100/Recursos::Balanceamento::reanimar_passos)+"%",Interface::fonte_interface(),18);
