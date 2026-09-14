@@ -42,6 +42,20 @@ void Nome::selecionar() {
     }
 }
 void Nome::tratar_evento(const sf::Event& evento) {
+    const std::string alfabeto="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ";
+    if(evento.type==sf::Event::JoystickMoved && (evento.joystickMove.axis==sf::Joystick::X || evento.joystickMove.axis==sf::Joystick::PovX)) {
+        int sentido=evento.joystickMove.position>50?1:evento.joystickMove.position<-50?-1:0;
+        if(sentido && sentido!=eixo_pad)letra_pad=(letra_pad+sentido+alfabeto.size())%alfabeto.size();eixo_pad=sentido;return;
+    }
+    if(evento.type==sf::Event::JoystickButtonPressed) {
+        const auto b=evento.joystickButton.button;
+        if(b==0 && entrada.getSize()<20)entrada+=alfabeto[letra_pad];
+        if(b==1 && !entrada.isEmpty())entrada.erase(entrada.getSize()-1);
+        if(b==7)selecionar();
+        if(b==6){sf::Event recuperar{};recuperar.type=sf::Event::KeyPressed;recuperar.key.code=sf::Keyboard::F2;tratar_evento(recuperar);}
+        if(b==3)pGE->set_estado_atual(Estados::Tela::Principal);
+        return;
+    }
     if(evento.type==sf::Event::KeyPressed && evento.key.code==sf::Keyboard::F2) {
         auto* fase=dynamic_cast<Fases::Fase*>(pGE->get_estado(pGE->get_fase()));
         if(fase && fase->pode_recuperar_checkpoint()) {
@@ -84,6 +98,8 @@ void Nome::executar() {
     if(fase && fase->pode_recuperar_checkpoint())
         ajuda.setString("F2: recuperar checkpoint (fora dos rankings) | Esc: menu");
     ajuda.setPosition(130, 650);
+    sf::Text pad("Controle: letra ["+std::string(1,std::string("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ")[letra_pad])+"] | Eixo: escolher | B1: inserir | B2: apagar | Start: confirmar",Interface::fonte_interface(),18);
+    pad.setPosition(130,585);Interface::aplicar_texto(pad,770);pGG->get_Janela()->draw(pad);
     for (auto* texto : {&titulo, &instrucao, &campo, &ajuda, &resultado}) {
         Interface::aplicar_texto(*texto,770);
         texto->setFillColor(Interface::Tema::tinta());

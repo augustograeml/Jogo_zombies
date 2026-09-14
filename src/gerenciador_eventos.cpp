@@ -1,3 +1,5 @@
+#include "../Interface/controles.h"
+#include "../Estados/Menus/pause.h"
 #include "../Gerenciadores/gerenciador_eventos.h"
 #include "../Gerenciadores/gerenciador_estados.h"
 #include "../Observers/observer.h"
@@ -33,7 +35,13 @@ bool Gerenciador_Eventos::processar_evento(const sf::Event& evento) {
     if(evento.type==sf::Event::Resized) { pGrafico->resetarCamera(); return false; }
     const int anterior = estados->get_estado_atual();
     try {
-        if (auto* estado = estados->get_estado(anterior)) estado->tratar_evento(evento);
+        if (auto* estado = estados->get_estado(anterior)) {
+            auto* pausa=dynamic_cast<Estados::Menus::Pause*>(estado);
+            if(!Estados::eh_fase(anterior) && anterior!=Estados::codigo(Estados::Tela::Nome) && !(pausa && pausa->capturando_controle())) {
+                if(auto convertido=Interface::evento_menu(evento))estado->tratar_evento(*convertido);
+                else estado->tratar_evento(evento);
+            }else estado->tratar_evento(evento);
+        }
     } catch (const std::exception& erro) { estados->mensagem = erro.what(); }
     // Um Enter nao pode ativar tambem a proxima tela no mesmo ciclo.
     return estados->get_estado_atual() != anterior;

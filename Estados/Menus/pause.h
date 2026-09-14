@@ -31,6 +31,7 @@ namespace Estados
                 //tamanhos para fonte pq cada palavra tem um tamanho de fonte diferente
                 vector<size_t> tamanhos; 
             public:
+                bool capturando_controle() const {return controles_abertos && controles.capturando();}
                 Pause(int id);
                 ~Pause();
 

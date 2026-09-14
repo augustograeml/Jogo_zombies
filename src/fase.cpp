@@ -66,6 +66,7 @@ void Fase::ao_entrar() {
 }
 void Fase::tratar_evento(const sf::Event& evento) {
     if ((evento.type == sf::Event::KeyPressed && evento.key.code == sf::Keyboard::Escape) ||
+        (evento.type==sf::Event::JoystickButtonPressed && evento.joystickButton.button==7) ||
         evento.type == sf::Event::LostFocus) pGE->set_estado_atual(Estados::Tela::Pausa);
 }
 void Fase::executar_comum() {
