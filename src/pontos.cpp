@@ -18,6 +18,7 @@ std::vector<ResultadoPontos> RepositorioPontos::ler() const {
     if (j.at("formato") != "zombies-ranking-pontos" || inteiro(j.at("versao"), 1, 1) != 1 ||
         !j.at("resultados").is_array() || j.at("resultados").size() > 10000)
         throw std::runtime_error("Ranking de pontos invalido.");
+    if(j.value("ciclo",std::string{})!="nova-jornada") return {};
     std::vector<ResultadoPontos> resultados;
     for (const auto& item : j.at("resultados")) {
         ResultadoPontos r;
@@ -59,6 +60,6 @@ void RepositorioPontos::registrar(const ResultadoPontos& resultado) {
     for (const auto& r : resultados)
         lista.push_back({{"id", r.id}, {"fase", r.fase}, {"jogadores", r.jogadores}, {"nomes", r.nomes},
                          {"pontos", r.pontos}, {"segundos", r.segundos}, {"vitoria", r.vitoria}});
-    escrever_json(caminho, {{"formato", "zombies-ranking-pontos"}, {"versao", 1}, {"resultados", lista}});
+    escrever_json(caminho, {{"ciclo","nova-jornada"},{"formato", "zombies-ranking-pontos"}, {"versao", 1}, {"resultados", lista}});
 }
 }

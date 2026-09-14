@@ -20,6 +20,7 @@ std::vector<Resultado> RepositorioRanking::ler() const {
     if (std::filesystem::exists(caminho)) {
         const auto dados = ler_json(caminho);
         if (inteiro(dados.at("versao"), 1, 1) != 1) throw std::runtime_error("Ranking incompativel.");
+        if(dados.value("ciclo",std::string{})!="nova-jornada") return {};
         const auto& lista = dados.at("resultados");
         if (!lista.is_array() || lista.size() > 10000) throw std::runtime_error("Ranking muito grande.");
         for (const auto& j : lista) {
@@ -28,32 +29,6 @@ std::vector<Resultado> RepositorioRanking::ler() const {
                         numero(j.at("segundos"), 0, 1e12)};
             validar(r);
             resultados.push_back(std::move(r));
-        }
-    } else {
-        // O formato anterior nao informa o modo: seus registros entram no solo.
-        for (int fase = 1; fase <= 2; ++fase) {
-            auto pasta = legados;
-            if (legados == std::filesystem::path("Design/imagens")) pasta=Recursos::caminho("Design/imagens");
-            std::ifstream arquivo(pasta / ("rankingfase" + std::to_string(fase) + ".txt"));
-            std::string linha;
-            std::size_t indice = 0;
-            while (std::getline(arquivo, linha)) {
-                ++indice;
-                if (indice > 10000) throw std::runtime_error("Ranking legado muito grande.");
-                try {
-                    const auto separador = linha.rfind(".....");
-                    if (separador == std::string::npos) continue;
-                    const auto valor = linha.substr(separador + 5);
-                    std::size_t fim = 0;
-                    const double tempo = std::stod(valor, &fim);
-                    if (fim >= valor.size() || valor[fim] != 's' ||
-                        valor.find_first_not_of(" \t\r", fim + 1) != std::string::npos) continue;
-                    Resultado r{"legado-" + std::to_string(fase) + "-" + std::to_string(indice),
-                                fase, 1, {nome_valido(linha.substr(0, separador))}, tempo};
-                    validar(r);
-                    resultados.push_back(std::move(r));
-                } catch (const std::exception&) { /* Linhas antigas invalidas nao viram pontuacoes. */ }
-            }
         }
     }
     return resultados;
@@ -76,7 +51,7 @@ void RepositorioRanking::registrar(const Resultado& resultado) {
     for (const auto& r : resultados) if (r.id == resultado.id) return;
     if (resultados.size() >= 10000) throw std::runtime_error("Ranking atingiu o limite de registros.");
     resultados.push_back(resultado);
-    Json dados = {{"versao", 1}, {"resultados", Json::array()}};
+    Json dados = {{"ciclo","nova-jornada"},{"versao", 1}, {"resultados", Json::array()}};
     for (const auto& r : resultados)
         dados["resultados"].push_back({{"id", r.id}, {"fase", r.fase}, {"jogadores", r.jogadores},
                                       {"nomes", r.nomes}, {"segundos", r.segundos}});

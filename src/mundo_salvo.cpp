@@ -46,7 +46,7 @@ Json capturar_mundo(Logica::Mundo& m) {
             {"passos", sessao.passos}, {"passos_anteriores", sessao.passos_anteriores},
             {"acumulador", sessao.acumulador}, {"partida_id", partida_id},
             {"finalizada", resultado.finalizada}, {"vitoria", resultado.vitoria}, {"ranking_registrado", resultado.ranking_registrado},
-            {"assistida",resultado.assistida}, {"nomes_confirmados", resultado.nomes_confirmados}, {"pontos", pontuacao.pontos()},
+            {"ranking_nova_jornada",resultado.ranking_atual},{"assistida",resultado.assistida}, {"nomes_confirmados", resultado.nomes_confirmados}, {"pontos", pontuacao.pontos()},
             {"aleatorio", aleatorio.str()},
             {"jogadores", salvar_lista(jogadores)}, {"inimigos", salvar_lista(inimigos)},
             {"obstaculos", salvar_lista(obstaculos)}};
@@ -76,6 +76,7 @@ void restaurar_mundo(Logica::Mundo& m, const Json& dados) {
         const bool terminou = j.at("finalizada").get<bool>();
         const bool venceu = j.at("vitoria").get<bool>();
         const bool registrado = j.at("ranking_registrado").get<bool>();
+        const bool ranking_atual=j.value("ranking_nova_jornada",false);
         const bool assistida=j.value("assistida",false);
         const bool confirmados = j.value("nomes_confirmados", registrado);
         if ((venceu && !terminou) || (registrado && (!venceu || !confirmados)) || (confirmados && !terminou))
@@ -109,6 +110,7 @@ void restaurar_mundo(Logica::Mundo& m, const Json& dados) {
         resultado.ranking_registrado = registrado;
         resultado.nomes_confirmados = confirmados;
         resultado.assistida = assistida;
+        resultado.ranking_atual=ranking_atual;
         Persistencia::motor() = novo_motor;
         motor_fase = novo_motor;
     } catch (...) { Persistencia::motor() = motor_anterior; throw; }
