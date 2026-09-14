@@ -19,6 +19,8 @@ namespace Listas
             ~ListaEntidade();
             void limpar() { LEs.limpar(); }
             void trocar(ListaEntidade& outra) noexcept { LEs.trocar(outra.LEs); }
+            void incluir(std::unique_ptr<Entidades::Entidade> e) { LEs.incluir(std::move(e)); }
+            // Adota o ponteiro; usar unique_ptr em codigo novo.
             void incluir(Entidades::Entidade* pE);
             void remover(Entidades::Entidade *pE);
             static ListaEntidade* get_instancia_inimigos();

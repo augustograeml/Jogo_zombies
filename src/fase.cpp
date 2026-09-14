@@ -35,10 +35,10 @@ Fase::Fase(int id, bool carregar) : Estado(id), ja_criado(carregar),
 }
 void Fase::criar_jogadores() {
     // Insercao invertida mantem jogador 1 como primeiro elemento.
-    if (jogador2) jogadores.incluir(new Entidades::Personagens::Jogador({150, 50}, {0, 0}, true));
-    auto* primeiro=new Entidades::Personagens::Jogador({80, 50}, {0, 0}, false);
+    if (jogador2) jogadores.incluir(std::make_unique<Entidades::Personagens::Jogador>(sf::Vector2f(150,50),sf::Vector2f(0,0),true));
+    auto primeiro=std::make_unique<Entidades::Personagens::Jogador>(sf::Vector2f(80,50),sf::Vector2f(0,0),false);
     primeiro->set_controles_solo(num_jogadores==1);
-    jogadores.incluir(primeiro);
+    jogadores.incluir(std::move(primeiro));
 }
 void Fase::criar_inimigos(std::string caminho) { ConstrutorCenario::inimigos(caminho, inimigos); }
 void Fase::criar_cenario(std::string caminho) {

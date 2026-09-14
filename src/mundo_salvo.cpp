@@ -28,8 +28,7 @@ void carregar_lista(const Json& dados, Listas::ListaEntidade& lista, int grupo) 
         const bool obstaculo = dynamic_cast<Entidades::Obstaculos::Obstaculo*>(entidade.get()) != nullptr;
         if ((grupo == 0 && !jogador) || (grupo == 1 && !inimigo) || (grupo == 2 && !obstaculo))
             throw std::runtime_error("Entidade na lista errada.");
-        lista.incluir(entidade.get());
-        entidade.release();
+        lista.incluir(std::move(entidade));
     }
 }
 }

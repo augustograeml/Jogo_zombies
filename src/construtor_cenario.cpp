@@ -4,7 +4,7 @@
 namespace Estados::Fases {
 namespace {
 // Marcador representa a celula imediatamente acima do apoio, nao o topo da cabeca.
-Entidades::Entidade* assentar(Entidades::Entidade* e,sf::Vector2f celula) {
+std::unique_ptr<Entidades::Entidade> assentar(std::unique_ptr<Entidades::Entidade> e,sf::Vector2f celula) {
     const auto t=e->get_corpo()->getSize();
     e->Entidades::Entidade::setPosicao({celula.x+(TAM-t.x)/2,celula.y+TAM-t.y});
     return e;
@@ -16,9 +16,9 @@ void ConstrutorCenario::inimigos(const std::string& caminho, Listas::ListaEntida
         int x = 0;
         for (char tipo : linha) {
             const sf::Vector2f pos(x++ * TAM, y * TAM);
-            if (tipo == '3') inimigos.incluir(assentar(new Entidades::Personagens::Zumbi(pos, {0, 0}),pos));
-            if (tipo == '4') inimigos.incluir(assentar(new Entidades::Personagens::Arqueiro(pos, {0, 0}),pos));
-            if (tipo == '9') inimigos.incluir(assentar(new Entidades::Personagens::Gigante(pos, {0, 0}),pos));
+            if (tipo == '3') inimigos.incluir(assentar(std::make_unique<Entidades::Personagens::Zumbi>(pos, sf::Vector2f(0,0)),pos));
+            if (tipo == '4') inimigos.incluir(assentar(std::make_unique<Entidades::Personagens::Arqueiro>(pos, sf::Vector2f(0,0)),pos));
+            if (tipo == '9') inimigos.incluir(assentar(std::make_unique<Entidades::Personagens::Gigante>(pos, sf::Vector2f(0,0)),pos));
         }
         ++y;
     }
@@ -31,11 +31,11 @@ void ConstrutorCenario::obstaculos(const std::string& caminho, Listas::ListaEnti
             const sf::Vector2f pos(x++ * TAM, y * TAM);
             using namespace Entidades::Obstaculos;
             switch (tipo) {
-                case '0': obstaculos.incluir(new Neve(pos)); break;
-                case '5': obstaculos.incluir(assentar(new Espinho(pos),pos)); break;
-                case '6': obstaculos.incluir(assentar(new Coracao(pos,((x+y)%4==0)?Recursos::Balanceamento::cura_pequena:Recursos::Balanceamento::cura_grande),pos)); break;
-                case '7': obstaculos.incluir(new Musgo(pos)); break;
-                case '8': obstaculos.incluir(assentar(new Caixa(pos),pos)); break;
+                case '0': obstaculos.incluir(std::make_unique<Neve>(pos)); break;
+                case '5': obstaculos.incluir(assentar(std::make_unique<Espinho>(pos),pos)); break;
+                case '6': obstaculos.incluir(assentar(std::make_unique<Coracao>(pos,((x+y)%4==0)?Recursos::Balanceamento::cura_pequena:Recursos::Balanceamento::cura_grande),pos)); break;
+                case '7': obstaculos.incluir(std::make_unique<Musgo>(pos)); break;
+                case '8': obstaculos.incluir(assentar(std::make_unique<Caixa>(pos),pos)); break;
                 default: break;
             }
         }

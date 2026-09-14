@@ -2,6 +2,7 @@
 
 #pragma once
 #include <utility>
+#include <memory>
 
 namespace Listas
 {
@@ -13,7 +14,7 @@ namespace Listas
         class Elemento
         {
         private:
-            TE* pinfo;
+            std::unique_ptr<TE> pinfo;
             Elemento<TE>* pProx;
         public:
             Elemento():
@@ -24,14 +25,13 @@ namespace Listas
             }
             ~Elemento()
             {
-                if (pinfo)
-                    delete pinfo;
+
                 pProx = nullptr;
             }
-            TE* get_pinfo() { return pinfo; }
+            TE* get_pinfo() { return pinfo.get(); }
             Elemento<TE>* get_pProx() { return pProx; }
 
-            void set_pinfo(TE* pi) { if (pi) { pinfo = pi; } }
+            void set_pinfo(std::unique_ptr<TE> pi) { pinfo=std::move(pi); }
             void set_pProx(Elemento<TE>* pP) { pProx = pP; }
         };
         private:
@@ -71,45 +71,22 @@ namespace Listas
             {
                 return tamanho;
             }
-           void incluir(TL* elem)
+           void incluir(std::unique_ptr<TL> elem)
             {
                 if (!elem)
                     return;
                 Elemento<TL>* aux = new Elemento<TL>();
                 if (aux)
                 {
-                    aux->set_pinfo(elem);
+                    aux->set_pinfo(std::move(elem));
                     aux->set_pProx(pPrimeiro);
                     pPrimeiro = aux;
                     tamanho++;
                 }
             }
             
-            /*void remover(TL *elem)
-            {
-                Elemento<TL>* aux = pPrimeiro;
-                Elemento<TL>* anterior = nullptr;
-
-                while(aux != nullptr)
-                {
-                    if(aux->get_pinfo() == elem)
-                    {
-                        if(elem == pPrimeiro->get_pinfo())
-                        {
-                        pPrimeiro = aux->get_pProx();
-                        }
-                        else 
-                        {
-                            anterior->set_pProx(aux->get_pProx());
-                        }
-                        tamanho--;
-                        return;
-                    }
-                    anterior = aux;
-                    aux = aux->get_pProx();
-                }
-                
-            }*/
+            // Compatibilidade: transfere posse. Iteradores sempre devolvem referencias sem posse.
+            void incluir(TL* elem) { incluir(std::unique_ptr<TL>(elem)); }
             void remover(TL *elem) 
             {
                     Elemento<TL>* aux = pPrimeiro;
