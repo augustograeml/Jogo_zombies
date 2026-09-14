@@ -19,7 +19,8 @@ inline std::vector<Regiao> regioes(int fase) {
            (!resultado.empty() && r.inicio!=resultado.back().fim))throw std::runtime_error("Regiao invalida.");
         resultado.push_back(r);
     }
-    if(resultado.empty())throw std::runtime_error("Mapa sem regioes.");return resultado;
+    if(resultado.empty())throw std::runtime_error("Mapa sem regioes.");
+    return resultado;
 }
 inline int identificar_regiao(float x,const std::vector<Regiao>& regioes) {
     for(const auto& r:regioes)if(x>=r.inicio && x<r.fim)return r.id;
