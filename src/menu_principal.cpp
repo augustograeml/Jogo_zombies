@@ -36,6 +36,8 @@ void Menu_Principal::atualizar_slots() {
             Interface::formatar_tempo(r.segundos) + (r.finalizada?" - encerrada":"");
         else t += r.existe ? "arquivo invalido" : "vazio";
         if (r.backup_disponivel) t += escolhendo_destino ? " [copia anterior]" : " [R: recuperar anterior]";
+        if(r.valido)t+="\n"+std::string(r.campanha?"Campanha":"Fase avulsa")+" | "+std::to_string(r.pontos)+" pontos | Checkpoint: "+
+            (r.checkpoint<0?"nenhum":std::to_string(r.checkpoint+1))+(r.assistida?" | assistida":"");
         resumos.push_back(t);
     }
 }
@@ -49,7 +51,7 @@ void Menu_Principal::executar() {
         const bool atual=static_cast<int>(i+1)==(escolhendo_destino?destino_novo:Persistencia::Slots::instancia().selecionado());
         sf::RectangleShape cartao({840,82}); cartao.setPosition(92,350+100*i);
         cartao.setFillColor(atual?Interface::Tema::acento():Interface::Tema::fundo()); janela->draw(cartao);
-        sf::Text t((atual?"> ":"  ")+resumos[i],fonte_slots,18); t.setPosition(110,376+100*i);
+        sf::Text t((atual?"> ":"  ")+resumos[i],fonte_slots,18); t.setPosition(110,366+100*i);
         t.setFillColor(atual?sf::Color(16,23,21):Interface::Tema::tinta());
         Interface::aplicar_texto(t,800);
         if(atual) t.setFillColor(sf::Color(16,23,21));

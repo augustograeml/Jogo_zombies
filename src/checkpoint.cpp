@@ -76,3 +76,14 @@ void Fase::recuperar_checkpoint() {
     pGE->mensagem="Checkpoint recuperado. Tentativa assistida, fora dos rankings.";
 }
 }
+
+namespace Estados::Fases {
+std::string Fase::resumo_progresso() {
+    float x=limites.left+limites.width;
+    for(auto it=jogadores.get_primeiro();it!=nullptr;++it)if((*it)->get_vivo())x=std::min(x,(*it)->getPosicao().x);
+    const int regiao=Recursos::identificar_regiao(x,regioes);
+    return "Regiao "+std::to_string(regiao+1)+" / "+std::to_string(regioes.size())+": "+regioes[regiao].nome+
+        "\nCheckpoint: "+(regiao_checkpoint<0?"ainda nao salvo":regioes.at(std::min(regiao_checkpoint,int(regioes.size()-1))).nome)+
+        (resultado.assistida?" | Assistida (sem ranking)":resultado.ranking_atual?" | Competitiva":" | Partida anterior (sem ranking)");
+}
+}

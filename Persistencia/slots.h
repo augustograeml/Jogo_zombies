@@ -8,7 +8,8 @@ struct ResumoSlot {
     bool existe = false, valido = false, backup_disponivel = false;
     int fase = 0, jogadores = 0;
     double segundos = 0;
-    bool finalizada = false;
+    bool finalizada = false, assistida=false, campanha=false;
+    int checkpoint=-1,pontos=0;
     std::string erro;
 };
 // Singleton intencional: todos os menus e a partida compartilham o slot selecionado.

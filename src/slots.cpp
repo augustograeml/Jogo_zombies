@@ -68,7 +68,8 @@ std::vector<ResumoSlot> Slots::listar() const {
                 auto j = ler_json(caminho(i)); validar(j);
                 r.valido = true; r.fase = j.at("fase"); r.jogadores = j.at("numero_jogadores");
                 r.segundos = (numero(j.at("passos"), 0, 6e13) + numero(j.value("passos_anteriores", Json(0)), 0, 6e13)) / 60.;
-                r.finalizada = j.at("finalizada");
+                r.finalizada = j.at("finalizada");r.assistida=j.value("assistida",false);r.campanha=j.value("campanha",false);
+                r.checkpoint=j.value("regiao_checkpoint",-1);r.pontos=j.value("pontos",0);
             }
         } catch (const std::exception& e) { r.erro = e.what(); }
         try { auto j = ler_json(caminho(i).string() + ".bak"); validar(j); r.backup_disponivel = true; }

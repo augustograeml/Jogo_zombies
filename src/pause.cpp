@@ -76,6 +76,10 @@ void Pause::mostrar_menu() {
     Interface::Tema::titulo(janela,"PAUSA",125,86);
     Interface::Tema::botao(janela,{320,440,384,60},"Continuar",pos==1,26);
     Interface::Tema::botao(janela,{320,535,384,60},"Menu",pos==2,26);
+    if(auto* fase=dynamic_cast<Fases::Fase*>(pGE->get_estado(pGE->get_fase()))) {
+        sf::Text progresso(fase->resumo_progresso(),Interface::fonte_interface(),20);
+        progresso.setPosition(90,675);Interface::aplicar_texto(progresso,840);janela.draw(progresso);
+    }
     const auto& p=Audio::Preferencias::instancia();
     sf::Text ajuda("C: controles | F: preferencias | S: salvar | M: mudo | +/-: volume " + std::to_string(static_cast<int>(p.volume)) +
         (p.mudo?" (mudo)":""), Interface::fonte_interface(), 20);
