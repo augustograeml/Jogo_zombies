@@ -135,7 +135,7 @@ void Fase::atualizar() {
     for(auto it=jogadores.get_primeiro();it!=nullptr;++it)
         if((*it)->get_vivo()) { const auto r=(*it)->get_corpo()->getGlobalBounds(); vivos.push_back({r.left+r.width/2,r.top+r.height/2}); }
     auto* janela=pGG->get_Janela();
-    vistas=camera_dupla.atualizar(vivos,limites,Interface::altura_painel(),janela->getSize());
+    vistas=camera_dupla.atualizar(vivos,limites,Interface::altura_painel(),janela->getSize(),true);
     janela->setView(vistas.front());
 }
 void Fase::set_tempo_jogadores() {
