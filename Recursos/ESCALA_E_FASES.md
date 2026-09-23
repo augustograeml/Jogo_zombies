@@ -53,29 +53,19 @@ principais medem 100 e os patamares principais 350–800 unidades, com uma area
 inicial de 700. O teste busca trajetorias reais, com aceleracao e frenagem,
 usando o resolvedor do jogo, caixas e espinhos ativos. Nao basta comparar centros.
 
-## Fases ampliadas
+## Fases curtas
 
-Cada mapa passa de 4000 para 40000 unidades de largura. Sao 69 patamares
-principais, 14 sacadas opcionais e 68 fundos de recuperacao nos vaos.
-Ha 2970 tiles de terreno por fase (antes 244), 43 inimigos (antes 6),
-30 curas (antes 4), 18 espinhos e 20 caixas. Os inimigos se dividem em
-30 comuns, 10 arqueiros e 3 gigantes, distribuídos ao longo de dez regioes.
+Cada fase termina depois de cinco regioes e ocupa 20800 unidades de largura,
+cerca de 48% menos que a versao longa. Restam 35 patamares principais por fase
+(antes 69), 1548 tiles de terreno, 17 inimigos (12 comuns, 4 arqueiros e 1
+gigante), 17 curas, 10 espinhos e 10 caixas. Os mapas conservam o percurso e a
+geometria das cinco primeiras regioes; as definicoes de regiao acompanham o
+novo limite.
 
-A montanha alterna subida gradual, cristas, descidas e retomada ate a arena.
-As faixas geladas possuem espaco para reconhecer a derrapagem e frear; a
-frenagem passiva desde velocidade maxima percorre aproximadamente 398 unidades.
-O pantano alterna bacias, subidas entre ruinas e trechos elevados. O musgo
-agora limita a velocidade a 2,2, mantendo a diferenca em relacao ao gelo. Os perfis verticais das fases sao distintos.
-
-As sacadas ficam 150 unidades acima do piso, deixando 100 livres sob seus
-50 de espessura: 25% de folga acima do jogador de 80. Os vaos de 100 possuem
-fundo recuperavel 100 abaixo do menor piso adjacente. Nao ha corredor inferior
-continuo que substitua a travessia principal. Caixas ficam fora da aterrissagem,
-e os gigantes ocupam plataformas largas nas regioes 4, 7 e 10.
-
-O objetivo continua eliminar os inimigos. Os limites vem do terreno salvo;
-partidas antigas preservam seu mapa, entidades e dimensoes. Os novos mapas
-cabem nos limites existentes de entidades e tamanho do arquivo de save.
+A montanha ainda alterna subidas, cristas e descidas; o pantano conserva suas
+bacias e ruinas. Os parametros de movimento nao mudam nesta variante. O objetivo
+continua eliminar os inimigos. Os limites vem do terreno salvo; partidas antigas
+preservam seu mapa, entidades e dimensoes.
 
 ## Camera e background
 
@@ -100,7 +90,7 @@ continuam intencionais; nao sao falta de background dentro de uma viewport.
 
 `escala-mundo`, incluido em `test-integracao`, verifica proporcoes, save/load,
 coleta sem deslocamento, pisoes nos tres inimigos, spawns sem sobreposicao,
-tres gigantes por fase e acesso a todos os patamares elevados, do inicio a arena.
+um gigante por fase e acesso aos patamares elevados, do inicio ao fim curto.
 Os saltos devem chegar sem dano, em solo e com dois jogadores lado a lado.
 A base inferior e uma area de recuperacao, nao uma plataforma obrigatoria de
 aterrissagem em cada ligacao. A prova de alcance isola a IA dos inimigos; os
@@ -116,32 +106,22 @@ As capturas ficam em `/tmp/zombies-mundo-visual` e o desenho nao pode alterar o 
 
 `percurso-continuo`, tambem incluido na integracao, percorre cada fase inteira
 em uma unica execucao, em solo e dupla, sem reposicionar os jogadores entre
-patamares. Injeta somente controles e exige passar por 152 pontos ate o fim da
-arena, sem dano. Mantem caixas e espinhos; isola a IA e desativa curas para nao
-mascarar dano. Complementa a prova de saltos isolados com a sequencia completa.
-Use `ZOMBIES_CAPTURAR_PERCURSO=1` ao executar `build/percurso-continuo` para gerar
-capturas de inicio, meio e fim na pasta temporaria `zombies-percurso-continuo`.
+patamares. Injeta somente controles e visita os patamares principais e desvios
+elevados, sem dano. Mantem caixas e espinhos; isola a IA e desativa curas para
+nao mascarar dano. Complementa a prova de saltos isolados com a sequencia
+completa. Use `ZOMBIES_CAPTURAR_PERCURSO=1` ao executar `build/percurso-continuo`
+para gerar capturas de inicio, meio e fim na pasta temporaria
+`zombies-percurso-continuo`.
 
 A validacao jogavel e automatizada por trajetorias e encontros; nao representa
 uma partida manual continua de ponta a ponta. As capturas foram inspecionadas
 visualmente. Os testes nao avaliam subjetivamente o ritmo/dificuldade como um
 playtest humano, mas protegem alcance, espaco, colisoes, persistencia e cobertura.
 
-## Resultados da ampliacao
+## Limites desta variante
 
-A travessia continua automatizada percorreu ambas as fases em solo e dupla,
-sem dano, em aproximadamente 18,6 mil passos por percurso (cerca de dez vezes
-o percurso anterior). Esse tempo isola navegacao; nao estima uma partida com combate.
-A auditoria verifica todos os intervalos verticais entre terrenos, saltos dos
-69 patamares, sacadas, retorno dos vaos e caminhada sob uma passagem de 100.
-
-`expansao`, na integracao, salva e retoma os quatro modos perto de x=39500,
-incluindo flecha em voo, inimigo morto, cura coletada, pontuacao e tempo.
-Compara a evolucao original/restaurada e a grade espacial com a busca completa.
-Saves medidos: aproximadamente 1,68 MB. Neste ambiente de teste, a simulacao
-levou 0,36–1,16 ms por passo e o desenho estabilizado ficou em 70–101 FPS.
-Essas medicoes variam com o equipamento; nao sao garantia em outros computadores.
-A grade evitou mais de 99% dos pares teoricos. Todos os inimigos continuam
-simulados; nao foi necessario introduzir congelamento de entidades distantes.
+Os mapas desta branch foram encurtados. As expectativas de largura, plataformas,
+terreno e inimigos em `tests/escala_mundo.cpp` foram ajustadas para os novos
+mapas. A suite nao foi executada nesta alteracao.
 
 As regras atuais de checkpoints, salto, controles e IA estao em [JOGABILIDADE.md](JOGABILIDADE.md).
