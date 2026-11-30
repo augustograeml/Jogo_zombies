@@ -4,6 +4,7 @@
 #include <vector>
 #include "../Estados/identificador.h"
 #include <string>
+#include <utility>
 
 using namespace std;
 
@@ -21,6 +22,7 @@ namespace Gerenciadores
         private:
             int estadoAtual, fase;
             vector<Estados::Estado*> estados;
+            std::string mensagem_;
 
             Gerenciador_Estados();
         public:
@@ -42,7 +44,9 @@ namespace Gerenciadores
             void executar();
             Estados::Estado* get_estado(int id);
             bool salvar_partida();
-            std::string mensagem;
+            const std::string& get_mensagem() const noexcept { return mensagem_; }
+            void definir_mensagem(std::string valor) { mensagem_ = std::move(valor); }
+            void limpar_mensagem() noexcept { mensagem_.clear(); }
 
     };
 

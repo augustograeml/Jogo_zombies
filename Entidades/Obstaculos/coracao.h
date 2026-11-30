@@ -14,15 +14,12 @@ namespace Entidades
                 int cura;
             public:
                 Coracao(Vector2f pos = Vector2f(0.f, 0.f));
-                ~Coracao();
+                bool e_coletavel() const override { return true; }
 
-                int get_cura() {return cura;}
+                int get_cura() const {return cura;}
 
                 
                 void curar(Entidades::Personagens::Jogador* pJ);
-                void executar();
-                void mover();
-                void atualizar();
                 void colidir(Entidade* pE, int a);
                
         };

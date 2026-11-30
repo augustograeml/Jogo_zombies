@@ -1,0 +1,7 @@
+{
+  "name": "zombies-uml-converter",
+  "title": "Conversor local do UML de Zombies++",
+  "version": "1.0.0",
+  "main": "main.js",
+  "engines": { "staruml": ">=7.0.0" }
+}

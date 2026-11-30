@@ -14,13 +14,9 @@ namespace Entidades
                 int dano;
             public:
                 Espinho(Vector2f pos = Vector2(0.f, 0.f));
-                ~Espinho();
 
                 void espinhar(Entidades::Personagens::Jogador* pJ);
-                void executar();
-                int get_dano() {return dano;}
-                void mover();
-                void atualizar();
+                int get_dano() const {return dano;}
                 void colidir(Entidade* pE,int a);
         };
     }

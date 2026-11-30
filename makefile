@@ -59,7 +59,7 @@ test-logica: build/comportamentos$(EXE) build/teste-animacao$(EXE) build/teste-f
 	./build/teste-persistencia$(EXE)
 	./build/teste-logica$(EXE)
 	./build/comportamentos$(EXE)
-test-integracao: build/checkpoint$(EXE) build/controles$(EXE) build/ia-terreno$(EXE) build/comandos$(EXE) build/expansao$(EXE) build/percurso-continuo$(EXE) build/escala-mundo$(EXE) build/apresentacao$(EXE) build/novo-slot$(EXE) build/comportamentos-integracao$(EXE) build/acessibilidade$(EXE) build/servicos$(EXE) build/camera$(EXE) build/caminhada$(EXE) build/testes$(EXE) build/novidades$(EXE) build/superficies$(EXE) build/animacao-integracao$(EXE) build/resultado-falha$(EXE) build/menu-saves$(EXE)
+test-integracao: build/checkpoint$(EXE) build/controles$(EXE) build/ia-terreno$(EXE) build/comandos$(EXE) build/expansao$(EXE) build/percurso-continuo$(EXE) build/escala-mundo$(EXE) build/apresentacao$(EXE) build/novo-slot$(EXE) build/comportamentos-integracao$(EXE) build/acessibilidade$(EXE) build/servicos$(EXE) build/camera$(EXE) build/caminhada$(EXE) build/testes$(EXE) build/novidades$(EXE) build/superficies$(EXE) build/animacao-integracao$(EXE) build/resultado-falha$(EXE) build/menu-saves$(EXE) build/fluxo-menus$(EXE) build/refatoracao$(EXE)
 	./build/testes$(EXE)
 	./build/comandos$(EXE)
 	./build/checkpoint$(EXE)
@@ -70,6 +70,8 @@ test-integracao: build/checkpoint$(EXE) build/controles$(EXE) build/ia-terreno$(
 	./build/animacao-integracao$(EXE)
 	./build/resultado-falha$(EXE)
 	./build/menu-saves$(EXE)
+	./build/fluxo-menus$(EXE)
+	./build/refatoracao$(EXE)
 	./build/caminhada$(EXE)
 	./build/novo-slot$(EXE)
 	./build/comportamentos-integracao$(EXE)
@@ -90,6 +92,12 @@ build/resultado-falha$(EXE): tests/resultado_falha.cpp $(TEST_OBJECTS) $(HEADERS
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) $< $(TEST_OBJECTS) $(LDLIBS) -o $@
 
 build/menu-saves$(EXE): tests/menu_saves.cpp $(TEST_OBJECTS) $(HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) $< $(TEST_OBJECTS) $(LDLIBS) -o $@
+
+build/fluxo-menus$(EXE): tests/fluxo_menus.cpp $(TEST_OBJECTS) $(HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) $< $(TEST_OBJECTS) $(LDLIBS) -o $@
+
+build/refatoracao$(EXE): tests/refatoracao.cpp $(TEST_OBJECTS) $(HEADERS)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) $< $(TEST_OBJECTS) $(LDLIBS) -o $@
 
 build/caminhada$(EXE): tests/caminhada.cpp $(TEST_OBJECTS) $(HEADERS)

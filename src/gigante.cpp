@@ -1,5 +1,4 @@
 #include "../Recursos/escala.h"
-#include "../Persistencia/entidades.h"
 #include "../Persistencia/aleatorio.h"
 #include "../Entidades/Personagens/gigante.h"
 
@@ -8,7 +7,7 @@ namespace Entidades
     namespace Personagens
     {
         Gigante::Gigante(sf::Vector2f pos, sf::Vector2f vel) : Inimigo(pos, vel),
-        ja_inc(false), tempo_pulo(0), numero_salvo_gigantes(0)
+        ja_inc(false), tempo_pulo(0)
         {
             int i = Persistencia::sortear(10);
             if (i == 2)
@@ -22,10 +21,6 @@ namespace Entidades
             this->setSkin("Design/imagens/zumbi_gigante.png");
             corpo.setSize(Recursos::Escala::gigante);
             this->set_vida(100);
-        }
-
-        Gigante::~Gigante()
-        {
         }
 
         void Gigante::atualizar()
@@ -102,9 +97,5 @@ namespace Entidades
             if(comportamento.acao==Logica::AcaoCorpo::Golpe) jg->receber_dano(forca);
         }
 
-        void Gigante::salvar(std::ostringstream* entrada)
-        {
-            *entrada << Persistencia::Serializador::salvar(*this).dump();
-        }
     }
 }

@@ -3,19 +3,11 @@
 #include "../Gerenciadores/gerenciador_colisoes.h"
 #include "../Entidades/Personagens/jogador.h"
 #include "../Entidades/Personagens/inimigo.h"
-#include "../Entidades/Personagens/arqueiro.h"
-#include "../Entidades/Personagens/gigante.h"
 #include "../Entidades/Obstaculos/obstaculo.h"
-#include "../Entidades/Obstaculos/espinho.h"
-#include "../Entidades/Obstaculos/coracao.h"
-#include "../Entidades/Obstaculos/caixa.h"
-#include "../Entidades/Obstaculos/neve.h"
-#include "../Entidades/Obstaculos/musgo.h"
 #include <math.h>
 #include <algorithm>
 #include <chrono>
 #include "../Fisica/aabb.h"
-#include <iostream>
 
 using namespace std;
 
@@ -25,28 +17,23 @@ namespace Gerenciadores
 {
     Gerenciador_Colisoes::Gerenciador_Colisoes() : obstaculos(nullptr),
                                                    jogadores(nullptr),
-                                                   inimigos(nullptr),
-                                                   zumbis(nullptr), atiradores(nullptr), gigantes(nullptr),
-                                                   projeteis(nullptr),
-                                                   sem_inimigos(false),
-                                                   sem_jogadores(false)
+                                                   inimigos(nullptr)
     {
     }
 
-    Gerenciador_Colisoes::~Gerenciador_Colisoes()
+    Gerenciador_Colisoes::Gerenciador_Colisoes(Listas::ListaEntidade& obstaculos,
+                                               Listas::ListaEntidade& jogadores,
+                                               Listas::ListaEntidade& inimigos)
+        : obstaculos(&obstaculos), jogadores(&jogadores), inimigos(&inimigos)
     {
-        jogadores = nullptr;
-        obstaculos = nullptr;
-        inimigos = nullptr;
-        projeteis = nullptr;
     }
 
     bool Gerenciador_Colisoes::existe_solido(const sf::FloatRect& area) {
         if(grade_suja) construir_grade();
         auto testa=[&](std::size_t i) {
             auto* e=ordem_obstaculos[i];
-            return e->get_vivo() && (dynamic_cast<Entidades::Obstaculos::Neve*>(e) ||
-                dynamic_cast<Entidades::Obstaculos::Musgo*>(e) || dynamic_cast<Entidades::Obstaculos::Caixa*>(e)) &&
+            const auto* obstaculo = static_cast<const Entidades::Obstaculos::Obstaculo*>(e);
+            return e->get_vivo() && obstaculo && obstaculo->e_solido() &&
                 area.intersects(e->get_corpo()->getGlobalBounds());
         };
         if(!usar_grade) {for(std::size_t i=0;i<ordem_obstaculos.size();++i)if(testa(i))return true;return false;}
@@ -102,20 +89,21 @@ namespace Gerenciadores
             auto pendentes=candidatos(*jog);
             for(std::size_t i=0;i<pendentes.size();) {
                 auto* obst=pendentes[i++];
+                auto* obstaculo=static_cast<Entidades::Obstaculos::Obstaculo*>(obst);
                 const auto antes=(*jog)->getPosicao();
-                if(auto* cura=dynamic_cast<Entidades::Obstaculos::Coracao*>(obst)) {
-                    if(cura->get_vivo() && jogador->get_vivo() &&
-                       jogador->get_corpo()->getGlobalBounds().intersects(cura->get_corpo()->getGlobalBounds()))
-                        cura->colidir(jogador,1);
+                if(obstaculo->e_coletavel()) {
+                    if(obst->get_vivo() && jogador->get_vivo() &&
+                       jogador->get_corpo()->getGlobalBounds().intersects(obst->get_corpo()->getGlobalBounds()))
+                        obst->colidir(jogador,1);
                     continue; // Pickup nao e uma parede ou plataforma.
                 }
                 const int lado=colidiu(*jog,obst);
                 if(!lado) continue;
                 if(lado==4 && !apoio_definido) {
-                    jogador->pousar(dynamic_cast<Entidades::Obstaculos::Neve*>(obst)!=nullptr);
+                    jogador->pousar(obstaculo->e_escorregadio());
                     apoio_definido=true;
                 }
-                const bool superficie=dynamic_cast<Entidades::Obstaculos::Neve*>(obst) || dynamic_cast<Entidades::Obstaculos::Musgo*>(obst);
+                const bool superficie=obstaculo->e_superficie();
                 if(!superficie || (lado==4 && !superficie_aplicada)) {
                     obst->colidir(*jog,lado);
                     if(superficie) superficie_aplicada=true;
@@ -133,8 +121,9 @@ namespace Gerenciadores
             auto pendentes=candidatos(*inim);
             for(std::size_t i=0;i<pendentes.size();) {
                 auto* obst=pendentes[i++];
+                auto* obstaculo=static_cast<Entidades::Obstaculos::Obstaculo*>(obst);
                 const auto antes=(*inim)->getPosicao();
-                if(dynamic_cast<Entidades::Obstaculos::Coracao*>(obst)) continue;
+                if(obstaculo->e_coletavel()) continue;
                 const int lado=colidiu(*inim,obst);
                 if(lado==1 || lado==3) static_cast<Entidades::Personagens::Inimigo*>(*inim)->mudar_direcao();
                 if(usar_grade && antes!=(*inim)->getPosicao()) { pendentes=candidatos_apos(*inim,obst); i=0; }
@@ -144,6 +133,7 @@ namespace Gerenciadores
 
     void Gerenciador_Colisoes::colisao_jogadores_inimigos()
     {
+        if(!jogadores || !inimigos) return;
         Listas::Lista<Entidades::Entidade>::Iterador jog = jogadores->get_primeiro();
         Listas::Lista<Entidades::Entidade>::Iterador inim = inimigos->get_primeiro();
         while (jog != nullptr)
@@ -157,7 +147,7 @@ namespace Gerenciadores
                     int j = colidiu(*jog, *inim);
                     if(j==4 && descendo) {
                         auto* jogador=static_cast<Entidades::Personagens::Jogador*>(*jog);
-                        const int base=dynamic_cast<Entidades::Personagens::Gigante*>(*inim)?10:20;
+                        const int base=static_cast<Entidades::Personagens::Inimigo*>(*inim)->dano_colisao();
                         (*inim)->receber_dano(jogador->consumir_dano_queda(base));
                         auto impulso=jogador->getVelocidade(); impulso.y=-3.f;
                         jogador->setVelocidade(impulso); jogador->set_nochao(false);
@@ -171,6 +161,7 @@ namespace Gerenciadores
     }
     void Gerenciador_Colisoes::colisao_jogadores_projeteis()
     {
+        if(!jogadores || !inimigos) return;
         for (auto inim = inimigos->get_primeiro(); inim != nullptr; ++inim) {
             auto* flechas = static_cast<Entidades::Personagens::Inimigo*>(*inim)->get_projeteis();
             if (!flechas) continue;
@@ -188,13 +179,15 @@ namespace Gerenciadores
     }
     void Gerenciador_Colisoes::colisao_obstaculos_projeteis()
     {
+        if(!obstaculos || !inimigos) return;
         for (auto inim = inimigos->get_primeiro(); inim != nullptr; ++inim) {
             auto* flechas = static_cast<Entidades::Personagens::Inimigo*>(*inim)->get_projeteis();
             if (!flechas) continue;
             for (auto& flecha : *flechas) {
                 if (!flecha.get_vivo()) continue;
                 for (auto* obst : candidatos(&flecha)) {
-                    if (!dynamic_cast<Entidades::Obstaculos::Coracao*>(obst) && obst->get_vivo() && obst->get_corpo()->getGlobalBounds().intersects(
+                    const auto* obstaculo = static_cast<const Entidades::Obstaculos::Obstaculo*>(obst);
+                    if (!obstaculo->e_coletavel() && obst->get_vivo() && obst->get_corpo()->getGlobalBounds().intersects(
                             flecha.get_corpo()->getGlobalBounds())) {
                         flecha.morrer();
                         break;
@@ -206,32 +199,26 @@ namespace Gerenciadores
 
     bool Gerenciador_Colisoes::get_inimigos_vivos()
     {
-        int ini_vivos = 0;
+        if(!inimigos) return false;
         Listas::Lista<Entidades::Entidade>::Iterador inimg = inimigos->get_primeiro();
         while (inimg != nullptr)
         {
-            if ((*inimg)->get_vivo())
-                ini_vivos++;
+            if ((*inimg)->get_vivo()) return false;
             inimg++;
         }
-        sem_inimigos = ini_vivos == 0;
-
-        return sem_inimigos;
+        return true;
     }
 
     bool Gerenciador_Colisoes::get_jogadores_vivos()
     {
-        int jog_vivos = 0;
+        if(!jogadores) return false;
         Listas::Lista<Entidades::Entidade>::Iterador joga = jogadores->get_primeiro();
         while (joga != nullptr)
         {
-            if ((*joga)->get_vivo())
-                jog_vivos++;
+            if ((*joga)->get_vivo()) return false;
             joga++;
         }
-        sem_jogadores = jog_vivos == 0;
-
-        return sem_jogadores;
+        return true;
     }
 
     void Gerenciador_Colisoes::gerenciar_colisoes()

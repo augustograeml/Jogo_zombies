@@ -19,6 +19,11 @@ sf::RectangleShape* Ente::get_corpo()
     return &corpo;
 }
 
+const sf::RectangleShape* Ente::get_corpo() const
+{
+    return &corpo;
+}
+
 void Ente::desenhar()
 {
     pGG->desenharEnte(this);

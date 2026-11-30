@@ -58,7 +58,7 @@ O VS Code foi ajustado para compilar o projeto inteiro, em vez de apenas o arqui
 - Solo: `WASD` ou setas; `W`, seta para cima ou espaço pulam.
 - Dupla: jogador 1 usa `WASD`; jogador 2 usa setas.
 - Ao soltar as teclas horizontais, o jogador desacelera até parar, inclusive nas plataformas de neve. Teclas opostas também freiam.
-- Menus: setas e `Enter`; `Esc` volta.
+- Menus: clique nas opcoes ou use setas e `Enter`; `Esc` volta. Na pausa, os botoes Continuar e Menu tambem aceitam clique.
 - Durante o jogo: `Esc` pausa e salva. Perder o foco também pausa.
 - Na pausa: `Esc` continua; `S` repete o salvamento, útil após um erro de escrita.
 - Fechar normalmente a janela salva a partida. Ao abrir novamente, escolha **Continuar**.

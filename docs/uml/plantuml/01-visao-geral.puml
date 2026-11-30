@@ -1,0 +1,400 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #526278
+skinparam ArrowColor #526278
+skinparam packageBorderColor #A5AFBF
+skinparam packageBackgroundColor #FFFFFF
+skinparam classBackgroundColor #F5F7FA
+skinparam roundcorner 6
+skinparam linetype polyline
+skinparam nodesep 38
+skinparam ranksep 55
+skinparam wrapWidth 260
+hide empty members
+title Zombies++ | Estrutura geral dos tipos proprios
+
+package "Animacao" #EBF3DE {
+class "Corrida" as Animacao_Corrida {
+}
+class "Deformacao" as Animacao_Deformacao <<struct>> {
+}
+class "Estado" as Animacao_Estado <<struct>> {
+}
+enum "Pose" as Animacao_Pose {
+}
+class "Poses" as Animacao_Poses <<module>> {
+}
+}
+package "Audio" #F6EAD9 {
+enum "Categoria" as Audio_Categoria {
+}
+class "Efeitos" as Audio_Efeitos <<Singleton, Observer>> {
+}
+class "ObservadorSom" as Audio_ObservadorSom <<Observer>> {
+}
+class "Preferencias" as Audio_Preferencias <<struct>> {
+}
+class "ServicoAudio" as Audio_ServicoAudio <<module>> {
+}
+class "Sintese" as Audio_Sintese <<module>> {
+}
+}
+package "Detalhes locais" #EEEEEE {
+class "Regiao" as atlas_local_Regiao <<local>> {
+}
+class "Antes" as simulacao_local_Antes <<local>> {
+}
+}
+package "Entidades" #E9F2E8 {
+abstract class "Entidade" as Entidades_Entidade {
+}
+class "Caixa" as Entidades_Obstaculos_Caixa {
+}
+class "Coracao" as Entidades_Obstaculos_Coracao {
+}
+class "Espinho" as Entidades_Obstaculos_Espinho {
+}
+class "Musgo" as Entidades_Obstaculos_Musgo {
+}
+class "Neve" as Entidades_Obstaculos_Neve {
+}
+class "Obstaculo" as Entidades_Obstaculos_Obstaculo {
+}
+class "Arqueiro" as Entidades_Personagens_Arqueiro {
+}
+class "Gigante" as Entidades_Personagens_Gigante {
+}
+abstract class "Inimigo" as Entidades_Personagens_Inimigo {
+}
+enum "Tipo" as Entidades_Personagens_Inimigo_Tipo {
+}
+class "Jogador" as Entidades_Personagens_Jogador {
+}
+abstract class "Personagem" as Entidades_Personagens_Personagem {
+}
+class "Zumbi" as Entidades_Personagens_Zumbi {
+}
+class "Projetil" as Entidades_Projetil {
+}
+}
+package "Estados" #F3EDDB {
+abstract class "Estado" as Estados_Estado <<State>> {
+}
+class "ConstrutorCenario" as Estados_Fases_ConstrutorCenario {
+}
+abstract class "Fase" as Estados_Fases_Fase {
+}
+class "Fase1" as Estados_Fases_Fase1 {
+}
+class "Fase2" as Estados_Fases_Fase2 {
+}
+class "Botao" as Estados_Menu_Botao <<legado>> {
+}
+abstract class "Menu" as Estados_Menus_Menu {
+}
+class "Menu_Fase" as Estados_Menus_Menu_Fase {
+}
+class "Menu_Jogadores" as Estados_Menus_Menu_Jogadores {
+}
+class "Menu_Principal" as Estados_Menus_Menu_Principal {
+}
+class "Nome" as Estados_Menus_Nome {
+}
+class "Pause" as Estados_Menus_Pause {
+}
+class "Ranking" as Estados_Menus_Ranking {
+}
+class "Ranking::Linha" as Estados_Menus_Ranking_Linha <<struct>> {
+}
+class "Textbox" as Estados_Menus_Textbox <<legado>> {
+}
+class "Navegacao" as Estados_Navegacao <<module>> {
+}
+enum "Tela" as Estados_Tela {
+}
+}
+package "Fisica" #F2E4E8 {
+class "AABB" as Fisica_AABB <<module>> {
+}
+class "Caixa" as Fisica_Caixa <<struct>> {
+}
+class "Contato" as Fisica_Contato <<struct>> {
+}
+}
+package "Gerenciadores" #E3EBF4 {
+class "Gerenciador_Colisoes" as Gerenciadores_Gerenciador_Colisoes {
+}
+class "Estatisticas" as Gerenciadores_Gerenciador_Colisoes_Estatisticas <<struct>> {
+}
+class "Gerenciador_Estados" as Gerenciadores_Gerenciador_Estados <<Singleton, State context>> {
+}
+class "Gerenciador_Eventos" as Gerenciadores_Gerenciador_Eventos <<Singleton>> {
+}
+class "Gerenciador_Grafico" as Gerenciadores_Gerenciador_Grafico <<Singleton>> {
+}
+}
+package "Interface" #E1EFF6 {
+class "CameraDupla" as Interface_CameraDupla {
+}
+class "ConfiguracaoControles" as Interface_ConfiguracaoControles <<struct>> {
+}
+class "EntradaHardware" as Interface_EntradaHardware <<module>> {
+}
+class "FormatacaoPainel" as Interface_FormatacaoPainel <<module>> {
+}
+class "MenuControles" as Interface_MenuControles {
+}
+class "PainelPartida" as Interface_PainelPartida {
+}
+class "Preferencias" as Interface_Preferencias <<struct>> {
+}
+class "Tema" as Interface_Tema <<module>> {
+}
+class "Tipografia" as Interface_Tipografia <<module>> {
+}
+class "Vistas" as Interface_Vistas <<module>> {
+}
+}
+package "Listas" #E4F1EE {
+class "Lista<TL>" as Listas_Lista {
+}
+class "Lista::Elemento<TE>" as Listas_Lista_Elemento {
+}
+class "Lista::Iterador" as Listas_Lista_Iterador <<Iterator>> {
+}
+class "ListaEntidade" as Listas_ListaEntidade {
+}
+}
+package "Logica" #E8E8F6 {
+enum "AcaoArqueiro" as Logica_AcaoArqueiro {
+}
+enum "AcaoCorpo" as Logica_AcaoCorpo {
+}
+class "Alvo" as Logica_Alvo <<struct>> {
+}
+class "Controle" as Logica_Controle <<struct>> {
+}
+class "DecisaoArqueiro" as Logica_DecisaoArqueiro <<module>> {
+}
+class "DecisaoCorpo" as Logica_DecisaoCorpo <<module>> {
+}
+class "EstadoArqueiro" as Logica_EstadoArqueiro <<struct>> {
+}
+class "EstadoCorpo" as Logica_EstadoCorpo <<struct>> {
+}
+class "EstadoMovimento" as Logica_EstadoMovimento <<struct>> {
+}
+enum "Evento" as Logica_Evento {
+}
+class "Eventos" as Logica_Eventos <<Subject>> {
+}
+enum "FimPasso" as Logica_FimPasso {
+}
+class "MapeamentoEntrada" as Logica_MapeamentoEntrada <<module>> {
+}
+class "Mundo" as Logica_Mundo <<struct>> {
+}
+class "Notificacao" as Logica_Notificacao <<struct>> {
+}
+abstract class "Observador" as Logica_Observador <<Observer>> {
+}
+class "OrientacaoObjetivo" as Logica_OrientacaoObjetivo <<module>> {
+}
+class "Pontuacao" as Logica_Pontuacao <<Observer>> {
+}
+class "PosicaoObjetivo" as Logica_PosicaoObjetivo <<struct>> {
+}
+class "RegrasMovimento" as Logica_RegrasMovimento <<module>> {
+}
+class "ResultadoPartida" as Logica_ResultadoPartida <<struct>> {
+}
+class "Sessao" as Logica_Sessao <<struct>> {
+}
+class "Simulacao" as Logica_Simulacao <<module>> {
+}
+class "Teclas" as Logica_Teclas <<struct>> {
+}
+class "Velocidade" as Logica_Velocidade <<struct>> {
+}
+}
+package "Nucleo" #E5E9EF {
+abstract class "Ente" as Ente {
+}
+class "Jogo" as Jogo {
+}
+}
+package "Observers" #F4E7E7 {
+abstract class "Observer" as Observers_Observer {
+}
+class "Observer_Menu_Fase" as Observers_Observer_Menu_Fase {
+}
+class "Observer_Menu_Jogadores" as Observers_Observer_Menu_Jogadores {
+}
+class "Observer_Menu_Principal" as Observers_Observer_Menu_Principal {
+}
+class "Observer_Pause" as Observers_Observer_Pause {
+}
+class "Observer_Ranking" as Observers_Observer_Ranking {
+}
+class "Observer_Tecla" as Observers_Observer_Tecla <<legado>> {
+}
+}
+package "Persistencia" #F0E9F5 {
+class "Aleatorio" as Persistencia_Aleatorio <<module>> {
+}
+class "ArquivoJson" as Persistencia_ArquivoJson <<module>> {
+}
+class "CriterioPontos" as Persistencia_CriterioPontos <<Strategy>> {
+}
+abstract class "CriterioResultado" as Persistencia_CriterioResultado <<Strategy>> {
+}
+class "CriterioTempo" as Persistencia_CriterioTempo <<Strategy>> {
+}
+class "Migracao" as Persistencia_Migracao <<module>> {
+}
+class "RepositorioPontos" as Persistencia_RepositorioPontos {
+}
+class "RepositorioRanking" as Persistencia_RepositorioRanking {
+}
+class "Resultado" as Persistencia_Resultado <<struct>> {
+}
+class "ResultadoPontos" as Persistencia_ResultadoPontos <<struct>> {
+}
+class "ResumoSlot" as Persistencia_ResumoSlot <<struct>> {
+}
+class "Serializador" as Persistencia_Serializador {
+}
+class "Slots" as Persistencia_Slots <<Singleton>> {
+}
+class "SnapshotMundo" as Persistencia_SnapshotMundo <<module>> {
+}
+}
+package "Recursos" #F1EFE7 {
+enum "Animado" as Recursos_Animado {
+}
+class "Catalogo" as Recursos_Catalogo <<module>> {
+}
+class "LimitesMundo" as Recursos_LimitesMundo <<module>> {
+}
+class "Plataformas" as Recursos_Plataformas <<module>> {
+}
+class "Quadro" as Recursos_Quadro <<struct>> {
+}
+}
+Animacao_Corrida *--> "1" Animacao_Estado : estado
+Logica_Observador <|-- Audio_Efeitos
+Logica_Observador <|-- Audio_ObservadorSom
+Entidades_Obstaculos_Obstaculo <|-- Entidades_Obstaculos_Caixa
+Entidades_Obstaculos_Obstaculo <|-- Entidades_Obstaculos_Coracao
+Entidades_Obstaculos_Obstaculo <|-- Entidades_Obstaculos_Espinho
+Entidades_Obstaculos_Obstaculo <|-- Entidades_Obstaculos_Musgo
+Entidades_Obstaculos_Obstaculo <|-- Entidades_Obstaculos_Neve
+Entidades_Entidade <|-- Entidades_Obstaculos_Obstaculo
+Entidades_Personagens_Inimigo <|-- Entidades_Personagens_Arqueiro
+Entidades_Personagens_Arqueiro *--> "0..*" Entidades_Projetil : vetor_projeteis
+Entidades_Personagens_Arqueiro *--> "1" Logica_EstadoArqueiro : comportamento
+Entidades_Personagens_Arqueiro *--> "0..*" Logica_Alvo : alvos
+Entidades_Personagens_Inimigo <|-- Entidades_Personagens_Gigante
+Entidades_Personagens_Gigante *--> "1" Logica_EstadoCorpo : comportamento
+Entidades_Personagens_Gigante *--> "0..*" Logica_Alvo : alvos
+Entidades_Personagens_Personagem <|-- Entidades_Personagens_Inimigo
+Entidades_Personagens_Inimigo --> "0..1" Gerenciadores_Gerenciador_Colisoes : terreno_percebido
+Entidades_Personagens_Inimigo *--> "1" Animacao_Corrida : animacao
+Entidades_Personagens_Personagem <|-- Entidades_Personagens_Jogador
+Entidades_Personagens_Jogador *--> "1" Animacao_Corrida : animacao
+Entidades_Personagens_Jogador *--> "1" Logica_EstadoMovimento : movimento
+Entidades_Personagens_Jogador *--> "1" Logica_Controle : comando
+Entidades_Entidade <|-- Entidades_Personagens_Personagem
+Entidades_Personagens_Inimigo <|-- Entidades_Personagens_Zumbi
+Entidades_Personagens_Zumbi *--> "1" Logica_EstadoCorpo : comportamento
+Entidades_Personagens_Zumbi *--> "0..*" Logica_Alvo : alvos
+Ente <|-- Entidades_Entidade
+Entidades_Entidade <|-- Entidades_Projetil
+Estados_Estado <|-- Estados_Fases_Fase
+Estados_Fases_Fase *--> "1" Listas_ListaEntidade : jogadores
+Estados_Fases_Fase *--> "1" Listas_ListaEntidade : obstaculos
+Estados_Fases_Fase *--> "1" Listas_ListaEntidade : inimigos
+Estados_Fases_Fase *--> "1" Gerenciadores_Gerenciador_Colisoes : gC
+Estados_Fases_Fase *--> "1" Logica_Sessao : sessao
+Estados_Fases_Fase *--> "1" Logica_ResultadoPartida : resultado
+Estados_Fases_Fase *--> "1" Logica_Eventos : eventos
+Estados_Fases_Fase *--> "1" Logica_Pontuacao : pontuacao
+Estados_Fases_Fase *--> "1" Audio_ObservadorSom : som
+Estados_Fases_Fase *--> "1" Interface_PainelPartida : painel
+Estados_Fases_Fase *--> "1" Interface_CameraDupla : camera_dupla
+Estados_Fases_Fase <|-- Estados_Fases_Fase1
+Estados_Fases_Fase <|-- Estados_Fases_Fase2
+Estados_Estado <|-- Estados_Menus_Menu
+Estados_Menus_Menu --> "0..1" Gerenciadores_Gerenciador_Grafico : pGG
+Estados_Menus_Menu <|-- Estados_Menus_Menu_Fase
+Estados_Menus_Menu <|-- Estados_Menus_Menu_Jogadores
+Estados_Menus_Menu <|-- Estados_Menus_Menu_Principal
+Estados_Menus_Menu <|-- Estados_Menus_Nome
+Estados_Estado <|-- Estados_Menus_Pause
+Estados_Menus_Pause --> "0..1" Gerenciadores_Gerenciador_Grafico : pGG
+Estados_Menus_Pause *--> "1" Interface_MenuControles : controles
+Estados_Estado <|-- Estados_Menus_Ranking
+Estados_Menus_Ranking *--> "0..*" Estados_Menus_Ranking_Linha : linhas
+Estados_Estado --> "0..1" Gerenciadores_Gerenciador_Estados : pGE
+Gerenciadores_Gerenciador_Colisoes --> "0..1" Listas_ListaEntidade : obstaculos
+Gerenciadores_Gerenciador_Colisoes --> "0..1" Listas_ListaEntidade : jogadores
+Gerenciadores_Gerenciador_Colisoes --> "0..1" Listas_ListaEntidade : inimigos
+Gerenciadores_Gerenciador_Colisoes --> "0..*" Entidades_Entidade : ordem_obstaculos
+Gerenciadores_Gerenciador_Colisoes --> "0..1" Entidades_Entidade : indices_obstaculos
+Gerenciadores_Gerenciador_Colisoes *--> "1" Gerenciadores_Gerenciador_Colisoes_Estatisticas : medidas
+Gerenciadores_Gerenciador_Estados *--> "0..11" Estados_Estado : estados
+Gerenciadores_Gerenciador_Eventos --> "0..1" Gerenciadores_Gerenciador_Grafico : pGrafico
+Gerenciadores_Gerenciador_Eventos --> "0..*" Observers_Observer : lista_observers
+Gerenciadores_Gerenciador_Eventos --> "0..*" Observers_Observer : it
+Listas_Lista_Elemento --> "0..1" Listas_Lista_Elemento : pProx
+Listas_Lista_Iterador --> "0..1" Listas_Lista_Elemento : atual
+Listas_Lista *--> "0..1" Listas_Lista_Elemento : pPrimeiro
+Listas_ListaEntidade *--> "0..*" Entidades_Entidade : LEs
+Listas_ListaEntidade *--> "0..*" Listas_Lista : LEs
+Logica_Eventos --> "0..*" Logica_Observador : observadores
+Logica_Observador <|-- Logica_Pontuacao
+Logica_Mundo --> "1" Listas_ListaEntidade : jogadores
+Logica_Mundo --> "1" Listas_ListaEntidade : inimigos
+Logica_Mundo --> "1" Listas_ListaEntidade : obstaculos
+Logica_Mundo --> "1" Gerenciadores_Gerenciador_Colisoes : gC
+Logica_Mundo --> "1" Logica_Sessao : sessao
+Logica_Mundo --> "1" Logica_ResultadoPartida : resultado
+Logica_Mundo --> "1" Logica_Pontuacao : pontuacao
+Logica_Mundo --> "1" Logica_Eventos : eventos
+Observers_Observer --> "0..1" Gerenciadores_Gerenciador_Eventos : pGer_Eventos
+Observers_Observer --> "0..1" Gerenciadores_Gerenciador_Estados : pGer_Estados
+Observers_Observer --> "0..1" Gerenciadores_Gerenciador_Grafico : pGer_Grafico
+Observers_Observer <|-- Observers_Observer_Menu_Fase
+Observers_Observer_Menu_Fase --> "0..1" Estados_Menus_Menu_Fase : pMenu
+Observers_Observer <|-- Observers_Observer_Menu_Jogadores
+Observers_Observer_Menu_Jogadores --> "0..1" Estados_Menus_Menu_Jogadores : pMenu
+Observers_Observer <|-- Observers_Observer_Menu_Principal
+Observers_Observer_Menu_Principal --> "0..1" Estados_Menus_Menu_Principal : pMenu
+Observers_Observer <|-- Observers_Observer_Pause
+Observers_Observer_Pause --> "0..1" Estados_Menus_Pause : pMenu
+Observers_Observer <|-- Observers_Observer_Ranking
+Observers_Observer_Ranking --> "0..1" Estados_Menus_Ranking : pMenu
+Observers_Observer <|-- Observers_Observer_Tecla
+Persistencia_CriterioResultado <|-- Persistencia_CriterioPontos
+Persistencia_CriterioResultado <|-- Persistencia_CriterioTempo
+Ente --> "0..1" Gerenciadores_Gerenciador_Grafico : pGG
+Jogo --> "0..1" Gerenciadores_Gerenciador_Grafico : pG
+Jogo --> "0..1" Gerenciadores_Gerenciador_Estados : pE
+Jogo --> "0..1" Gerenciadores_Gerenciador_Eventos : pEv
+simulacao_local_Antes --> "0..1" Entidades_Entidade : entidade
+Listas_Lista_Elemento *--> "1" Entidades_Entidade : pinfo : TE*\nquando TE = Entidade
+
+legend bottom left
+  <b>Notacao UML</b>
+  + publico | # protegido | - privado
+  Sublinhado: static | italico: abstrato
+  Triangulo vazio: heranca | losango cheio: composicao
+  Seta continua: associacao | seta tracejada: dependencia
+  <<module>>: funcoes livres; nao e classe C++
+endlegend
+@enduml

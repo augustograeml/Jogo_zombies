@@ -15,7 +15,7 @@ namespace Estados
             sf::Text textbox; 
             std::ostringstream text;
             bool hasLimit = false;
-            int limit;
+            std::size_t limit = 0;
 
 
             void inputLogic(int charTyped);
@@ -23,14 +23,14 @@ namespace Estados
         public:
             Textbox(){}
             Textbox(int size, sf::Color color, bool sel);
-            ~Textbox() {}
+            ~Textbox() = default;
             void setFont(sf::Font &font) {textbox.setFont(font);}
             void setPosition(sf::Vector2f pos){textbox.setPosition(pos);}
-            void setLimit(bool ToF, int lim); 
+            void setLimit(bool ToF, int lim);
             void setLimit(bool ToF) {hasLimit = ToF;}
             void setSelected(bool sel) ;
-            std::string getText() {return text.str();} 
-            void drawTo(sf::RenderWindow &window){window.draw(textbox);}   
+            std::string getText() const {return text.str();}
+            void drawTo(sf::RenderWindow &window) const {window.draw(textbox);}
             void typedOn(sf::Event input);
         
         };  

@@ -1,0 +1,107 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #526278
+skinparam ArrowColor #526278
+skinparam packageBorderColor #A5AFBF
+skinparam packageBackgroundColor #FFFFFF
+skinparam classBackgroundColor #F5F7FA
+skinparam roundcorner 6
+skinparam linetype polyline
+skinparam nodesep 38
+skinparam ranksep 55
+skinparam wrapWidth 260
+hide empty members
+title Interface | Camera, painel, controles e acessibilidade
+
+package "Interface" #E1EFF6 {
+class "CameraDupla" as Interface_CameraDupla {
+  -dividida : bool
+  -empilhada : bool
+  --
+  +atualizar(const std::vector<sf::Vector2f>& vivos, sf::FloatRect mapa, float painel, sf::Vector2u pixels) : std::vector<sf::View>
+}
+class "ConfiguracaoControles" as Interface_ConfiguracaoControles <<struct>> {
+  +teclas : std::array<std::array<int,4>,2>
+  +botoes : std::array<unsigned,2>
+  +personalizado : std::array<bool,2>
+  --
+  {static} +instancia() : ConfiguracaoControles&
+  +validar() const : void
+  +salvar() const : void
+  {static} +carregar() : ConfiguracaoControles
+  +atribuir(unsigned jogador, unsigned acao, int tecla) : void
+}
+class "EntradaHardware" as Interface_EntradaHardware <<module>> {
+  +ler_controles(bool solo) : Logica::Comandos
+  +combinar_controle(Logica::Controle teclado, float eixo_x, float eixo_y, bool pulo) : Logica::Controle
+}
+class "FormatacaoPainel" as Interface_FormatacaoPainel <<module>> {
+  +formatar_tempo(double segundos) : std::string
+  +altura_painel() : float
+}
+class "MenuControles" as Interface_MenuControles {
+  -opcao : unsigned
+  -aguardando : bool
+  -mensagem : std::string
+  --
+  +tratar(const sf::Event& evento) : bool
+  +desenhar(sf::RenderWindow& janela) const : void
+}
+class "PainelPartida" as Interface_PainelPartida {
+  -fonte : sf::Font
+  -fase : int
+  -jogadores : int
+  -recorde : std::optional<double>
+  -titulares : std::string
+  -erro_recorde : bool
+  -recorde_pontos : long long
+  --
+  +PainelPartida()
+  +atualizar_recorde(int numero_fase, int quantidade) : void
+  +desenhar(sf::RenderWindow& janela, double segundos, int pontos, const std::vector<int>& vidas, int restantes, const std::vector<std::string>& direcoes) const : void
+}
+class "Preferencias" as Interface_Preferencias <<struct>> {
+  +escala : float
+  +legivel : bool
+  +contraste : bool
+  --
+  {static} +instancia() : Preferencias&
+  +salvar() const : void
+}
+class "Tema" as Interface_Tema <<module>> {
+  +fundo() : sf::Color
+  +tinta() : sf::Color
+  +secundaria() : sf::Color
+  +acento() : sf::Color
+  +painel(sf::RenderTarget& alvo, sf::FloatRect area) : void
+  +estilo_titulo(sf::Text& t) : void
+  +titulo(sf::RenderTarget& alvo, const std::string& valor, float y, unsigned tamanho) : void
+  +botao(sf::RenderTarget& alvo, sf::FloatRect area, const std::string& valor, bool ativo, unsigned tamanho) : void
+}
+class "Tipografia" as Interface_Tipografia <<module>> {
+  +fonte_legivel() : const sf::Font&
+  +fonte_interface() : const sf::Font&
+  +fonte_titulo() : const sf::Font&
+  +aplicar_texto(sf::Text& texto, float largura_maxima) : void
+  +configurar(int opcao) : void
+}
+class "Vistas" as Interface_Vistas <<module>> {
+  +enquadramento(sf::Vector2u pixels) : sf::FloatRect
+  +vista_interface(sf::Vector2u pixels) : sf::View
+}
+}
+
+legend bottom left
+  <b>Notacao UML</b>
+  + publico | # protegido | - privado
+  Sublinhado: static | italico: abstrato
+  Triangulo vazio: heranca | losango cheio: composicao
+  Seta continua: associacao | seta tracejada: dependencia
+  <<module>>: funcoes livres; nao e classe C++
+endlegend
+@enduml

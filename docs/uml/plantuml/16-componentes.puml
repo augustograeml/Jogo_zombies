@@ -1,0 +1,61 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam ArrowColor #526278
+skinparam roundcorner 5
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #E8EEF6
+skinparam sequenceLifeLineBorderColor #9DA9B8
+skinparam activityBackgroundColor #E8EEF6
+skinparam activityBorderColor #526278
+skinparam stateBackgroundColor #E8EEF6
+skinparam stateBorderColor #526278
+title Zombies++ | Componentes e dependencias
+
+left to right direction
+component "Aplicacao\nmain / Jogo" as App
+component "Gerenciadores\nGraficos / Eventos / Estados" as Ger
+component "Estados\nMenus / Fases / ConstrutorCenario" as Est
+component "Entidades\nPersonagens / Obstaculos / Projetil" as Ent
+component "Listas\nLista<T> / Iterator" as List
+component "Logica\nSimulacao / Sessao / Eventos / IA" as Log
+component "Fisica\nAABB / grade de colisoes" as Fis
+component "Persistencia\nSlots / Serializador / Rankings" as Pers
+component "Interface\nCamera / Painel / Controles / Tema" as UI
+component "Recursos e Animacao\nCatalogo / Corrida / Poses" as Rec
+component "Audio\nObserver / Sintese / Efeitos" as Aud
+component "SFML 2.x\nGraphics / Window / System / Audio" as SFML <<external>>
+component "nlohmann::json\nEstados/Fases/json.h" as JSON <<external>>
+folder "Design/\nImagens, fontes e mapas TXT" as Assets
+artifact "partida*.json + .bak\nranking*.json\npreferencias.json / interface.json / controles.json" as Disk
+App ..> Ger
+App ..> Est : cria telas
+Ger ..> Est : executar / tratar_evento
+Ger ..> SFML
+Est ..> Log : passo de simulacao
+Est ..> Ent : construir / renderizar
+Est ..> Pers : saves e resultados
+Est ..> UI
+Est ..> Rec
+Log ..> Ent : perceber / executar
+Log ..> List : iterar
+Log ..> Fis : via Gerenciador_Colisoes
+Log ..> Aud : publicacao de eventos
+Ent ..> Rec
+Ent ..> SFML
+Pers ..> Ent : serializar estado
+Pers ..> JSON
+Pers ..> Disk : ler / substituir arquivo
+Rec ..> Assets
+Rec ..> SFML
+UI ..> Pers : preferencias / recordes
+UI ..> SFML
+Aud ..> SFML
+Aud ..> Pers : preferencias
+note bottom of Disk
+Armazenamento local em arquivos.
+Nao ha servidor ou banco de dados no projeto.
+end note
+@enduml

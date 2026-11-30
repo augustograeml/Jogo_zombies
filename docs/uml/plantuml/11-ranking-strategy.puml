@@ -1,0 +1,104 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #526278
+skinparam ArrowColor #526278
+skinparam packageBorderColor #A5AFBF
+skinparam packageBackgroundColor #FFFFFF
+skinparam classBackgroundColor #F5F7FA
+skinparam roundcorner 6
+skinparam linetype polyline
+skinparam nodesep 38
+skinparam ranksep 55
+skinparam wrapWidth 260
+hide empty members
+title Persistencia | Rankings e Strategy
+
+package "Persistencia" #F0E9F5 {
+class "ArquivoJson" as Persistencia_ArquivoJson <<module>> {
+  +ler_json(const std::filesystem::path& caminho) : Json
+  +escrever_json(const std::filesystem::path& caminho, const Json& dados) : void
+  +numero(const Json& valor, double minimo, double maximo) : double
+  +inteiro(const Json& valor, int minimo, int maximo) : int
+  +nome_valido(const std::string& nome) : std::string
+}
+class "CriterioPontos" as Persistencia_CriterioPontos <<Strategy>> {
+  +precede(const ResultadoPontos& a, const ResultadoPontos& b) const : bool
+}
+abstract class "CriterioResultado" as Persistencia_CriterioResultado <<Strategy>> {
+  +~CriterioResultado()
+  {abstract} +precede(const ResultadoPontos&, const ResultadoPontos&) const : bool
+}
+class "CriterioTempo" as Persistencia_CriterioTempo <<Strategy>> {
+  +precede(const ResultadoPontos& a, const ResultadoPontos& b) const : bool
+}
+class "RepositorioPontos" as Persistencia_RepositorioPontos {
+  -caminho : std::filesystem::path
+  --
+  -ler() const : std::vector<ResultadoPontos>
+  +RepositorioPontos(std::filesystem::path arquivo)
+  +consultar(int fase, int jogadores) const : std::vector<ResultadoPontos>
+  +consultar(int fase, int jogadores, const CriterioResultado& criterio) const : std::vector<ResultadoPontos>
+  +registrar(const ResultadoPontos& resultado) : void
+}
+class "RepositorioRanking" as Persistencia_RepositorioRanking {
+  -caminho : std::filesystem::path
+  -legados : std::filesystem::path
+  --
+  -ler() const : std::vector<Resultado>
+  +RepositorioRanking(std::filesystem::path arquivo, std::filesystem::path pastaLegada)
+  +consultar(int fase, int jogadores) const : std::vector<Resultado>
+  +registrar(const Resultado& resultado) : void
+}
+class "Resultado" as Persistencia_Resultado <<struct>> {
+  +id : std::string
+  +fase : int
+  +jogadores : int
+  +nomes : std::vector<std::string>
+  +segundos : double
+}
+class "ResultadoPontos" as Persistencia_ResultadoPontos <<struct>> {
+  +id : std::string
+  +fase : int
+  +jogadores : int
+  +nomes : std::vector<std::string>
+  +pontos : std::int64_t
+  +segundos : double
+  +vitoria : bool
+}
+}
+Persistencia_CriterioResultado ..> Persistencia_ResultadoPontos : assinatura
+Persistencia_CriterioResultado <|-- Persistencia_CriterioPontos
+Persistencia_CriterioPontos ..> Persistencia_ResultadoPontos : assinatura
+Persistencia_CriterioResultado <|-- Persistencia_CriterioTempo
+Persistencia_CriterioTempo ..> Persistencia_ResultadoPontos : assinatura
+Persistencia_RepositorioPontos ..> Persistencia_ResultadoPontos : assinatura
+Persistencia_RepositorioPontos ..> Persistencia_CriterioResultado : assinatura
+Persistencia_RepositorioRanking ..> Persistencia_Resultado : assinatura
+Persistencia_RepositorioRanking ..> Persistencia_CriterioTempo : ordena por tempo
+Persistencia_RepositorioPontos ..> Persistencia_CriterioPontos : criterio padrao
+Persistencia_RepositorioRanking ..> Persistencia_ArquivoJson : ler / escrever
+Persistencia_RepositorioPontos ..> Persistencia_ArquivoJson : ler / escrever
+note bottom of Persistencia_RepositorioRanking
+Tempos: somente vitorias sem assistencia.
+Classifica usando CriterioTempo.
+end note
+note bottom of Persistencia_RepositorioPontos
+Pontos positivos: vitoria ou derrota, sem assistencia.
+Consulta recebe CriterioResultado por referencia.
+ID da partida evita duplicacao.
+end note
+
+legend bottom left
+  <b>Notacao UML</b>
+  + publico | # protegido | - privado
+  Sublinhado: static | italico: abstrato
+  Triangulo vazio: heranca | losango cheio: composicao
+  Seta continua: associacao | seta tracejada: dependencia
+  <<module>>: funcoes livres; nao e classe C++
+endlegend
+@enduml

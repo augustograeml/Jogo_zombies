@@ -24,7 +24,7 @@ void Ranking::atualizar() {
             std::ostringstream tempo; tempo<<std::fixed<<std::setprecision(3)<<r.segundos<<" s";
             linhas.push_back({nomes,tempo.str(),std::to_string(r.pontos),r.vitoria});
         }
-    } catch(const std::exception& e) { erro=true; pGE->mensagem=std::string("Erro no ranking: ")+e.what(); }
+    } catch(const std::exception& e) { erro=true; pGE->definir_mensagem(std::string("Erro no ranking: ")+e.what()); }
 }
 void Ranking::ao_entrar() { atualizar(); }
 void Ranking::tratar_evento(const sf::Event& evento) {

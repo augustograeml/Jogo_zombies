@@ -1,0 +1,127 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #526278
+skinparam ArrowColor #526278
+skinparam packageBorderColor #A5AFBF
+skinparam packageBackgroundColor #FFFFFF
+skinparam classBackgroundColor #F5F7FA
+skinparam roundcorner 6
+skinparam linetype polyline
+skinparam nodesep 38
+skinparam ranksep 55
+skinparam wrapWidth 260
+hide empty members
+title Logica e Audio | Observer, pontuacao e efeitos
+
+package "Audio" #F6EAD9 {
+enum "Categoria" as Audio_Categoria {
+  Movimento
+  Combate
+  Resultado
+}
+class "Efeitos" as Audio_Efeitos <<Singleton, Observer>> {
+  -buffers : std::array<sf::SoundBuffer, 8>
+  -vozes : std::array<sf::Sound, 12>
+  -proxima : std::size_t
+  -categorias : std::array<Categoria,12>
+  --
+  -Efeitos()
+  {static} +instancia() : Efeitos&
+  +receber(const Logica::Notificacao& e) : void
+  +parar() : void
+  +aplicar_volume() : void
+}
+class "ObservadorSom" as Audio_ObservadorSom <<Observer>> {
+  +receber(const Logica::Notificacao& e) : void
+}
+class "Preferencias" as Audio_Preferencias <<struct>> {
+  +volume : float
+  +mudo : bool
+  +volumes : std::array<float,3>
+  --
+  +volume_evento(Logica::Evento e) const : float
+  {static} +instancia() : Preferencias&
+  +salvar() const : void
+}
+class "ServicoAudio" as Audio_ServicoAudio <<module>> {
+  +categoria(Logica::Evento evento) : Categoria
+  +habilitar() : void
+  +interromper() : void
+  +desligar() : void
+  +configurar_categoria(Categoria categoria, float variacao) : void
+  +configurar(float variacao, bool alternar_mudo) : void
+  +publicar(const Logica::Notificacao& e) : void
+}
+class "Sintese" as Audio_Sintese <<module>> {
+  +sintetizar(Logica::Evento evento, unsigned taxa) : std::vector<std::int16_t>
+}
+}
+package "Logica" #E8E8F6 {
+enum "Evento" as Logica_Evento {
+  Salto
+  Disparo
+  Dano
+  Coleta
+  InimigoDerrotado
+  Vitoria
+  ImpactoInimigo
+  Derrota
+}
+class "Eventos" as Logica_Eventos <<Subject>> {
+  -observadores : std::vector<Observador*>
+  --
+  +assinar(Observador& o) : void
+  +remover(Observador& o) : void
+  +publicar(Notificacao e) : void
+}
+class "Notificacao" as Logica_Notificacao <<struct>> {
+  +tipo : Evento
+  +valor : int
+}
+abstract class "Observador" as Logica_Observador <<Observer>> {
+  +~Observador()
+  {abstract} +receber(const Notificacao&) : void
+}
+class "Pontuacao" as Logica_Pontuacao <<Observer>> {
+  -total : int
+  --
+  +pontos() const : int
+  +restaurar(int p) : void
+  +receber(const Notificacao& e) : void
+}
+}
+Logica_Observador <|-- Audio_Efeitos
+Audio_Efeitos ..> Audio_Categoria : categorias
+Audio_Efeitos ..> Logica_Notificacao : assinatura
+Audio_Preferencias ..> Logica_Evento : assinatura
+Logica_Observador <|-- Audio_ObservadorSom
+Audio_ObservadorSom ..> Logica_Notificacao : assinatura
+Logica_Notificacao ..> Logica_Evento : tipo
+Logica_Observador ..> Logica_Notificacao : assinatura
+Logica_Eventos --> "0..*" Logica_Observador : observadores
+Logica_Eventos ..> Logica_Notificacao : assinatura
+Logica_Observador <|-- Logica_Pontuacao
+Logica_Pontuacao ..> Logica_Notificacao : assinatura
+Audio_ServicoAudio ..> Audio_Categoria : assinatura
+Audio_ServicoAudio ..> Logica_Evento : assinatura
+Audio_ServicoAudio ..> Logica_Notificacao : assinatura
+Audio_Sintese ..> Logica_Evento : assinatura
+Audio_ObservadorSom ..> Audio_ServicoAudio : publicar
+Audio_ServicoAudio ..> Audio_Efeitos : receber
+Audio_Efeitos ..> Audio_Sintese : sintetizar
+Audio_Efeitos ..> Audio_Preferencias : volume
+
+legend bottom left
+  <b>Notacao UML</b>
+  + publico | # protegido | - privado
+  Sublinhado: static | italico: abstrato
+  Triangulo vazio: heranca | losango cheio: composicao
+  Seta continua: associacao | seta tracejada: dependencia
+  <<module>>: funcoes livres; nao e classe C++
+endlegend
+@enduml

@@ -7,10 +7,7 @@ namespace Persistencia { class Serializador; }
 #include "../Recursos/configuracao.h"
 #include "../Recursos/escala.h"
 
-#include <sstream>
-#include <fstream>
 #include <string>
-#include <iostream>
 #include <memory>
 
 #define TAM Recursos::Escala::bloco
@@ -27,27 +24,23 @@ namespace Entidades
             bool pausado;
 
             std::shared_ptr<sf::Texture> Textura;
-            sf::RectangleShape RS;
-            sf::RenderWindow *window;
-
-            sf::Vector2f posicao;
             sf::Vector2f velocidade;
             bool vivo;
             int vida;
             bool nochao;
             unsigned protecao = 0;
             unsigned reacao_visual = 0; // Nao concede invulnerabilidade.
+            virtual bool protege_apos_dano() const { return false; }
         public:
             Entidade(sf::Vector2f pos = sf::Vector2f(0.f,0.f));
             virtual ~Entidade();
 
             void executar();
 
-            virtual void salvar(std::ostringstream* entrada);
-
             virtual void mover() = 0;
             virtual void atualizar() = 0;
             virtual void colidir(Entidade* pE, int a) = 0;
+            virtual bool e_coletavel() const { return false; }
             
             void morrer();
             // Protecao em passos de simulacao: pausa e salvamento preservam o intervalo.
@@ -60,25 +53,24 @@ namespace Entidades
             unsigned get_protecao() const { return protecao; }
             void set_protecao(unsigned valor) { protecao = valor; }
 
-            const sf::Vector2f getPosicao() {return corpo.getPosition();}
+            sf::Vector2f getPosicao() const {return corpo.getPosition();}
             void setPosicao(sf::Vector2f p);
-            const sf::Vector2f getTamanho()   {return corpo.getSize();}
+            sf::Vector2f getTamanho() const {return corpo.getSize();}
 
-            bool get_pause() {return pausado;}
+            bool get_pause() const {return pausado;}
             void set_pausado(bool p) {pausado = p;}
 
             void set_vida(int v) {vida = v;}
             int get_vida() const {return vida;}
 
-            bool get_vivo() {return vivo;}
+            bool get_vivo() const {return vivo;}
             void set_vivo(bool a ){vivo = a;}
 
             void set_nochao(bool n) {nochao = n;}
             
-            Vector2f getVelocidade() {return velocidade;}
+            Vector2f getVelocidade() const {return velocidade;}
             void setVelocidade(sf::Vector2f v) {velocidade = v;}
 
-            void setWindow( sf::RenderWindow* window)   {this->window = window;} 
             void setSkin(const std::string filename);
     };
 

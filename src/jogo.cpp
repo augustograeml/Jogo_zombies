@@ -23,7 +23,7 @@ Jogo::Jogo() : pG(Gerenciadores::Gerenciador_Grafico::get_instancia()),
         } catch (...) { Persistencia::motor()=motor; throw; }
         Persistencia::motor()=motor;
     });
-    try { Audio::habilitar(); } catch(const std::exception& e) { pE->mensagem=e.what(); }
+    try { Audio::habilitar(); } catch(const std::exception& e) { pE->definir_mensagem(e.what()); }
     pE->adicionar_estado(new Estados::Menus::Menu_Principal(0));
     pE->adicionar_estado(new Estados::Menus::Menu_Jogadores(1));
     pE->adicionar_estado(new Estados::Menus::Menu_Fase(2, false));
@@ -48,14 +48,14 @@ void Jogo::Executar() {
         if (!pG->get_JanelaAberta()) break;
         pG->limpar();
         pE->executar();
-        if (!pE->mensagem.empty()) {
+        if (!pE->get_mensagem().empty()) {
             const auto camera = pG->get_Janela()->getView();
             pG->get_Janela()->setView(pG->get_view_interface());
             sf::RectangleShape fundo({1004, 70});
             fundo.setFillColor(sf::Color(0, 0, 0, 220));
             const float y = pE->get_estado_atual() >= 6 && pE->get_estado_atual() <= 9 ? 168.f : 10.f;
             fundo.setPosition(10, y);
-            sf::Text aviso(pE->mensagem, Interface::fonte_interface(), 20);
+            sf::Text aviso(pE->get_mensagem(), Interface::fonte_interface(), 20);
             aviso.setPosition(20, y + 10);
             const float largura = aviso.getLocalBounds().width;
             if (largura > 980) aviso.setScale(980 / largura, 980 / largura);
@@ -66,4 +66,3 @@ void Jogo::Executar() {
         pG->mostrar();
     }
 }
-void Jogo::reseta_fase() {}

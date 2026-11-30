@@ -1,0 +1,225 @@
+{
+  "pages": 36,
+  "diagrams": 25,
+  "types": 120,
+  "pdf_bytes": 635843,
+  "html_bytes": 4073258,
+  "page_index": [
+    {
+      "page": 1,
+      "title": "UML completo do projeto",
+      "width": 595.2755905511812,
+      "height": 841.8897637795277
+    },
+    {
+      "page": 2,
+      "title": "Notação e decisões do modelo",
+      "width": 595.2755905511812,
+      "height": 841.8897637795277
+    },
+    {
+      "page": 3,
+      "title": "Índice de diagramas",
+      "width": 595.2755905511812,
+      "height": 841.8897637795277
+    },
+    {
+      "page": 4,
+      "title": "01 · Estrutura geral dos tipos proprios",
+      "width": 5435.175,
+      "height": 1227.35
+    },
+    {
+      "page": 5,
+      "title": "02 · Base, personagens, IA e animacao",
+      "width": 2054.5125,
+      "height": 2473.025
+    },
+    {
+      "page": 6,
+      "title": "03 · Obstaculos e interacoes",
+      "width": 1190.5511811023623,
+      "height": 1799.825
+    },
+    {
+      "page": 7,
+      "title": "04 · Jogo e gerenciadores",
+      "width": 1642.05,
+      "height": 1415.4125
+    },
+    {
+      "page": 8,
+      "title": "05 · Telas, menus e identificadores",
+      "width": 1322.6625,
+      "height": 1240.1
+    },
+    {
+      "page": 9,
+      "title": "06 · Fases e coordenacao da partida",
+      "width": 2736.6375,
+      "height": 2355.0875
+    },
+    {
+      "page": 10,
+      "title": "07 · Colecao encadeada e Iterator",
+      "width": 1190.5511811023623,
+      "height": 1755.2
+    },
+    {
+      "page": 11,
+      "title": "08 · Entrada, movimento e decisoes de IA",
+      "width": 1190.5511811023623,
+      "height": 841.8897637795277
+    },
+    {
+      "page": 12,
+      "title": "09 · Observer, pontuacao e efeitos",
+      "width": 1190.5511811023623,
+      "height": 1124.0749999999998
+    },
+    {
+      "page": 13,
+      "title": "10 · Saves, validacao e snapshots",
+      "width": 1386.4125,
+      "height": 1755.2
+    },
+    {
+      "page": 14,
+      "title": "11 · Rankings e Strategy",
+      "width": 1265.2875,
+      "height": 937.925
+    },
+    {
+      "page": 15,
+      "title": "12 · Camera, painel, controles e acessibilidade",
+      "width": 1190.5511811023623,
+      "height": 841.8897637795277
+    },
+    {
+      "page": 16,
+      "title": "13 · Recursos, animacao e fisica",
+      "width": 1302.8999999999999,
+      "height": 841.8897637795277
+    },
+    {
+      "page": 17,
+      "title": "14 · Teclado e classes preservadas",
+      "width": 1887.4875,
+      "height": 1329.9875
+    },
+    {
+      "page": 18,
+      "title": "15 · Catalogo completo de membros e relacoes",
+      "width": 7136.025,
+      "height": 4769.9375
+    },
+    {
+      "page": 19,
+      "title": "16 · Componentes e dependencias",
+      "width": 2396.85,
+      "height": 841.8897637795277
+    },
+    {
+      "page": 20,
+      "title": "17 · Casos de uso",
+      "width": 1190.5511811023623,
+      "height": 1009.9625
+    },
+    {
+      "page": 21,
+      "title": "18 · Navegacao entre telas",
+      "width": 2780.625,
+      "height": 841.8897637795277
+    },
+    {
+      "page": 22,
+      "title": "19 · Loop principal e despacho de eventos",
+      "width": 1190.5511811023623,
+      "height": 958.9625
+    },
+    {
+      "page": 23,
+      "title": "20 · Um passo de simulacao",
+      "width": 1190.5511811023623,
+      "height": 1233.725
+    },
+    {
+      "page": 24,
+      "title": "21 · Salvar e retomar a partida",
+      "width": 1190.5511811023623,
+      "height": 1423.0625
+    },
+    {
+      "page": 25,
+      "title": "22 · Nomes, rankings e proxima fase",
+      "width": 1190.5511811023623,
+      "height": 1055.8625
+    },
+    {
+      "page": 26,
+      "title": "23 · Estados do arqueiro",
+      "width": 1190.5511811023623,
+      "height": 841.8897637795277
+    },
+    {
+      "page": 27,
+      "title": "24 · Zumbi e gigante",
+      "width": 1190.5511811023623,
+      "height": 841.8897637795277
+    },
+    {
+      "page": 28,
+      "title": "25 · Gravacao segura e recuperacao",
+      "width": 1190.5511811023623,
+      "height": 1067.975
+    },
+    {
+      "page": 29,
+      "title": "Catálogo de tipos · 1/8",
+      "width": 841.8897637795277,
+      "height": 595.2755905511812
+    },
+    {
+      "page": 30,
+      "title": "Catálogo de tipos · 2/8",
+      "width": 841.8897637795277,
+      "height": 595.2755905511812
+    },
+    {
+      "page": 31,
+      "title": "Catálogo de tipos · 3/8",
+      "width": 841.8897637795277,
+      "height": 595.2755905511812
+    },
+    {
+      "page": 32,
+      "title": "Catálogo de tipos · 4/8",
+      "width": 841.8897637795277,
+      "height": 595.2755905511812
+    },
+    {
+      "page": 33,
+      "title": "Catálogo de tipos · 5/8",
+      "width": 841.8897637795277,
+      "height": 595.2755905511812
+    },
+    {
+      "page": 34,
+      "title": "Catálogo de tipos · 6/8",
+      "width": 841.8897637795277,
+      "height": 595.2755905511812
+    },
+    {
+      "page": 35,
+      "title": "Catálogo de tipos · 7/8",
+      "width": 841.8897637795277,
+      "height": 595.2755905511812
+    },
+    {
+      "page": 36,
+      "title": "Catálogo de tipos · 8/8",
+      "width": 841.8897637795277,
+      "height": 595.2755905511812
+    }
+  ]
+}

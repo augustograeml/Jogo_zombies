@@ -9,18 +9,18 @@
 #include <memory>
 
 namespace Estados::Menus {
-Menu_Principal::Menu_Principal(int id) : Menu(id), jacriado(false), pObserver(nullptr) { inicializa_valores(); }
+Menu_Principal::Menu_Principal(int id) : Menu(id) { inicializa_valores(); }
 Menu_Principal::~Menu_Principal() = default;
 void Menu_Principal::inicializa_valores() {
     fonte_slots.loadFromFile(Recursos::caminho("Design/fonte/BarlowSemiCondensed-Medium.ttf").string());
-    imagem->loadFromFile(Recursos::caminho("Design/imagens/menu_zombies++.png").string());
-    fonte->loadFromFile(Recursos::caminho("Design/fonte/Teko-Bold.otf").string());
+    imagem.loadFromFile(Recursos::caminho("Design/imagens/menu_zombies++.png").string());
+    fonte.loadFromFile(Recursos::caminho("Design/fonte/Teko-Bold.otf").string());
     opcoes = {"Zombies++", "Novo Jogo", "Continuar", "Ranking", "Sair"};
     coordenadas = {{130, 40}, {445, 700}, {445, 762}, {460, 823}, {480, 886}};
     tamanhos = {200, 22, 22, 22, 22};
     textos.resize(opcoes.size());
     for (std::size_t i = 0; i < textos.size(); ++i) {
-        textos[i].setFont(*fonte); textos[i].setString(opcoes[i]);
+        textos[i].setFont(fonte); textos[i].setString(opcoes[i]);
         textos[i].setCharacterSize(tamanhos[i]); textos[i].setPosition(coordenadas[i]);
         textos[i].setOutlineColor(sf::Color::Black);
     }
@@ -41,7 +41,7 @@ void Menu_Principal::atualizar_slots() {
 }
 void Menu_Principal::executar() {
     if (!escolhendo_partida && !escolhendo_destino) { mostrar_menu(); return; }
-    pGG->resetarCamera(); pGG->desenharTextura(imagem);
+    pGG->resetarCamera(); pGG->desenharTextura(&imagem);
     auto* janela=pGG->get_Janela();
     sf::RectangleShape fundo({920,580}); fundo.setPosition(52,225); fundo.setFillColor(Interface::Preferencias::instancia().contraste?sf::Color::Black:Interface::Tema::fundo()); janela->draw(fundo);
     sf::Text titulo(escolhendo_destino?"NOVO JOGO / DESTINO":"CONTINUAR JOGO",Interface::fonte_titulo(),52); titulo.setPosition(95,250); Interface::Tema::estilo_titulo(titulo); Interface::aplicar_texto(titulo,820); janela->draw(titulo);
@@ -66,7 +66,7 @@ void Menu_Principal::escolher_slot(int numero) {
         if(!pGE->salvar_partida()) return;
         Persistencia::Slots::instancia().selecionar(numero); pGE->set_fase(-1);
     }
-    pGE->mensagem.clear();
+    pGE->limpar_mensagem();
 }
 void Menu_Principal::tratar_evento(const sf::Event& e) {
     if (!escolhendo_partida && !escolhendo_destino) {
@@ -75,7 +75,7 @@ void Menu_Principal::tratar_evento(const sf::Event& e) {
             for(std::size_t i=1;i<textos.size();++i) {
                 if(area_opcao(i).contains(ponto)) {
                 textos[pos].setOutlineThickness(0); pos=static_cast<int>(i); textos[pos].setOutlineThickness(4);
-                pGE->mensagem.clear(); selecionar(); return;
+                pGE->limpar_mensagem(); selecionar(); return;
                 }
             }
         }
@@ -91,14 +91,14 @@ void Menu_Principal::tratar_evento(const sf::Event& e) {
         if (e.type!=sf::Event::KeyPressed) return;
         if (e.key.code==sf::Keyboard::Escape) {
             escolhendo_destino=false;
-            pGE->mensagem.clear(); return;
+            pGE->limpar_mensagem(); return;
         }
         if (e.key.code==sf::Keyboard::Enter) { iniciar_novo(); return; }
         int numero=destino_novo;
         if (e.key.code>=sf::Keyboard::Num1 && e.key.code<=sf::Keyboard::Num3) numero=e.key.code-sf::Keyboard::Num1+1;
         else if (e.key.code==sf::Keyboard::Up) numero=numero==1?3:numero-1;
         else if (e.key.code==sf::Keyboard::Down) numero=numero==3?1:numero+1;
-        if (numero!=destino_novo) { destino_novo=numero; pGE->mensagem.clear(); }
+        if (numero!=destino_novo) { destino_novo=numero; pGE->limpar_mensagem(); }
         return;
     }
     if(e.type==sf::Event::MouseButtonReleased && e.mouseButton.button==sf::Mouse::Left) {
@@ -109,33 +109,33 @@ void Menu_Principal::tratar_evento(const sf::Event& e) {
     }
     if (e.type != sf::Event::KeyPressed) return;
     const auto tecla=e.key.code;
-    if(tecla==sf::Keyboard::Escape) { escolhendo_partida=false; pGE->mensagem.clear(); return; }
-    if(tecla==sf::Keyboard::Enter) { pGE->mensagem.clear(); fase_salva(); return; }
+    if(tecla==sf::Keyboard::Escape) { escolhendo_partida=false; pGE->limpar_mensagem(); return; }
+    if(tecla==sf::Keyboard::Enter) { pGE->limpar_mensagem(); fase_salva(); return; }
     if(tecla>=sf::Keyboard::Num1 && tecla<=sf::Keyboard::Num3) escolher_slot(tecla-sf::Keyboard::Num1+1);
     else if(tecla==sf::Keyboard::Up || tecla==sf::Keyboard::Down) {
         int numero=Persistencia::Slots::instancia().selecionado()+(tecla==sf::Keyboard::Up?-1:1);
         escolher_slot(numero<1?3:numero>3?1:numero);
     } else if(tecla==sf::Keyboard::R) {
         Persistencia::Slots::instancia().recuperar(); pGE->set_fase(-1);
-        pGE->mensagem="Checkpoint anterior recuperado. Enter para continuar."; atualizar_slots();
+        pGE->definir_mensagem("Checkpoint anterior recuperado. Enter para continuar."); atualizar_slots();
     }
 }
 void Menu_Principal::iniciar_novo() {
     auto& slots=Persistencia::Slots::instancia();
     const auto resumo=slots.listar().at(destino_novo-1);
     if (resumo.existe && !resumo.valido) {
-        pGE->mensagem="Slot invalido. Recupere-o em Continuar ou escolha outro destino.";
+        pGE->definir_mensagem("Slot invalido. Recupere-o em Continuar ou escolha outro destino.");
         return;
     }
     // A escolha nao grava nem remove arquivos. O primeiro save preserva a partida anterior em .bak.
     if (!pGE->salvar_partida()) return;
     slots.selecionar(destino_novo); pGE->set_fase(-1);
-    pGE->mensagem.clear(); escolhendo_destino=false;
+    pGE->limpar_mensagem(); escolhendo_destino=false;
     pGE->set_estado_atual(Estados::Tela::Jogadores);
 }
 void Menu_Principal::fase_salva() {
     if (!std::filesystem::exists(Persistencia::Slots::instancia().caminho_atual())) {
-        pGE->mensagem = "Nenhuma partida completa salva. Inicie um Novo Jogo.";
+        pGE->definir_mensagem("Nenhuma partida completa salva. Inicie um Novo Jogo.");
         return;
     }
     const auto dados = Persistencia::Slots::instancia().ler();
@@ -145,7 +145,7 @@ void Menu_Principal::fase_salva() {
     else fase = std::make_unique<Fases::Fase2>(estado, true);
     fase->restaurar(dados);
     if (fase->get_finalizada() && fase->get_nomes_confirmados()) {
-        pGE->mensagem = "Esta partida terminou. Escolha Novo Jogo.";
+        pGE->definir_mensagem("Esta partida terminou. Escolha Novo Jogo.");
         return;
     }
     const bool pendente = fase->get_finalizada();
@@ -159,13 +159,12 @@ void Menu_Principal::selecionar() {
         auto& slots=Persistencia::Slots::instancia();
         destino_novo=slots.selecionado();
         for (const auto& resumo:slots.listar()) if (!resumo.existe && !resumo.backup_disponivel) { destino_novo=resumo.numero; break; }
-        escolhendo_destino=true; atualizar_slots(); pGE->mensagem.clear();
+        escolhendo_destino=true; atualizar_slots(); pGE->limpar_mensagem();
     }
     else if (pos == 2) {
         if (!pGE->salvar_partida()) return;
-        pGE->mensagem.clear(); atualizar_slots(); escolhendo_partida=true;
+        pGE->limpar_mensagem(); atualizar_slots(); escolhendo_partida=true;
     } else if (pos == 3) pGE->set_estado_atual(Estados::Tela::Ranking);
     else if (pos == 4 && pGE->salvar_partida()) pGG->fecharJanela();
 }
-void Menu_Principal::loop_evento() {} // Eventos sao encaminhados pelo gerenciador.
 }

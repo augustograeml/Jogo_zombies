@@ -1,0 +1,62 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam ArrowColor #526278
+skinparam roundcorner 5
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #E8EEF6
+skinparam sequenceLifeLineBorderColor #9DA9B8
+skinparam activityBackgroundColor #E8EEF6
+skinparam activityBorderColor #526278
+skinparam stateBackgroundColor #E8EEF6
+skinparam stateBorderColor #526278
+title Resultado | Nomes, rankings e proxima fase
+actor Participante
+participant "Fase" as Fase
+participant "Nome" as Nome
+participant "Gerenciador_Estados" as Estados
+participant "RepositorioRanking\nranking.json" as Tempo
+participant "RepositorioPontos\nranking-pontos.json" as Pontos
+participant "Slots" as Save
+Fase -> Fase : concluir(venceu)
+Fase -> Fase : resultado.finalizada=true\npublicar Vitoria(+500) ou Derrota
+Fase -> Save : salvar snapshot do resultado
+Fase -> Estados : set_estado_atual(Nome)
+Estados -> Nome : ao_entrar()
+loop um nome por participante
+ Participante -> Nome : digitar nome / Enter
+ Nome -> Nome : validar nome e acumular
+end
+Nome -> Fase : registrar_resultado(nomes)
+alt nomes ja confirmados
+ Fase -> Save : salvar novamente
+else primeira confirmacao
+ opt vitoria e tentativa nao assistida
+  Fase -> Tempo : registrar(Resultado)
+  Tempo -> Tempo : validar / ignorar ID repetido / gravar
+ end
+ opt pontos > 0 e tentativa nao assistida
+  Fase -> Pontos : registrar(ResultadoPontos)
+  Pontos -> Pontos : validar / ignorar ID repetido / gravar
+ end
+ Fase -> Fase : preencher nome dos jogadores\nmarcar nomes_confirmados\nranking_registrado = vitoria && !assistida
+ Fase -> Save : salvar()
+end
+Fase --> Nome : confirmacao concluida
+alt vitoria + fase 1 + dupla
+ Nome -> Nome : criar Fase2(9, false)\npropagar assistida e passos anteriores
+ Nome -> Save : proxima->salvar()
+ Nome -> Estados : adicionar_estado(proxima)\nset_estado_atual(Fase2Dupla)
+else outra vitoria
+ Nome -> Estados : set_estado_atual(Ranking)
+else derrota
+ Nome -> Estados : set_estado_atual(Principal)
+end
+note over Nome,Save
+Falhas de gravacao lancam excecao; o gerenciador mostra a mensagem.
+ID evita duplicar registro quando a confirmacao e repetida.
+Esc antes de confirmar preserva o resultado pendente em Continuar.
+end note
+@enduml

@@ -1,0 +1,44 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam ArrowColor #526278
+skinparam roundcorner 5
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #E8EEF6
+skinparam sequenceLifeLineBorderColor #9DA9B8
+skinparam activityBackgroundColor #E8EEF6
+skinparam activityBorderColor #526278
+skinparam stateBackgroundColor #E8EEF6
+skinparam stateBorderColor #526278
+title IA | Zumbi e gigante
+
+state "Zumbi" as Zumbi {
+ state "Patrulha" as ZPat
+ state "Perseguindo" as ZPer
+ [*] --> ZPat
+ ZPat --> ZPer : alvo vivo\n|dx| <= 220 / |dy| <= 90\n|alvo.x - origem| <= 300
+ ZPer --> ZPat : alvo fora do alcance ou da regiao
+ ZPat --> ZPat : |x - origem| > 100\ninverter para a origem
+}
+state "Gigante" as Gigante {
+ state "Patrulha" as GPat
+ state "Preparando" as GPrep
+ state "Golpe" as GGolpe
+ state "Recuperando" as GRec
+ [*] --> GPat
+ GPat --> GPrep : alvo vivo / |dx| <= 100 / |dy| <= 90\ntravar direcao / passos=0
+ GPrep --> GGolpe : 42 passos\npassos=0
+ GGolpe --> GRec : 12 passos\nalvo=-1 / passos=0
+ GPrep --> GRec : alvo morreu\nalvo=-1 / passos=0
+ GGolpe --> GRec : alvo morreu\nalvo=-1 / passos=0
+ GRec --> GPat : 60 passos\npassos=0
+ GPat --> GPat : |x - origem| > 100\ninverter para a origem
+}
+note bottom of Gigante
+Gigante nao usa o estado Perseguindo.
+Dano de contato somente durante Golpe.
+Estado e contadores sao persistidos.
+end note
+@enduml

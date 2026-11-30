@@ -14,12 +14,9 @@ namespace Entidades
          Projetil(sf::Vector2f pos, bool dir);
          ~Projetil();
 
-        void salvar(std::ostringstream* entrada);
-
-        int get_dano(){return dano;}
+        int get_dano() const {return dano;}
         void mover();
         void danar(Entidade* pE);
-        void atirar();
         void atualizar();
         void colidir(Entidade* pE, int a);
 

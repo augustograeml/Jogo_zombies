@@ -1,0 +1,178 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #526278
+skinparam ArrowColor #526278
+skinparam packageBorderColor #A5AFBF
+skinparam packageBackgroundColor #FFFFFF
+skinparam classBackgroundColor #F5F7FA
+skinparam roundcorner 6
+skinparam linetype polyline
+skinparam nodesep 38
+skinparam ranksep 55
+skinparam wrapWidth 260
+hide empty members
+title Entidades | Obstaculos e interacoes
+
+package "Entidades" #E9F2E8 {
+abstract class "Entidade" as Entidades_Entidade {
+  #pausado : bool
+  #Textura : std::shared_ptr<sf::Texture>
+  #velocidade : sf::Vector2f
+  #vivo : bool
+  #vida : int
+  #nochao : bool
+  #protecao : unsigned
+  #reacao_visual : unsigned
+  --
+  #protege_apos_dano() const : bool
+  +Entidade(sf::Vector2f pos)
+  +~Entidade()
+  +executar() : void
+  {abstract} +mover() : void
+  {abstract} +atualizar() : void
+  {abstract} +colidir(Entidade* pE, int a) : void
+  +e_coletavel() const : bool
+  +morrer() : void
+  +receber_dano(int dano, unsigned duracao) : bool
+  +curar(int quantidade, int maxima) : void
+  +atualizar_protecao() : void
+  +atualizar_reacao() : void
+  +get_reacao() const : unsigned
+  +set_reacao(unsigned valor) : void
+  +get_protecao() const : unsigned
+  +set_protecao(unsigned valor) : void
+  +getPosicao() const : sf::Vector2f
+  +setPosicao(sf::Vector2f p) : void
+  +getTamanho() const : sf::Vector2f
+  +get_pause() const : bool
+  +set_pausado(bool p) : void
+  +set_vida(int v) : void
+  +get_vida() const : int
+  +get_vivo() const : bool
+  +set_vivo(bool a) : void
+  +set_nochao(bool n) : void
+  +getVelocidade() const : Vector2f
+  +setVelocidade(sf::Vector2f v) : void
+  +setSkin(const std::string filename) : void
+}
+class "Caixa" as Entidades_Obstaculos_Caixa {
+  -atrapalha : bool
+  --
+  +Caixa(Vector2f pos)
+  +e_solido() const : bool
+}
+class "Coracao" as Entidades_Obstaculos_Coracao {
+  -cura : int
+  --
+  +Coracao(Vector2f pos)
+  +e_coletavel() const : bool
+  +get_cura() const : int
+  +curar(Entidades::Personagens::Jogador* pJ) : void
+  +colidir(Entidade* pE, int a) : void
+}
+class "Espinho" as Entidades_Obstaculos_Espinho {
+  -dano : int
+  --
+  +Espinho(Vector2f pos)
+  +espinhar(Entidades::Personagens::Jogador* pJ) : void
+  +get_dano() const : int
+  +colidir(Entidade* pE, int a) : void
+}
+class "Musgo" as Entidades_Obstaculos_Musgo {
+  -gosmento : bool
+  --
+  +Musgo(sf::Vector2f pos)
+  +e_solido() const : bool
+  +e_superficie() const : bool
+  +get_gosmento() const : bool
+  +gosmar(Entidades::Personagens::Jogador* pJ) : void
+  +colidir(Entidade* pE, int a) : void
+}
+class "Neve" as Entidades_Obstaculos_Neve {
+  -escorrega : bool
+  --
+  +Neve(Vector2f pos)
+  +e_solido() const : bool
+  +e_superficie() const : bool
+  +e_escorregadio() const : bool
+  +get_escorrega() const : bool
+  +escorregar(Entidades::Personagens::Jogador* pJ) : void
+  +colidir(Entidade* pE, int a) : void
+}
+class "Obstaculo" as Entidades_Obstaculos_Obstaculo {
+  +Obstaculo(Vector2f pos)
+  +~Obstaculo()
+  +e_solido() const : bool
+  +e_superficie() const : bool
+  +e_escorregadio() const : bool
+  +e_coletavel() const : bool
+  +executar() : void
+  +mover() : void
+  +atualizar() : void
+  +colidir(Entidade*, int) : void
+}
+class "Jogador" as Entidades_Personagens_Jogador {
+  #jogador2 : bool
+  #leu_fase : bool
+  #poder : float
+  #nome : std::string
+  #tempo : double
+  #animacao : Animacao::Corrida
+  #movimento : Logica::EstadoMovimento
+  #comando : Logica::Controle
+  #controles_solo : bool
+  --
+  #protege_apos_dano() const : bool
+  +Jogador(sf::Vector2f pos, sf::Vector2f vel, bool jog2)
+  +receber_comando(Logica::Controle c) : void
+  +set_controles_solo(bool solo) : void
+  +get_controles_solo() const : bool
+  +get_movimento() const : const Logica::EstadoMovimento&
+  +restaurar_movimento(Logica::EstadoMovimento salvo) : void
+  +preparar_superficie() : void
+  +pousar(bool gelo) : void
+  +consumir_dano_queda(int base) : int
+  +atualizar() : void
+  +executar() : void
+  +desenhar() : void
+  +get_animacao() const : const Animacao::Estado&
+  +restaurar_animacao(Animacao::Estado salvo) : void
+  +set_tempo(double x) : void
+  +get_tempo() const : double
+  +eh_jogador2() const : bool
+  +set_nome(std::string a) : void
+  +get_nome() const : const std::string&
+  +mover() : void
+  +mover_jog2() : void
+  +mover_com_controles(bool esquerda, bool direita, bool pular, bool descer) : void
+}
+}
+Entidades_Obstaculos_Obstaculo <|-- Entidades_Obstaculos_Caixa
+Entidades_Obstaculos_Obstaculo <|-- Entidades_Obstaculos_Coracao
+Entidades_Obstaculos_Coracao ..> Entidades_Personagens_Jogador : assinatura
+Entidades_Obstaculos_Coracao ..> Entidades_Entidade : assinatura
+Entidades_Obstaculos_Obstaculo <|-- Entidades_Obstaculos_Espinho
+Entidades_Obstaculos_Espinho ..> Entidades_Personagens_Jogador : assinatura
+Entidades_Obstaculos_Espinho ..> Entidades_Entidade : assinatura
+Entidades_Obstaculos_Obstaculo <|-- Entidades_Obstaculos_Musgo
+Entidades_Obstaculos_Musgo ..> Entidades_Personagens_Jogador : assinatura
+Entidades_Obstaculos_Musgo ..> Entidades_Entidade : assinatura
+Entidades_Obstaculos_Obstaculo <|-- Entidades_Obstaculos_Neve
+Entidades_Obstaculos_Neve ..> Entidades_Personagens_Jogador : assinatura
+Entidades_Obstaculos_Neve ..> Entidades_Entidade : assinatura
+Entidades_Entidade <|-- Entidades_Obstaculos_Obstaculo
+
+legend bottom left
+  <b>Notacao UML</b>
+  + publico | # protegido | - privado
+  Sublinhado: static | italico: abstrato
+  Triangulo vazio: heranca | losango cheio: composicao
+  Seta continua: associacao | seta tracejada: dependencia
+  <<module>>: funcoes livres; nao e classe C++
+endlegend
+@enduml

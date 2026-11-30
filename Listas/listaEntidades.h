@@ -12,17 +12,13 @@ namespace Listas
     {
         private:
             Lista<Entidades::Entidade> LEs;
-            static ListaEntidade* instancia_lista_inimigos;
-            static ListaEntidade* instancia_lista_obstaculos;
         public:
             ListaEntidade();
-            ~ListaEntidade();
+            ~ListaEntidade() = default;
             void limpar() { LEs.limpar(); }
             void trocar(ListaEntidade& outra) noexcept { LEs.trocar(outra.LEs); }
             void incluir(Entidades::Entidade* pE);
             void remover(Entidades::Entidade *pE);
-            static ListaEntidade* get_instancia_inimigos();
-            static ListaEntidade* get_instancia_obstaculos();
             int get_tamanho() const;
             void desenhar();
             void desenhar(const sf::FloatRect& area_visivel);

@@ -161,7 +161,6 @@ std::unique_ptr<Entidades::Entidade> Serializador::carregar(const Json& j) {
     } else throw std::runtime_error("Tipo de entidade desconhecido.");
 
     e->corpo.setPosition(pos);
-    e->posicao = pos;
     e->velocidade = vel;
     e->set_reacao(static_cast<unsigned>(inteiro(j.value("reacao_visual",Json(0)),0,12)));
     e->set_protecao(static_cast<unsigned>(inteiro(j.value("protecao",Json(0)),0,600)));

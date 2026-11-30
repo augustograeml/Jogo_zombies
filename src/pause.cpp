@@ -5,24 +5,26 @@
 #include "../Estados/Menus/pause.h"
 namespace Estados::Menus {
 Gerenciadores::Gerenciador_Grafico* Pause::pGG = Gerenciadores::Gerenciador_Grafico::get_instancia();
-Pause::Pause(int id) : Estado(id), fonte(new sf::Font), imagem(new sf::Texture) { inicializa_valores(); }
-Pause::~Pause() { delete fonte; delete imagem; }
+Pause::Pause(int id) : Estado(id) { inicializa_valores(); }
+Pause::~Pause() = default;
 void Pause::inicializa_valores() {
-    imagem->loadFromFile(Recursos::caminho("Design/imagens/pause.png").string());
-    fonte->loadFromFile(Recursos::caminho("Design/fonte/Teko-Bold.otf").string());
-    opcoes = {"Pausa", "Continuar", "Menu"};
-    coordenadas = {{340, 185}, {390, 462}, {470, 605}};
-    tamanhos = {150, 50, 50};
-    textos.resize(3); pos = 1;
-    for (std::size_t i = 0; i < textos.size(); ++i) {
-        textos[i].setFont(*fonte); textos[i].setString(opcoes[i]);
-        textos[i].setCharacterSize(tamanhos[i]); textos[i].setPosition(coordenadas[i]);
-        textos[i].setOutlineColor(sf::Color::Black);
-    }
-    textos[0].setOutlineThickness(20); textos[1].setOutlineThickness(4);
+    imagem.loadFromFile(Recursos::caminho("Design/imagens/pause.png").string());
+    pos = 1;
 }
 void Pause::tratar_evento(const sf::Event& evento) {
     if(controles_abertos) {controles_abertos=controles.tratar(evento);return;}
+    if (!preferencias_abertas && evento.type == sf::Event::MouseButtonReleased &&
+        evento.mouseButton.button == sf::Mouse::Left) {
+        const auto ponto = pGG->get_Janela()->mapPixelToCoords(
+            {evento.mouseButton.x, evento.mouseButton.y}, pGG->get_view_interface());
+        for (int i = 1; i <= 2; ++i) {
+            if (!sf::FloatRect(320, 440 + 95.f * (i - 1), 384, 60).contains(ponto)) continue;
+            pos = i;
+            pGE->limpar_mensagem();
+            pGE->set_estado_atual(pos == 1 ? pGE->get_fase() : 0);
+            return;
+        }
+    }
     if (evento.type != sf::Event::KeyPressed) return;
     const auto tecla=evento.key.code;
     if(tecla==sf::Keyboard::C) {controles_abertos=true;return;}
@@ -45,14 +47,14 @@ void Pause::tratar_evento(const sf::Event& evento) {
     }
     if (evento.key.code == sf::Keyboard::S) { pGE->salvar_partida(); return; }
     if (evento.key.code == sf::Keyboard::Up || evento.key.code == sf::Keyboard::Down) {
-        textos[pos].setOutlineThickness(0); pos = pos == 1 ? 2 : 1; textos[pos].setOutlineThickness(4);
+        pos = pos == 1 ? 2 : 1;
     } else if (evento.key.code == sf::Keyboard::Escape || evento.key.code == sf::Keyboard::Enter) {
-        pGE->mensagem.clear();
+        pGE->limpar_mensagem();
         pGE->set_estado_atual(evento.key.code == sf::Keyboard::Escape || pos == 1 ? pGE->get_fase() : 0);
     }
 }
 void Pause::mostrar_menu() {
-    pGG->resetarCamera(); pGG->desenharTextura(imagem);
+    pGG->resetarCamera(); pGG->desenharTextura(&imagem);
     auto& janela=*pGG->get_Janela();
     if(Interface::Preferencias::instancia().contraste || preferencias_abertas) { sf::RectangleShape fundo({1024,1024}); fundo.setFillColor(sf::Color::Black); janela.draw(fundo); }
     Interface::Tema::painel(janela,{55,55,914,880});
@@ -82,5 +84,4 @@ void Pause::mostrar_menu() {
     ajuda.setPosition(80,800); pGG->get_Janela()->draw(ajuda);
 }
 void Pause::executar() { mostrar_menu(); }
-void Pause::loop_evento() {}
 }

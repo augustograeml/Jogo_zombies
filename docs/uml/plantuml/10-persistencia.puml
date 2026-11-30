@@ -1,0 +1,184 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #526278
+skinparam ArrowColor #526278
+skinparam packageBorderColor #A5AFBF
+skinparam packageBackgroundColor #FFFFFF
+skinparam classBackgroundColor #F5F7FA
+skinparam roundcorner 6
+skinparam linetype polyline
+skinparam nodesep 38
+skinparam ranksep 55
+skinparam wrapWidth 260
+hide empty members
+title Persistencia | Saves, validacao e snapshots
+
+package "Entidades" #E9F2E8 {
+abstract class "Entidade" as Entidades_Entidade {
+  #pausado : bool
+  #Textura : std::shared_ptr<sf::Texture>
+  #velocidade : sf::Vector2f
+  #vivo : bool
+  #vida : int
+  #nochao : bool
+  #protecao : unsigned
+  #reacao_visual : unsigned
+  --
+  #protege_apos_dano() const : bool
+  +Entidade(sf::Vector2f pos)
+  +~Entidade()
+  +executar() : void
+  {abstract} +mover() : void
+  {abstract} +atualizar() : void
+  {abstract} +colidir(Entidade* pE, int a) : void
+  +e_coletavel() const : bool
+  +morrer() : void
+  +receber_dano(int dano, unsigned duracao) : bool
+  +curar(int quantidade, int maxima) : void
+  +atualizar_protecao() : void
+  +atualizar_reacao() : void
+  +get_reacao() const : unsigned
+  +set_reacao(unsigned valor) : void
+  +get_protecao() const : unsigned
+  +set_protecao(unsigned valor) : void
+  +getPosicao() const : sf::Vector2f
+  +setPosicao(sf::Vector2f p) : void
+  +getTamanho() const : sf::Vector2f
+  +get_pause() const : bool
+  +set_pausado(bool p) : void
+  +set_vida(int v) : void
+  +get_vida() const : int
+  +get_vivo() const : bool
+  +set_vivo(bool a) : void
+  +set_nochao(bool n) : void
+  +getVelocidade() const : Vector2f
+  +setVelocidade(sf::Vector2f v) : void
+  +setSkin(const std::string filename) : void
+}
+}
+package "Listas" #E4F1EE {
+class "ListaEntidade" as Listas_ListaEntidade {
+  -LEs : Lista<Entidades::Entidade>
+  --
+  +ListaEntidade()
+  +~ListaEntidade()
+  +limpar() : void
+  +trocar(ListaEntidade& outra) noexcept : void
+  +incluir(Entidades::Entidade* pE) : void
+  +remover(Entidades::Entidade *pE) : void
+  +get_tamanho() const : int
+  +desenhar() : void
+  +desenhar(const sf::FloatRect& area_visivel) : void
+  +executar() : void
+  +get_primeiro() : Lista<Entidades::Entidade>::Iterador
+}
+}
+package "Logica" #E8E8F6 {
+class "Mundo" as Logica_Mundo <<struct>> {
+  +jogadores : Listas::ListaEntidade&
+  +inimigos : Listas::ListaEntidade&
+  +obstaculos : Listas::ListaEntidade&
+  +gC : Gerenciadores::Gerenciador_Colisoes&
+  +sessao : Sessao&
+  +resultado : ResultadoPartida&
+  +pontuacao : Pontuacao&
+  +eventos : Eventos&
+  +motor_fase : std::mt19937&
+  +partida_id : std::string&
+  +estado : int
+  +num_jogadores : int
+  +limites : sf::FloatRect
+  --
+  +numero_fase() const : int
+}
+}
+package "Persistencia" #F0E9F5 {
+class "Aleatorio" as Persistencia_Aleatorio <<module>> {
+  +motor() : std::mt19937&
+  +sortear(int limite) : int
+  +estado_aleatorio() : std::string
+  +ler_motor(const std::string& estado) : std::mt19937
+}
+class "ArquivoJson" as Persistencia_ArquivoJson <<module>> {
+  +ler_json(const std::filesystem::path& caminho) : Json
+  +escrever_json(const std::filesystem::path& caminho, const Json& dados) : void
+  +numero(const Json& valor, double minimo, double maximo) : double
+  +inteiro(const Json& valor, int minimo, int maximo) : int
+  +nome_valido(const std::string& nome) : std::string
+}
+class "Migracao" as Persistencia_Migracao <<module>> {
+  +migrar_partida(const Json& origem) : Json
+}
+class "ResumoSlot" as Persistencia_ResumoSlot <<struct>> {
+  +numero : int
+  +existe : bool
+  +valido : bool
+  +backup_disponivel : bool
+  +fase : int
+  +jogadores : int
+  +segundos : double
+  +finalizada : bool
+  +erro : std::string
+}
+class "Serializador" as Persistencia_Serializador {
+  {static} +salvar(const Entidades::Entidade& entidade) : Json
+  {static} +carregar(const Json& dados) : std::unique_ptr<Entidades::Entidade>
+}
+class "Slots" as Persistencia_Slots <<Singleton>> {
+  -atual : int
+  -pasta : std::filesystem::path
+  -validador : std::function<void(const Json&)>
+  --
+  -Slots()
+  -validar(const Json&) const : void
+  -caminho(int) const : std::filesystem::path
+  +Slots(const Slots&) [delete]
+  +operator=(const Slots&) [delete] : Slots&
+  {static} +instancia() : Slots&
+  +selecionar(int numero) : void
+  +selecionado() const : int
+  +caminho_atual() const : std::filesystem::path
+  +configurar_pasta(std::filesystem::path destino) : void
+  +definir_validador(std::function<void(const Json&)> funcao) : void
+  +salvar(const Json& dados) : void
+  +ler() const : Json
+  +recuperar() : Json
+  +listar() const : std::vector<ResumoSlot>
+}
+class "SnapshotMundo" as Persistencia_SnapshotMundo <<module>> {
+  +capturar_mundo(Logica::Mundo& mundo) : Json
+  +restaurar_mundo(Logica::Mundo& mundo, const Json& dados) : void
+}
+}
+Listas_ListaEntidade *--> "0..*" Entidades_Entidade : LEs
+Logica_Mundo --> "1" Listas_ListaEntidade : jogadores
+Logica_Mundo --> "1" Listas_ListaEntidade : inimigos
+Logica_Mundo --> "1" Listas_ListaEntidade : obstaculos
+Persistencia_Serializador ..> Entidades_Entidade : assinatura
+Persistencia_Slots ..> Persistencia_ResumoSlot : assinatura
+Persistencia_SnapshotMundo ..> Logica_Mundo : assinatura
+Listas_ListaEntidade ..> Entidades_Entidade : incluir / remover / desenhar
+Persistencia_SnapshotMundo ..> Persistencia_Serializador : cada entidade
+Persistencia_SnapshotMundo ..> Persistencia_Migracao : migrar_partida
+Persistencia_SnapshotMundo ..> Persistencia_Aleatorio : restaura motor
+Persistencia_Slots ..> Persistencia_ArquivoJson : ler / escrever
+Persistencia_Serializador ..> Entidades_Entidade : friend: estado interno
+note bottom of Persistencia_SnapshotMundo
+Valida listas temporarias e somente depois troca o mundo.
+Falhas preservam o mundo atual e o motor aleatorio.
+end note
+
+legend bottom left
+  <b>Notacao UML</b>
+  + publico | # protegido | - privado
+  Sublinhado: static | italico: abstrato
+  Triangulo vazio: heranca | losango cheio: composicao
+  Seta continua: associacao | seta tracejada: dependencia
+  <<module>>: funcoes livres; nao e classe C++
+endlegend
+@enduml

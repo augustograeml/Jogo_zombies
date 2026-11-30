@@ -1,5 +1,4 @@
 #include "../Recursos/escala.h"
-#include "../Persistencia/entidades.h"
 #include "../Persistencia/aleatorio.h"
 #include "../Entidades/Personagens/zumbi.h"
 #include "../Entidades/Personagens/inimigo.h"
@@ -8,17 +7,12 @@ namespace Entidades
 {
     namespace Personagens
     {
-        Zumbi::Zumbi(Vector2f pos, Vector2f vel) : Inimigo(pos, vel), numero_zumbi_salvos(0)
+        Zumbi::Zumbi(Vector2f pos, Vector2f vel) : Inimigo(pos, vel)
         {
             this->setSkin("Design/imagens/zumbi_bateu_morreu.png");
             corpo.setSize(Recursos::Escala::zumbi);
             direcao = 1;
             pulo = Persistencia::sortear(10);
-        }
-
-        Zumbi::~Zumbi()
-        {
-            pjogador = nullptr;
         }
 
         void Zumbi::atualizar()
@@ -102,9 +96,5 @@ namespace Entidades
         }
 
 
-        void Zumbi::salvar(std::ostringstream* entrada)
-        {
-            *entrada << Persistencia::Serializador::salvar(*this).dump();
-        }
     }
 }

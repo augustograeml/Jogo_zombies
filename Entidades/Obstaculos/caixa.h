@@ -13,13 +13,7 @@ namespace Entidades
                 bool atrapalha;
             public:
                 Caixa(Vector2f pos = Vector2f(0.f, 0.f));
-                ~Caixa();
-
-
-                void executar();
-                void mover();
-                void atualizar();
-                void colidir(Entidade* pE, int a);
+                bool e_solido() const override { return true; }
         };
     }
 }

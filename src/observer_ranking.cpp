@@ -19,7 +19,7 @@ namespace Observers
         pMenu = pM;
     }
 
-    void Observer_Ranking::atualizar(sf::Keyboard::Key k)
+    void Observer_Ranking::atualizar(sf::Keyboard::Key)
     {
         if(!pMenu)
             return;

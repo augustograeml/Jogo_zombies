@@ -2,19 +2,7 @@
  
  namespace Listas
  {
-    //atribuicao pras lista estaticas
-    ListaEntidade* ListaEntidade::instancia_lista_inimigos = nullptr;
-    ListaEntidade* ListaEntidade::instancia_lista_obstaculos = nullptr;
-
-    ListaEntidade::ListaEntidade():
-    LEs()
-    {
-
-    }
-    ListaEntidade::~ListaEntidade()
-    {
-
-    }
+    ListaEntidade::ListaEntidade() = default;
     void ListaEntidade::incluir(Entidades::Entidade* pE)
     {
         LEs.incluir(pE);
@@ -59,18 +47,4 @@
         return LEs.get_primeiro();
     }
 
-    ListaEntidade* ListaEntidade::get_instancia_inimigos()
-    {
-        if(!instancia_lista_inimigos)
-            instancia_lista_inimigos = new ListaEntidade();
-        
-        return instancia_lista_inimigos;
-    }
-    ListaEntidade* ListaEntidade::get_instancia_obstaculos()
-    {
-        if(!instancia_lista_obstaculos)
-            instancia_lista_obstaculos = new ListaEntidade();
-        
-        return instancia_lista_obstaculos;
-    }
 }

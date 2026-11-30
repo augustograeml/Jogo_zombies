@@ -20,7 +20,7 @@ namespace Observers
         pMenu = pM;
     }
 
-    void Observer_Menu_Jogadores::atualizar(sf::Keyboard::Key k)
+    void Observer_Menu_Jogadores::atualizar(sf::Keyboard::Key)
     {
         if(!pMenu)
             return;

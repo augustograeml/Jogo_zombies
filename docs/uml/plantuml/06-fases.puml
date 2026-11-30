@@ -1,0 +1,299 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #526278
+skinparam ArrowColor #526278
+skinparam packageBorderColor #A5AFBF
+skinparam packageBackgroundColor #FFFFFF
+skinparam classBackgroundColor #F5F7FA
+skinparam roundcorner 6
+skinparam linetype polyline
+skinparam nodesep 38
+skinparam ranksep 55
+skinparam wrapWidth 260
+hide empty members
+title Estados | Fases e coordenacao da partida
+
+package "Audio" #F6EAD9 {
+class "ObservadorSom" as Audio_ObservadorSom <<Observer>> {
+  +receber(const Logica::Notificacao& e) : void
+}
+}
+package "Estados" #F3EDDB {
+abstract class "Estado" as Estados_Estado <<State>> {
+  #id : int
+  {static} #pGE : Gerenciadores::Gerenciador_Estados*
+  --
+  +Estado(int id)
+  +~Estado()
+  +setID(int num) : void
+  +getID() const : int
+  {abstract} +executar() : void
+  +tratar_evento(const sf::Event&) : void
+  +ao_entrar() : void
+}
+class "ConstrutorCenario" as Estados_Fases_ConstrutorCenario {
+  {static} +obstaculos(const std::string& caminho, Listas::ListaEntidade& destino) : void
+  {static} +inimigos(const std::string& caminho, Listas::ListaEntidade& destino) : void
+}
+abstract class "Fase" as Estados_Fases_Fase {
+  #jogador2 : bool
+  #Textura : sf::Texture
+  #limites : sf::FloatRect
+  #jogadores : Listas::ListaEntidade
+  #obstaculos : Listas::ListaEntidade
+  #inimigos : Listas::ListaEntidade
+  #gC : Gerenciadores::Gerenciador_Colisoes
+  #num_jogadores : int
+  #relogio : sf::Clock
+  #sessao : Logica::Sessao
+  #resultado : Logica::ResultadoPartida
+  #checkpoint : Persistencia::Json
+  #regiao_checkpoint : int
+  #aviso_checkpoint_ate : std::uint64_t
+  #eventos : Logica::Eventos
+  #pontuacao : Logica::Pontuacao
+  #som : Audio::ObservadorSom
+  #painel : Interface::PainelPartida
+  #camera_dupla : Interface::CameraDupla
+  #vistas : std::vector<sf::View>
+  #partida_id : std::string
+  #motor_fase : std::mt19937
+  #micros_simulacao : double
+  #micros_desenho : double
+  --
+  #verificar_checkpoint() : void
+  #mundo() : Logica::Mundo
+  #executar_comum() : void
+  #desenhar_partida() : void
+  #concluir(bool venceu) : void
+  #criar_jogadores() : void
+  #criar_inimigos(std::string cenario) : void
+  #criar_cenario(std::string caminho) : void
+  #set_tempo_jogadores() : void
+  #atualizar() : void
+  #fim_de_jogo() : void
+  +Fase(int id, bool carregar)
+  +~Fase()
+  +get_finalizada() const : bool
+  +get_vitoria() const : bool
+  +get_ranking_registrado() const : bool
+  +pode_recuperar_checkpoint() const : bool
+  +get_assistida() const : bool
+  +marcar_assistida() : void
+  +recuperar_checkpoint() : void
+  +get_nomes_confirmados() const : bool
+  +get_num_jogadores() const : int
+  +get_numero_fase() const : int
+  +get_tempo() const : double
+  +get_passos_sessao() const : std::uint64_t
+  +get_tempo_sessao() const : double
+  +continuar_sessao(std::uint64_t anteriores) : void
+  +get_pontos() const : int
+  +usar_grade(bool ativa) : void
+  +medidas_colisao() const : const Gerenciadores::Gerenciador_Colisoes::Estatisticas&
+  +custo_simulacao() const : double
+  +custo_desenho() const : double
+  +salvar(const std::filesystem::path& caminho) : void
+  +capturar() : Persistencia::Json
+  +restaurar(const Persistencia::Json& dados) : void
+  +registrar_resultado(const std::vector<std::string>& nomes) : bool
+  +ao_entrar() : void
+  +tratar_evento(const sf::Event& evento) : void
+  +simular_passo(const Logica::Comandos& comandos) : void
+}
+class "Fase1" as Estados_Fases_Fase1 {
+  +Fase1(int id, bool carregar)
+  +executar() : void
+}
+class "Fase2" as Estados_Fases_Fase2 {
+  +Fase2(int id, bool carregar)
+  +executar() : void
+}
+}
+package "Gerenciadores" #E3EBF4 {
+class "Gerenciador_Colisoes" as Gerenciadores_Gerenciador_Colisoes {
+  -obstaculos : Listas::ListaEntidade*
+  -jogadores : Listas::ListaEntidade*
+  -inimigos : Listas::ListaEntidade*
+  -grade_suja : bool
+  -usar_grade : bool
+  -ordem_obstaculos : std::vector<Entidades::Entidade*>
+  -indices_obstaculos : std::unordered_map<Entidades::Entidade*, std::size_t>
+  -grade : std::map<std::pair<int,int>, std::vector<std::size_t>>
+  -medidas : Estatisticas
+  --
+  -construir_grade() : void
+  -candidatos(Entidades::Entidade* entidade) : std::vector<Entidades::Entidade*>
+  -candidatos_apos(Entidades::Entidade*, Entidades::Entidade*) : std::vector<Entidades::Entidade*>
+  +estatisticas() const : const Estatisticas&
+  +existe_solido(const sf::FloatRect& area) : bool
+  +ativar_grade(bool ativa) : void
+  +invalidar_grade() : void
+  +Gerenciador_Colisoes()
+  +Gerenciador_Colisoes(Listas::ListaEntidade& obstaculos, Listas::ListaEntidade& jogadores, Listas::ListaEntidade& inimigos)
+  +~Gerenciador_Colisoes()
+  +set_obstaculos(Listas::ListaEntidade* obs) : void
+  +set_jogadores(Listas::ListaEntidade* jog) : void
+  +set_inimigos(Listas::ListaEntidade* ini) : void
+  +colisao_jogadores_obstaculos() : void
+  +colisao_jogadores_inimigos() : void
+  +colisao_inimigos_obstaculos() : void
+  +colisao_jogadores_projeteis() : void
+  +colisao_obstaculos_projeteis() : void
+  +gerenciar_colisoes() : void
+  +colidiu(Entidades::Entidade* e1, Entidades::Entidade* e2) : int
+  +get_inimigos_vivos() : bool
+  +get_jogadores_vivos() : bool
+}
+}
+package "Interface" #E1EFF6 {
+class "CameraDupla" as Interface_CameraDupla {
+  -dividida : bool
+  -empilhada : bool
+  --
+  +atualizar(const std::vector<sf::Vector2f>& vivos, sf::FloatRect mapa, float painel, sf::Vector2u pixels) : std::vector<sf::View>
+}
+class "PainelPartida" as Interface_PainelPartida {
+  -fonte : sf::Font
+  -fase : int
+  -jogadores : int
+  -recorde : std::optional<double>
+  -titulares : std::string
+  -erro_recorde : bool
+  -recorde_pontos : long long
+  --
+  +PainelPartida()
+  +atualizar_recorde(int numero_fase, int quantidade) : void
+  +desenhar(sf::RenderWindow& janela, double segundos, int pontos, const std::vector<int>& vidas, int restantes, const std::vector<std::string>& direcoes) const : void
+}
+}
+package "Listas" #E4F1EE {
+class "ListaEntidade" as Listas_ListaEntidade {
+  -LEs : Lista<Entidades::Entidade>
+  --
+  +ListaEntidade()
+  +~ListaEntidade()
+  +limpar() : void
+  +trocar(ListaEntidade& outra) noexcept : void
+  +incluir(Entidades::Entidade* pE) : void
+  +remover(Entidades::Entidade *pE) : void
+  +get_tamanho() const : int
+  +desenhar() : void
+  +desenhar(const sf::FloatRect& area_visivel) : void
+  +executar() : void
+  +get_primeiro() : Lista<Entidades::Entidade>::Iterador
+}
+}
+package "Logica" #E8E8F6 {
+class "Eventos" as Logica_Eventos <<Subject>> {
+  -observadores : std::vector<Observador*>
+  --
+  +assinar(Observador& o) : void
+  +remover(Observador& o) : void
+  +publicar(Notificacao e) : void
+}
+enum "FimPasso" as Logica_FimPasso {
+  Nenhum
+  Vitoria
+  Derrota
+}
+class "Mundo" as Logica_Mundo <<struct>> {
+  +jogadores : Listas::ListaEntidade&
+  +inimigos : Listas::ListaEntidade&
+  +obstaculos : Listas::ListaEntidade&
+  +gC : Gerenciadores::Gerenciador_Colisoes&
+  +sessao : Sessao&
+  +resultado : ResultadoPartida&
+  +pontuacao : Pontuacao&
+  +eventos : Eventos&
+  +motor_fase : std::mt19937&
+  +partida_id : std::string&
+  +estado : int
+  +num_jogadores : int
+  +limites : sf::FloatRect
+  --
+  +numero_fase() const : int
+}
+class "Pontuacao" as Logica_Pontuacao <<Observer>> {
+  -total : int
+  --
+  +pontos() const : int
+  +restaurar(int p) : void
+  +receber(const Notificacao& e) : void
+}
+class "ResultadoPartida" as Logica_ResultadoPartida <<struct>> {
+  +finalizada : bool
+  +vitoria : bool
+  +ranking_registrado : bool
+  +nomes_confirmados : bool
+  +assistida : bool
+}
+class "Sessao" as Logica_Sessao <<struct>> {
+  +passos : std::uint64_t
+  +passos_anteriores : std::uint64_t
+  +acumulador : double
+  {static} +intervalo : double
+  --
+  +acumular(double segundos) : void
+  +proximo() : bool
+  +tempo() const : double
+  +tempo_total() const : double
+}
+class "Simulacao" as Logica_Simulacao <<module>> {
+  +simular(Mundo& mundo, const Comandos& comandos) : FimPasso
+}
+}
+Estados_Fases_ConstrutorCenario ..> Listas_ListaEntidade : assinatura
+Estados_Estado <|-- Estados_Fases_Fase
+Estados_Fases_Fase *--> "1" Listas_ListaEntidade : jogadores
+Estados_Fases_Fase *--> "1" Listas_ListaEntidade : obstaculos
+Estados_Fases_Fase *--> "1" Listas_ListaEntidade : inimigos
+Estados_Fases_Fase *--> "1" Gerenciadores_Gerenciador_Colisoes : gC
+Estados_Fases_Fase *--> "1" Logica_Sessao : sessao
+Estados_Fases_Fase *--> "1" Logica_ResultadoPartida : resultado
+Estados_Fases_Fase *--> "1" Logica_Eventos : eventos
+Estados_Fases_Fase *--> "1" Logica_Pontuacao : pontuacao
+Estados_Fases_Fase *--> "1" Audio_ObservadorSom : som
+Estados_Fases_Fase *--> "1" Interface_PainelPartida : painel
+Estados_Fases_Fase *--> "1" Interface_CameraDupla : camera_dupla
+Estados_Fases_Fase ..> Logica_Mundo : assinatura
+Estados_Fases_Fase <|-- Estados_Fases_Fase1
+Estados_Fases_Fase <|-- Estados_Fases_Fase2
+Gerenciadores_Gerenciador_Colisoes --> "0..1" Listas_ListaEntidade : obstaculos
+Gerenciadores_Gerenciador_Colisoes --> "0..1" Listas_ListaEntidade : jogadores
+Gerenciadores_Gerenciador_Colisoes --> "0..1" Listas_ListaEntidade : inimigos
+Logica_Mundo --> "1" Listas_ListaEntidade : jogadores
+Logica_Mundo --> "1" Listas_ListaEntidade : inimigos
+Logica_Mundo --> "1" Listas_ListaEntidade : obstaculos
+Logica_Mundo --> "1" Gerenciadores_Gerenciador_Colisoes : gC
+Logica_Mundo --> "1" Logica_Sessao : sessao
+Logica_Mundo --> "1" Logica_ResultadoPartida : resultado
+Logica_Mundo --> "1" Logica_Pontuacao : pontuacao
+Logica_Mundo --> "1" Logica_Eventos : eventos
+Logica_Simulacao ..> Logica_FimPasso : assinatura
+Logica_Simulacao ..> Logica_Mundo : assinatura
+Estados_Fases_Fase ..> Logica_Simulacao : simular(mundo, comandos)
+Estados_Fases_Fase ..> Estados_Fases_ConstrutorCenario : criar_cenario / criar_inimigos
+Logica_Simulacao ..> Logica_Mundo : contexto por referencia
+Logica_Simulacao ..> Logica_Eventos : publicar fatos
+Logica_Simulacao ..> Listas_ListaEntidade : executar / iterar
+Logica_Simulacao ..> Gerenciadores_Gerenciador_Colisoes : perceber terreno / colisoes
+note bottom of Logica_Mundo
+Contexto temporario: todas as referencias pertencem a Fase.
+Nao possui nem destroi as listas e os servicos.
+end note
+
+legend bottom left
+  <b>Notacao UML</b>
+  + publico | # protegido | - privado
+  Sublinhado: static | italico: abstrato
+  Triangulo vazio: heranca | losango cheio: composicao
+  Seta continua: associacao | seta tracejada: dependencia
+  <<module>>: funcoes livres; nao e classe C++
+endlegend
+@enduml

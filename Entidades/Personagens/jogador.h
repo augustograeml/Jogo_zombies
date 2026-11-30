@@ -5,7 +5,6 @@ namespace Persistencia { class Serializador; }
 #include "../../Logica/entrada.h"
 #include "../../Animacao/corrida.h"
 #include "../../Logica/movimento.h"
-#include "../../Gerenciadores/gerenciador_estados.h"
 
 namespace Entidades
 {
@@ -15,7 +14,7 @@ namespace Entidades
         {
         friend class Persistencia::Serializador;
         protected:
-            static Gerenciadores::Gerenciador_Estados* PGEstados;
+            bool protege_apos_dano() const override { return true; }
             bool jogador2, leu_fase;
             float poder;
             std::string nome;
@@ -28,7 +27,6 @@ namespace Entidades
 
         public:
             Jogador(sf::Vector2f pos, sf::Vector2f vel, bool jog2);
-            ~Jogador();
             void receber_comando(Logica::Controle c) { comando=c; }
             void set_controles_solo(bool solo) { controles_solo=solo; }
             bool get_controles_solo() const { return controles_solo; }
@@ -46,23 +44,18 @@ namespace Entidades
             void desenhar() override;
             const Animacao::Estado& get_animacao() const { return animacao.obter(); }
             void restaurar_animacao(Animacao::Estado salvo) { animacao.restaurar(salvo); }
-            void colidir(Entidade* pE, int a);
 
             void set_tempo(double x) {tempo = x;}
-            double get_tempo() {return tempo;}
+            double get_tempo() const {return tempo;}
             bool eh_jogador2() const {return jogador2;}
 
             void set_nome(std::string a)  {nome = a;}
-            string get_nome(){return nome;}
-
-            void tela_pause();
+            const std::string& get_nome() const {return nome;}
 
             void mover();
             void mover_jog2();
             // Entrada separada da leitura do teclado para ambos os jogadores.
             void mover_com_controles(bool esquerda, bool direita, bool pular, bool descer);
-            void atacar(Entidade* jg);
-            void salvar(std::ostringstream* entrada);
            
         };
 

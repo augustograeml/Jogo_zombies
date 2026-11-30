@@ -7,8 +7,8 @@
 namespace Estados::Menus {
 Nome::Nome(int id) : Menu(id) { inicializa_valores(); }
 void Nome::inicializa_valores() {
-    imagem->loadFromFile(Recursos::caminho("Design/imagens/pegar_nome.png").string());
-    fonte->loadFromFile(Recursos::caminho("Design/fonte/BarlowSemiCondensed-Medium.ttf").string());
+    imagem.loadFromFile(Recursos::caminho("Design/imagens/pegar_nome.png").string());
+    fonte.loadFromFile(Recursos::caminho("Design/fonte/BarlowSemiCondensed-Medium.ttf").string());
 }
 void Nome::ao_entrar() {
     entrada.clear(); nomes.clear();
@@ -25,7 +25,7 @@ void Nome::selecionar() {
     }
     if (nomes.size() != static_cast<std::size_t>(quantidade)) return;
     fase->registrar_resultado(nomes);
-    pGE->mensagem.clear();
+    pGE->limpar_mensagem();
     // Preserva o avanco da fase 1 para a fase 2 no modo cooperativo original.
     const auto destino=Estados::apos_resultado(fase->get_vitoria(),fase->get_numero_fase(),quantidade);
     if (destino==Estados::Tela::Fase2Dupla) {
@@ -37,7 +37,7 @@ void Nome::selecionar() {
         pGE->set_estado_atual(Estados::Tela::Fase2Dupla);
     } else {
         pGE->set_estado_atual(destino);
-        if (!fase->get_vitoria()) pGE->mensagem = "Nome salvo. Pontos positivos disputam o ranking de pontos (tecla P).";
+        if (!fase->get_vitoria()) pGE->definir_mensagem("Nome salvo. Pontos positivos disputam o ranking de pontos (tecla P).");
     }
 }
 void Nome::tratar_evento(const sf::Event& evento) {
@@ -61,7 +61,7 @@ void Nome::tratar_evento(const sf::Event& evento) {
     }
 }
 void Nome::executar() {
-    pGG->resetarCamera(); pGG->desenharTextura(imagem);
+    pGG->resetarCamera(); pGG->desenharTextura(&imagem);
     if(Interface::Preferencias::instancia().contraste) {
         sf::RectangleShape fundo({1024,1024}); fundo.setFillColor(sf::Color::Black); pGG->get_Janela()->draw(fundo);
     }

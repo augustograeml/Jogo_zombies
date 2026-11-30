@@ -34,7 +34,7 @@ bool Gerenciador_Eventos::processar_evento(const sf::Event& evento) {
     const int anterior = estados->get_estado_atual();
     try {
         if (auto* estado = estados->get_estado(anterior)) estado->tratar_evento(evento);
-    } catch (const std::exception& erro) { estados->mensagem = erro.what(); }
+    } catch (const std::exception& erro) { estados->definir_mensagem(erro.what()); }
     // Um Enter nao pode ativar tambem a proxima tela no mesmo ciclo.
     return estados->get_estado_atual() != anterior;
 }

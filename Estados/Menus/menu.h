@@ -16,13 +16,10 @@ namespace Estados
             protected:
                 static Gerenciadores::Gerenciador_Grafico* pGG;
                 int pos;
-                //o deselecionar é necessario porque como o loop pra rodar o jogo eh rapido pode acontecer de uma opcao ser selecionada duplicada no menu
-                bool selecionado, deselecionado, jogador2;
+                bool jogador2;
 
-                sf::Font* fonte;
-                sf::Texture* imagem;
-                sf::Event evento;
-                
+                sf::Font fonte;
+                sf::Texture imagem;
                 vector<string> opcoes;
                 vector<sf::Vector2f> coordenadas;
                 vector<sf::Text> textos;
@@ -35,7 +32,6 @@ namespace Estados
                 //vai ser chamado pra quando for escolher um ou dois jogadores no menu
 
                 virtual void inicializa_valores() = 0;
-                virtual void loop_evento() = 0;
 
                 void set_jogador2(bool j);
                 bool get_jogador2() const;

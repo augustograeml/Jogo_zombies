@@ -19,7 +19,7 @@ namespace Estados
         id = num;
     }
 
-    int Estado::getID()
+    int Estado::getID() const
     {
         return id;
     }

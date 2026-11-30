@@ -10,7 +10,7 @@ namespace Estados
         Textbox::Textbox(int size, sf::Color color, bool sel)
         {
             textbox.setCharacterSize(size);
-            textbox.setColor(color);
+            textbox.setFillColor(color);
             isSelected = sel;
             if (sel)
             {
@@ -38,34 +38,23 @@ namespace Estados
         }
         void Textbox::deleteLastChar()
         {
-            std::string t = text.str();
-            std::string newT = "";
-            for (int i = 0; i < t.length(); i++)
-            {
-                newT += t[i];
-            }
-            text.str("");
-            text << newT;
-
+            std::string value = text.str();
+            value.pop_back();
+            text.str(value);
+            text.clear();
             textbox.setString(text.str());
         }
         void Textbox::setLimit(bool ToF, int lim)
         {
             hasLimit = ToF;
-            limit = lim;
+            limit = lim > 0 ? static_cast<std::size_t>(lim) : 0;
         }
         void Textbox::setSelected(bool sel)
         {
             isSelected = sel;
             if (!sel)
             {
-                std::string t = text.str();
-                std::string newT = "";
-                for (int i = 0; i < t.length(); i++)
-                {
-                    newT += t[i];
-                }
-                textbox.setString(newT);
+                textbox.setString(text.str());
             }
         }
         void Textbox::typedOn(sf::Event input)
@@ -77,11 +66,11 @@ namespace Estados
                 {
                     if (hasLimit)
                     {
-                        if (text.str().length() <= limit)
+                        if (text.str().length() < limit)
                         {
                             inputLogic(charTyped);
                         }
-                        else if (text.str().length() > limit && charTyped == DELETE_TECLA)
+                        else if (charTyped == DELETE_TECLA)
                         {
                             deleteLastChar();
                         }

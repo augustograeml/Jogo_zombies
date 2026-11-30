@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam ArrowColor #526278
+skinparam roundcorner 5
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #E8EEF6
+skinparam sequenceLifeLineBorderColor #9DA9B8
+skinparam activityBackgroundColor #E8EEF6
+skinparam activityBorderColor #526278
+skinparam stateBackgroundColor #E8EEF6
+skinparam stateBorderColor #526278
+title Checkpoint | Gravacao segura e recuperacao
+start
+partition "Gravar checkpoint durante a partida" {
+ if (Multiplo de 60 passos e nao finalizada?) then (sim)
+  if (Todos vivos, com vida, apoiados\ne na mesma regiao de 4000 unidades?) then (sim)
+   if (Sem inimigo ou flecha a menos de 750\ne sem espinho proximo?) then (sim)
+    if (Regiao maior que regiao_checkpoint?) then (sim)
+     :capturar_mundo / substituir checkpoint em memoria;
+     if (salvar() teve sucesso?) then (sim)
+      :Mostrar aviso de checkpoint salvo;
+     else (nao)
+      :Restaurar checkpoint e regiao anteriores\nmostrar falha;
+     endif
+    endif
+   endif
+  endif
+ endif
+}
+:Partida continua ate derrota\neste caminho representa a opcao de recuperar;
+partition "Recuperar pela tela Nome" {
+ if (F2 e finalizada e derrota\ne nomes nao confirmados e checkpoint existe?) then (sim)
+  :Capturar mundo atual para rollback;
+  :Copiar checkpoint\npreservar passos atuais e anteriores\nacumulador=0 / assistida=true;
+  :restaurar(novo) / set_tempo_jogadores();
+  if (Restauracao e salvar tiveram sucesso?) then (sim)
+   :Retornar para a fase ativa;
+   :Tentativa assistida\nnao registrar nos rankings;
+  else (nao)
+   :Restaurar mundo anterior\npropagar excecao / permanecer em Nome;
+  endif
+ else (nao)
+  :Recuperacao indisponivel;
+ endif
+}
+stop
+@enduml

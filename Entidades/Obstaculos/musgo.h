@@ -14,14 +14,12 @@ namespace Entidades
                 bool gosmento;
             public:
                 Musgo(sf::Vector2f pos);
-                ~Musgo();
+                bool e_solido() const override { return true; }
+                bool e_superficie() const override { return true; }
 
-                bool get_gosmento() {return gosmento;}
+                bool get_gosmento() const {return gosmento;}
                 void gosmar(Entidades::Personagens::Jogador* pJ);
 
-                void executar();
-                void mover();
-                void atualizar();
                 void colidir(Entidade* pE, int a);
         };
     }

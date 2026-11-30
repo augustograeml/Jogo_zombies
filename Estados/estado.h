@@ -14,7 +14,7 @@ namespace Estados
             virtual ~Estado();
 
             void setID(int num);
-            int getID();
+            int getID() const;
 
             virtual void executar() = 0;
             virtual void tratar_evento(const sf::Event&) {}

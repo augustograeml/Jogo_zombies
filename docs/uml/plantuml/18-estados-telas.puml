@@ -1,0 +1,76 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam ArrowColor #526278
+skinparam roundcorner 5
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #E8EEF6
+skinparam sequenceLifeLineBorderColor #9DA9B8
+skinparam activityBackgroundColor #E8EEF6
+skinparam activityBorderColor #526278
+skinparam stateBackgroundColor #E8EEF6
+skinparam stateBorderColor #526278
+title Estados | Navegacao entre telas
+
+state "Principal [0]" as Principal {
+ state "Opcoes do menu" as Opcoes
+ state "Destino de novo jogo\nmodo interno, sem novo ID" as Destino
+ state "Continuar: selecao de slot\nmodo interno, sem novo ID" as Continuar
+ Opcoes --> Destino : Novo Jogo
+ Opcoes --> Continuar : Continuar
+ Destino --> Opcoes : Esc
+ Continuar --> Opcoes : Esc
+}
+state "Jogadores [1]" as Jogadores
+state "FasesSolo [2]" as Solo
+state "FasesDupla [3]" as Dupla
+state "Fase ativa\nagrupamento dos IDs 6 a 9" as Partida {
+ state "Fase1Solo [6]" as F1S
+ state "Fase1Dupla [7]" as F1D
+ state "Fase2Solo [8]" as F2S
+ state "Fase2Dupla [9]" as F2D
+}
+state "Pausa [5]" as Pausa {
+ state "Menu de pausa" as MenuP
+ state "Preferencias\nmodo interno" as Pref
+ state "Controles\nmodo interno" as Cont
+ MenuP --> Pref : F
+ Pref --> MenuP : F / Esc
+ MenuP --> Cont : C
+ Cont --> MenuP : voltar
+}
+state "Nome [10]" as Nome
+state "Ranking [4]" as Ranking
+[*] --> Principal
+Destino --> Jogadores : Enter / clique\nselecionar destino
+Jogadores --> Solo : um jogador
+Jogadores --> Dupla : dois jogadores
+Jogadores --> Principal : Sair / Esc
+Solo --> F1S : escolher fase 1 / criar e salvar
+Solo --> F2S : escolher fase 2 / criar e salvar
+Dupla --> F1D : escolher fase 1 / criar e salvar
+Dupla --> F2D : escolher fase 2 / criar e salvar
+Solo --> Jogadores : Sair / Esc
+Dupla --> Jogadores : Sair / Esc
+Continuar --> Partida : save nao finalizado\ncriar fase e restaurar
+Continuar --> Nome : resultado finalizado\nnomes pendentes
+Continuar --> Continuar : finalizada + nomes confirmados\nrecusar retomada / orientar Novo Jogo
+Partida --> Pausa : Esc / perder foco\ntentar salvar e interromper som
+Pausa --> Partida : Esc / Continuar\nrelogio.restart()
+Pausa --> Principal : opcao Menu
+Partida --> Nome : vitoria / derrota\npublicar resultado e tentar salvar
+Nome --> F2D : vitoria + fase 1 + dupla\nconfirmar nomes / manter tempo total
+Nome --> Ranking : outras vitorias\nconfirmar nomes
+Nome --> Principal : derrota apos confirmacao / Esc
+Nome --> Partida : F2 [checkpoint disponivel]\nrestaurar / marcar assistida / salvar
+Principal --> Ranking : opcao Ranking
+Ranking --> Principal : Enter / Esc
+Principal --> [*] : Sair / Esc\n[salvar_partida teve sucesso]
+note right of Partida
+Nao e um ID adicional: representa a fase ativa.
+Qualquer tela pode receber evento Closed.
+Fechamento so conclui apos salvamento bem-sucedido.
+end note
+@enduml

@@ -1,0 +1,128 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #526278
+skinparam ArrowColor #526278
+skinparam packageBorderColor #A5AFBF
+skinparam packageBackgroundColor #FFFFFF
+skinparam classBackgroundColor #F5F7FA
+skinparam roundcorner 6
+skinparam linetype polyline
+skinparam nodesep 38
+skinparam ranksep 55
+skinparam wrapWidth 260
+hide empty members
+title Logica | Entrada, movimento e decisoes de IA
+
+package "Logica" #E8E8F6 {
+enum "AcaoArqueiro" as Logica_AcaoArqueiro {
+  Patrulha
+  Preparando
+  Recarga
+}
+enum "AcaoCorpo" as Logica_AcaoCorpo {
+  Patrulha
+  Perseguindo
+  Preparando
+  Golpe
+  Recuperando
+}
+class "Alvo" as Logica_Alvo <<struct>> {
+  +id : int
+  +x : float
+  +y : float
+  +vivo : bool
+}
+class "Controle" as Logica_Controle <<struct>> {
+  +esquerda : bool
+  +direita : bool
+  +pular : bool
+  +descer : bool
+}
+class "DecisaoArqueiro" as Logica_DecisaoArqueiro <<module>> {
+  +decidir_arqueiro(EstadoArqueiro& e, float x, float y, const std::vector<Alvo>& jogadores, bool recarregando, float alcance, unsigned antecipacao) : bool
+}
+class "DecisaoCorpo" as Logica_DecisaoCorpo <<module>> {
+  +alvo_proximo(float x, float y, const std::vector<Alvo>& alvos, float alcance) : const Alvo*
+  +decidir_zumbi(EstadoCorpo& e, float x, float y, const std::vector<Alvo>& alvos) : void
+  +decidir_gigante(EstadoCorpo& e, float x, float y, const std::vector<Alvo>& alvos) : void
+}
+class "EstadoArqueiro" as Logica_EstadoArqueiro <<struct>> {
+  +acao : AcaoArqueiro
+  +alvo : int
+  +preparacao : unsigned
+  +direita : bool
+}
+class "EstadoCorpo" as Logica_EstadoCorpo <<struct>> {
+  +acao : AcaoCorpo
+  +alvo : int
+  +passos : unsigned
+  +direita : bool
+  +origem : float
+  +iniciado : bool
+}
+class "EstadoMovimento" as Logica_EstadoMovimento <<struct>> {
+  +origem_queda : float
+  +queda_ativa : bool
+  +gelo : bool
+  +tolerancia_salto : unsigned
+  +comando_salto : unsigned
+  +pulo_pressionado : bool
+}
+class "MapeamentoEntrada" as Logica_MapeamentoEntrada <<module>> {
+  +controles(const Teclas& t, bool segundo, bool solo) : Controle
+}
+class "OrientacaoObjetivo" as Logica_OrientacaoObjetivo <<module>> {
+  +orientar(PosicaoObjetivo jogador, const std::vector<PosicaoObjetivo>& inimigos) : std::string
+}
+class "PosicaoObjetivo" as Logica_PosicaoObjetivo <<struct>> {
+  +x : float
+  +y : float
+}
+class "RegrasMovimento" as Logica_RegrasMovimento <<module>> {
+  +acompanhar_queda(EstadoMovimento& estado, float y, bool apoiado) : void
+  +dano_queda(EstadoMovimento& estado, float y, int base) : int
+  +solicitar_salto(EstadoMovimento& e, bool chao, bool pressionado) : bool
+  +mover(Velocidade v, bool chao, bool esquerda, bool direita, bool pular, bool descer, bool gelo) : Velocidade
+}
+class "Teclas" as Logica_Teclas <<struct>> {
+  +a : bool
+  +d : bool
+  +w : bool
+  +s : bool
+  +esquerda : bool
+  +direita : bool
+  +cima : bool
+  +baixo : bool
+  +espaco : bool
+}
+class "Velocidade" as Logica_Velocidade <<struct>> {
+  +x : float
+  +y : float
+}
+}
+Logica_EstadoArqueiro ..> Logica_AcaoArqueiro : acao
+Logica_EstadoCorpo ..> Logica_AcaoCorpo : acao
+Logica_DecisaoArqueiro ..> Logica_EstadoArqueiro : assinatura
+Logica_DecisaoArqueiro ..> Logica_Alvo : assinatura
+Logica_DecisaoCorpo ..> Logica_Alvo : assinatura
+Logica_DecisaoCorpo ..> Logica_EstadoCorpo : assinatura
+Logica_MapeamentoEntrada ..> Logica_Controle : assinatura
+Logica_MapeamentoEntrada ..> Logica_Teclas : assinatura
+Logica_RegrasMovimento ..> Logica_EstadoMovimento : assinatura
+Logica_RegrasMovimento ..> Logica_Velocidade : assinatura
+Logica_OrientacaoObjetivo ..> Logica_PosicaoObjetivo : assinatura
+
+legend bottom left
+  <b>Notacao UML</b>
+  + publico | # protegido | - privado
+  Sublinhado: static | italico: abstrato
+  Triangulo vazio: heranca | losango cheio: composicao
+  Seta continua: associacao | seta tracejada: dependencia
+  <<module>>: funcoes livres; nao e classe C++
+endlegend
+@enduml

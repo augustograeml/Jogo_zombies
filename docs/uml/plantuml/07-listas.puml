@@ -1,0 +1,145 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #526278
+skinparam ArrowColor #526278
+skinparam packageBorderColor #A5AFBF
+skinparam packageBackgroundColor #FFFFFF
+skinparam classBackgroundColor #F5F7FA
+skinparam roundcorner 6
+skinparam linetype polyline
+skinparam nodesep 38
+skinparam ranksep 55
+skinparam wrapWidth 260
+hide empty members
+title Listas | Colecao encadeada e Iterator
+
+package "Entidades" #E9F2E8 {
+abstract class "Entidade" as Entidades_Entidade {
+  #pausado : bool
+  #Textura : std::shared_ptr<sf::Texture>
+  #velocidade : sf::Vector2f
+  #vivo : bool
+  #vida : int
+  #nochao : bool
+  #protecao : unsigned
+  #reacao_visual : unsigned
+  --
+  #protege_apos_dano() const : bool
+  +Entidade(sf::Vector2f pos)
+  +~Entidade()
+  +executar() : void
+  {abstract} +mover() : void
+  {abstract} +atualizar() : void
+  {abstract} +colidir(Entidade* pE, int a) : void
+  +e_coletavel() const : bool
+  +morrer() : void
+  +receber_dano(int dano, unsigned duracao) : bool
+  +curar(int quantidade, int maxima) : void
+  +atualizar_protecao() : void
+  +atualizar_reacao() : void
+  +get_reacao() const : unsigned
+  +set_reacao(unsigned valor) : void
+  +get_protecao() const : unsigned
+  +set_protecao(unsigned valor) : void
+  +getPosicao() const : sf::Vector2f
+  +setPosicao(sf::Vector2f p) : void
+  +getTamanho() const : sf::Vector2f
+  +get_pause() const : bool
+  +set_pausado(bool p) : void
+  +set_vida(int v) : void
+  +get_vida() const : int
+  +get_vivo() const : bool
+  +set_vivo(bool a) : void
+  +set_nochao(bool n) : void
+  +getVelocidade() const : Vector2f
+  +setVelocidade(sf::Vector2f v) : void
+  +setSkin(const std::string filename) : void
+}
+}
+package "Listas" #E4F1EE {
+class "Lista<TL>" as Listas_Lista {
+  -pPrimeiro : Elemento<TL>*
+  -tamanho : int
+  --
+  +Lista()
+  +~Lista()
+  +Lista(const Lista&) [delete]
+  +operator=(const Lista&) [delete] : Lista&
+  +trocar(Lista& outra) noexcept : void
+  +limpar() : void
+  +get_tamanho() const : int
+  +incluir(TL* elem) : void
+  +remover(TL *elem) : void
+  +get_primeiro() : Iterador
+}
+class "Lista::Elemento<TE>" as Listas_Lista_Elemento {
+  -pinfo : std::unique_ptr<TE>
+  -pProx : Elemento<TE>*
+  --
+  +Elemento()
+  +~Elemento()
+  +get_pinfo() : TE*
+  +get_pinfo() const : const TE*
+  +get_pProx() : Elemento<TE>*
+  +get_pProx() const : const Elemento<TE>*
+  +set_pinfo(TE* pi) : void
+  +set_pProx(Elemento<TE>* pP) : void
+}
+class "Lista::Iterador" as Listas_Lista_Iterador <<Iterator>> {
+  -atual : Elemento<TL>*
+  --
+  +Iterador(Elemento<TL>* a)
+  +~Iterador()
+  +operator++() : Iterador&
+  +operator++(int) : Iterador
+  +operator==(const Elemento<TL>* outro) const : bool
+  +operator!=(const Elemento<TL>* outro) const : bool
+  +operator=(const Elemento<TL>* outro) : void
+  +operator*() : TL*
+  +get_atual() const : const Elemento<TL>*
+}
+class "ListaEntidade" as Listas_ListaEntidade {
+  -LEs : Lista<Entidades::Entidade>
+  --
+  +ListaEntidade()
+  +~ListaEntidade()
+  +limpar() : void
+  +trocar(ListaEntidade& outra) noexcept : void
+  +incluir(Entidades::Entidade* pE) : void
+  +remover(Entidades::Entidade *pE) : void
+  +get_tamanho() const : int
+  +desenhar() : void
+  +desenhar(const sf::FloatRect& area_visivel) : void
+  +executar() : void
+  +get_primeiro() : Lista<Entidades::Entidade>::Iterador
+}
+}
+Listas_Lista_Elemento --> "0..1" Listas_Lista_Elemento : pProx
+Listas_Lista_Iterador --> "0..1" Listas_Lista_Elemento : atual
+Listas_Lista *--> "0..1" Listas_Lista_Elemento : pPrimeiro
+Listas_Lista ..> Listas_Lista_Iterador : assinatura
+Listas_ListaEntidade *--> "0..*" Entidades_Entidade : LEs
+Listas_ListaEntidade *--> "0..*" Listas_Lista : LEs
+Listas_ListaEntidade ..> Listas_Lista_Iterador : assinatura
+Listas_Lista_Elemento *--> "1" Entidades_Entidade : pinfo : TE*\nquando TE = Entidade
+Listas_ListaEntidade ..> Entidades_Entidade : incluir / remover / desenhar
+note bottom of Listas_Lista_Elemento
+Elemento e classe template privada aninhada.
+O unique_ptr interno possui o valor armazenado.
+Quando TE = Entidade, a lista possui a entidade.
+end note
+
+legend bottom left
+  <b>Notacao UML</b>
+  + publico | # protegido | - privado
+  Sublinhado: static | italico: abstrato
+  Triangulo vazio: heranca | losango cheio: composicao
+  Seta continua: associacao | seta tracejada: dependencia
+  <<module>>: funcoes livres; nao e classe C++
+endlegend
+@enduml

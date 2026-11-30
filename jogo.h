@@ -16,5 +16,4 @@ public:
     Jogo();
     ~Jogo();
     void Executar();
-    void reseta_fase();
 };

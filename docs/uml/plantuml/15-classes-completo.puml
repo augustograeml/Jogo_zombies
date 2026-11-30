@@ -1,0 +1,1490 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #526278
+skinparam ArrowColor #526278
+skinparam packageBorderColor #A5AFBF
+skinparam packageBackgroundColor #FFFFFF
+skinparam classBackgroundColor #F5F7FA
+skinparam roundcorner 6
+skinparam linetype polyline
+skinparam nodesep 38
+skinparam ranksep 55
+skinparam wrapWidth 260
+hide empty members
+title Zombies++ | Catalogo completo de membros e relacoes
+
+package "Animacao" #EBF3DE {
+class "Corrida" as Animacao_Corrida {
+  -estado : Estado
+  --
+  +obter() const : const Estado&
+  +restaurar(Estado salvo) : void
+  +avancar(float velocidade_horizontal) : void
+}
+class "Deformacao" as Animacao_Deformacao <<struct>> {
+  +x : float
+  +y : float
+  +angulo : float
+}
+class "Estado" as Animacao_Estado <<struct>> {
+  +correndo : bool
+  +quadro : unsigned
+  +passos : unsigned
+  +direita : bool
+}
+enum "Pose" as Animacao_Pose {
+  Repouso
+  Caminhada
+  Subida
+  Queda
+  Dano
+  Preparacao
+  Ataque
+  Recuperacao
+}
+class "Poses" as Animacao_Poses <<module>> {
+  +pose_jogador(float vx, float vy, unsigned reacao) : Pose
+  +deformacao(Pose pose, float progresso) : Deformacao
+}
+}
+package "Audio" #F6EAD9 {
+enum "Categoria" as Audio_Categoria {
+  Movimento
+  Combate
+  Resultado
+}
+class "Efeitos" as Audio_Efeitos <<Singleton, Observer>> {
+  -buffers : std::array<sf::SoundBuffer, 8>
+  -vozes : std::array<sf::Sound, 12>
+  -proxima : std::size_t
+  -categorias : std::array<Categoria,12>
+  --
+  -Efeitos()
+  {static} +instancia() : Efeitos&
+  +receber(const Logica::Notificacao& e) : void
+  +parar() : void
+  +aplicar_volume() : void
+}
+class "ObservadorSom" as Audio_ObservadorSom <<Observer>> {
+  +receber(const Logica::Notificacao& e) : void
+}
+class "Preferencias" as Audio_Preferencias <<struct>> {
+  +volume : float
+  +mudo : bool
+  +volumes : std::array<float,3>
+  --
+  +volume_evento(Logica::Evento e) const : float
+  {static} +instancia() : Preferencias&
+  +salvar() const : void
+}
+class "ServicoAudio" as Audio_ServicoAudio <<module>> {
+  +categoria(Logica::Evento evento) : Categoria
+  +habilitar() : void
+  +interromper() : void
+  +desligar() : void
+  +configurar_categoria(Categoria categoria, float variacao) : void
+  +configurar(float variacao, bool alternar_mudo) : void
+  +publicar(const Logica::Notificacao& e) : void
+}
+class "Sintese" as Audio_Sintese <<module>> {
+  +sintetizar(Logica::Evento evento, unsigned taxa) : std::vector<std::int16_t>
+}
+}
+package "Detalhes locais" #EEEEEE {
+class "Regiao" as atlas_local_Regiao <<local>> {
+  +id : int
+  +x0 : unsigned
+  +y0 : unsigned
+  +x1 : unsigned
+  +y1 : unsigned
+  +area : std::size_t
+}
+class "Antes" as simulacao_local_Antes <<local>> {
+  +entidade : Entidades::Entidade*
+  +vida : int
+  +vivo : bool
+  +vy : float
+}
+}
+package "Entidades" #E9F2E8 {
+abstract class "Entidade" as Entidades_Entidade {
+  #pausado : bool
+  #Textura : std::shared_ptr<sf::Texture>
+  #velocidade : sf::Vector2f
+  #vivo : bool
+  #vida : int
+  #nochao : bool
+  #protecao : unsigned
+  #reacao_visual : unsigned
+  --
+  #protege_apos_dano() const : bool
+  +Entidade(sf::Vector2f pos)
+  +~Entidade()
+  +executar() : void
+  {abstract} +mover() : void
+  {abstract} +atualizar() : void
+  {abstract} +colidir(Entidade* pE, int a) : void
+  +e_coletavel() const : bool
+  +morrer() : void
+  +receber_dano(int dano, unsigned duracao) : bool
+  +curar(int quantidade, int maxima) : void
+  +atualizar_protecao() : void
+  +atualizar_reacao() : void
+  +get_reacao() const : unsigned
+  +set_reacao(unsigned valor) : void
+  +get_protecao() const : unsigned
+  +set_protecao(unsigned valor) : void
+  +getPosicao() const : sf::Vector2f
+  +setPosicao(sf::Vector2f p) : void
+  +getTamanho() const : sf::Vector2f
+  +get_pause() const : bool
+  +set_pausado(bool p) : void
+  +set_vida(int v) : void
+  +get_vida() const : int
+  +get_vivo() const : bool
+  +set_vivo(bool a) : void
+  +set_nochao(bool n) : void
+  +getVelocidade() const : Vector2f
+  +setVelocidade(sf::Vector2f v) : void
+  +setSkin(const std::string filename) : void
+}
+class "Caixa" as Entidades_Obstaculos_Caixa {
+  -atrapalha : bool
+  --
+  +Caixa(Vector2f pos)
+  +e_solido() const : bool
+}
+class "Coracao" as Entidades_Obstaculos_Coracao {
+  -cura : int
+  --
+  +Coracao(Vector2f pos)
+  +e_coletavel() const : bool
+  +get_cura() const : int
+  +curar(Entidades::Personagens::Jogador* pJ) : void
+  +colidir(Entidade* pE, int a) : void
+}
+class "Espinho" as Entidades_Obstaculos_Espinho {
+  -dano : int
+  --
+  +Espinho(Vector2f pos)
+  +espinhar(Entidades::Personagens::Jogador* pJ) : void
+  +get_dano() const : int
+  +colidir(Entidade* pE, int a) : void
+}
+class "Musgo" as Entidades_Obstaculos_Musgo {
+  -gosmento : bool
+  --
+  +Musgo(sf::Vector2f pos)
+  +e_solido() const : bool
+  +e_superficie() const : bool
+  +get_gosmento() const : bool
+  +gosmar(Entidades::Personagens::Jogador* pJ) : void
+  +colidir(Entidade* pE, int a) : void
+}
+class "Neve" as Entidades_Obstaculos_Neve {
+  -escorrega : bool
+  --
+  +Neve(Vector2f pos)
+  +e_solido() const : bool
+  +e_superficie() const : bool
+  +e_escorregadio() const : bool
+  +get_escorrega() const : bool
+  +escorregar(Entidades::Personagens::Jogador* pJ) : void
+  +colidir(Entidade* pE, int a) : void
+}
+class "Obstaculo" as Entidades_Obstaculos_Obstaculo {
+  +Obstaculo(Vector2f pos)
+  +~Obstaculo()
+  +e_solido() const : bool
+  +e_superficie() const : bool
+  +e_escorregadio() const : bool
+  +e_coletavel() const : bool
+  +executar() : void
+  +mover() : void
+  +atualizar() : void
+  +colidir(Entidade*, int) : void
+}
+class "Arqueiro" as Entidades_Personagens_Arqueiro {
+  -vetor_projeteis : std::vector<Projetil>
+  -recarregar : int
+  -atirando : bool
+  -comportamento : Logica::EstadoArqueiro
+  -alvos : std::vector<Logica::Alvo>
+  -disparou : bool
+  --
+  +Arqueiro(sf::Vector2f pos, sf::Vector2f vel)
+  +executar() : void
+  +mover() : void
+  +atualizar() : void
+  +colidir(Entidade* pE, int a) : void
+  +atirar() : void
+  +perceber(const std::vector<Logica::Alvo>& jogadores) : void
+  +tipo() const : Tipo
+  +bloqueia_visao() const : bool
+  +get_recarga() const : int
+  +disparou_no_passo() const : bool
+  +get_comportamento() const : const Logica::EstadoArqueiro&
+  +restaurar_comportamento(Logica::EstadoArqueiro e) : void
+  +get_projeteis() : std::vector<Projetil>*
+  +atacar(Entidade* jg) : void
+}
+class "Gigante" as Entidades_Personagens_Gigante {
+  -comportamento : Logica::EstadoCorpo
+  -alvos : std::vector<Logica::Alvo>
+  -ja_inc : bool
+  -tempo_pulo : double
+  --
+  +Gigante(sf::Vector2f pos, sf::Vector2f vel)
+  +executar() : void
+  +perceber(const std::vector<Logica::Alvo>& jogadores) : void
+  +tipo() const : Tipo
+  +dano_colisao() const : int
+  +get_comportamento() const : const Logica::EstadoCorpo&
+  +restaurar_comportamento(Logica::EstadoCorpo e) : void
+  +mover() : void
+  +atualizar() : void
+  +colidir(Entidade* pE, int a) : void
+  +atacar(Entidade* jg) : void
+}
+abstract class "Inimigo" as Entidades_Personagens_Inimigo {
+  #terreno_percebido : Gerenciadores::Gerenciador_Colisoes*
+  #maldade : bool
+  #direcao : bool
+  #animacao : Animacao::Corrida
+  --
+  +Inimigo(sf::Vector2f pos, sf::Vector2f vel)
+  +~Inimigo()
+  +get_animacao() const : const Animacao::Estado&
+  +restaurar_animacao(Animacao::Estado salvo) : void
+  +avancar_animacao() : void
+  +desenhar() : void
+  +getPosicao() const : sf::Vector2f
+  +setPosicao(const sf::Vector2f& p) : void
+  +mudar_direcao() : void
+  +perceber_terreno(Gerenciadores::Gerenciador_Colisoes* terreno) : void
+  +deslocar_com_apoio() : void
+  +perceber(const std::vector<Logica::Alvo>&) : void
+  +tipo() const : Tipo
+  +bloqueia_visao() const : bool
+  +dano_colisao() const : int
+  +disparou_no_passo() const : bool
+  {abstract} +atualizar() : void
+  {abstract} +mover() : void
+  +get_projeteis() : std::vector<Projetil>*
+  {abstract} +executar() : void
+  {abstract} +colidir(Entidade* pE, int a) : void
+  {abstract} +atacar(Entidade* jg) : void
+}
+enum "Tipo" as Entidades_Personagens_Inimigo_Tipo {
+  Zumbi
+  Arqueiro
+  Gigante
+}
+class "Jogador" as Entidades_Personagens_Jogador {
+  #jogador2 : bool
+  #leu_fase : bool
+  #poder : float
+  #nome : std::string
+  #tempo : double
+  #animacao : Animacao::Corrida
+  #movimento : Logica::EstadoMovimento
+  #comando : Logica::Controle
+  #controles_solo : bool
+  --
+  #protege_apos_dano() const : bool
+  +Jogador(sf::Vector2f pos, sf::Vector2f vel, bool jog2)
+  +receber_comando(Logica::Controle c) : void
+  +set_controles_solo(bool solo) : void
+  +get_controles_solo() const : bool
+  +get_movimento() const : const Logica::EstadoMovimento&
+  +restaurar_movimento(Logica::EstadoMovimento salvo) : void
+  +preparar_superficie() : void
+  +pousar(bool gelo) : void
+  +consumir_dano_queda(int base) : int
+  +atualizar() : void
+  +executar() : void
+  +desenhar() : void
+  +get_animacao() const : const Animacao::Estado&
+  +restaurar_animacao(Animacao::Estado salvo) : void
+  +set_tempo(double x) : void
+  +get_tempo() const : double
+  +eh_jogador2() const : bool
+  +set_nome(std::string a) : void
+  +get_nome() const : const std::string&
+  +mover() : void
+  +mover_jog2() : void
+  +mover_com_controles(bool esquerda, bool direita, bool pular, bool descer) : void
+}
+abstract class "Personagem" as Entidades_Personagens_Personagem {
+  #forca : int
+  --
+  +Personagem(sf::Vector2f pos, sf::Vector2f vel, int f)
+  +~Personagem()
+  +set_forca(int forc) : void
+  +get_forca() const : int
+  {abstract} +executar() : void
+  +colidir(Entidade* pE, int a) : void
+  +atacar(Entidade* jg) : void
+  {abstract} +mover() : void
+  {abstract} +atualizar() : void
+}
+class "Zumbi" as Entidades_Personagens_Zumbi {
+  -comportamento : Logica::EstadoCorpo
+  -alvos : std::vector<Logica::Alvo>
+  -pulo : int
+  --
+  +Zumbi(Vector2f pos, Vector2f vel)
+  +mover() : void
+  +atualizar() : void
+  +executar() : void
+  +perceber(const std::vector<Logica::Alvo>& jogadores) : void
+  +get_comportamento() const : const Logica::EstadoCorpo&
+  +restaurar_comportamento(Logica::EstadoCorpo e) : void
+  +colidir(Entidade* pE, int a) : void
+  +atacar(Entidade* jg) : void
+}
+class "Projetil" as Entidades_Projetil {
+  -dano : int
+  -direcao : bool
+  --
+  +Projetil(sf::Vector2f pos, bool dir)
+  +~Projetil()
+  +get_dano() const : int
+  +mover() : void
+  +danar(Entidade* pE) : void
+  +atualizar() : void
+  +colidir(Entidade* pE, int a) : void
+  +executar() : void
+}
+}
+package "Estados" #F3EDDB {
+abstract class "Estado" as Estados_Estado <<State>> {
+  #id : int
+  {static} #pGE : Gerenciadores::Gerenciador_Estados*
+  --
+  +Estado(int id)
+  +~Estado()
+  +setID(int num) : void
+  +getID() const : int
+  {abstract} +executar() : void
+  +tratar_evento(const sf::Event&) : void
+  +ao_entrar() : void
+}
+class "ConstrutorCenario" as Estados_Fases_ConstrutorCenario {
+  {static} +obstaculos(const std::string& caminho, Listas::ListaEntidade& destino) : void
+  {static} +inimigos(const std::string& caminho, Listas::ListaEntidade& destino) : void
+}
+abstract class "Fase" as Estados_Fases_Fase {
+  #jogador2 : bool
+  #Textura : sf::Texture
+  #limites : sf::FloatRect
+  #jogadores : Listas::ListaEntidade
+  #obstaculos : Listas::ListaEntidade
+  #inimigos : Listas::ListaEntidade
+  #gC : Gerenciadores::Gerenciador_Colisoes
+  #num_jogadores : int
+  #relogio : sf::Clock
+  #sessao : Logica::Sessao
+  #resultado : Logica::ResultadoPartida
+  #checkpoint : Persistencia::Json
+  #regiao_checkpoint : int
+  #aviso_checkpoint_ate : std::uint64_t
+  #eventos : Logica::Eventos
+  #pontuacao : Logica::Pontuacao
+  #som : Audio::ObservadorSom
+  #painel : Interface::PainelPartida
+  #camera_dupla : Interface::CameraDupla
+  #vistas : std::vector<sf::View>
+  #partida_id : std::string
+  #motor_fase : std::mt19937
+  #micros_simulacao : double
+  #micros_desenho : double
+  --
+  #verificar_checkpoint() : void
+  #mundo() : Logica::Mundo
+  #executar_comum() : void
+  #desenhar_partida() : void
+  #concluir(bool venceu) : void
+  #criar_jogadores() : void
+  #criar_inimigos(std::string cenario) : void
+  #criar_cenario(std::string caminho) : void
+  #set_tempo_jogadores() : void
+  #atualizar() : void
+  #fim_de_jogo() : void
+  +Fase(int id, bool carregar)
+  +~Fase()
+  +get_finalizada() const : bool
+  +get_vitoria() const : bool
+  +get_ranking_registrado() const : bool
+  +pode_recuperar_checkpoint() const : bool
+  +get_assistida() const : bool
+  +marcar_assistida() : void
+  +recuperar_checkpoint() : void
+  +get_nomes_confirmados() const : bool
+  +get_num_jogadores() const : int
+  +get_numero_fase() const : int
+  +get_tempo() const : double
+  +get_passos_sessao() const : std::uint64_t
+  +get_tempo_sessao() const : double
+  +continuar_sessao(std::uint64_t anteriores) : void
+  +get_pontos() const : int
+  +usar_grade(bool ativa) : void
+  +medidas_colisao() const : const Gerenciadores::Gerenciador_Colisoes::Estatisticas&
+  +custo_simulacao() const : double
+  +custo_desenho() const : double
+  +salvar(const std::filesystem::path& caminho) : void
+  +capturar() : Persistencia::Json
+  +restaurar(const Persistencia::Json& dados) : void
+  +registrar_resultado(const std::vector<std::string>& nomes) : bool
+  +ao_entrar() : void
+  +tratar_evento(const sf::Event& evento) : void
+  +simular_passo(const Logica::Comandos& comandos) : void
+}
+class "Fase1" as Estados_Fases_Fase1 {
+  +Fase1(int id, bool carregar)
+  +executar() : void
+}
+class "Fase2" as Estados_Fases_Fase2 {
+  +Fase2(int id, bool carregar)
+  +executar() : void
+}
+class "Botao" as Estados_Menu_Botao <<legado>> {
+  -fonte : sf::Font
+  -opcao : string
+  -coordenada : sf::Vector2f
+  -texto : sf::Text
+  --
+  +Botao()
+  +~Botao()
+  +set_texto(string t) : void
+  +set_coordenadas(sf::Vector2f coord) : void
+  +get_texto() : sf::Text
+}
+abstract class "Menu" as Estados_Menus_Menu {
+  {static} #pGG : Gerenciadores::Gerenciador_Grafico*
+  #pos : int
+  #jogador2 : bool
+  #fonte : sf::Font
+  #imagem : sf::Texture
+  #opcoes : vector<string>
+  #coordenadas : vector<sf::Vector2f>
+  #textos : vector<sf::Text>
+  #tamanhos : vector<size_t>
+  --
+  +Menu(int id)
+  +~Menu()
+  {abstract} +inicializa_valores() : void
+  +set_jogador2(bool j) : void
+  +get_jogador2() const : bool
+  +cima() : void
+  +baixo(int i) : void
+  {abstract} +selecionar() : void
+  +area_opcao(std::size_t indice) const : sf::FloatRect
+  +mostrar_menu() : void
+  +executar() : void
+  +tratar_evento(const sf::Event& evento) : void
+}
+class "Menu_Fase" as Estados_Menus_Menu_Fase {
+  +Menu_Fase(int id, bool jog2)
+  +~Menu_Fase()
+  +inicializa_valores() : void
+  +selecionar() : void
+}
+class "Menu_Jogadores" as Estados_Menus_Menu_Jogadores {
+  -jogador2 : bool
+  --
+  +Menu_Jogadores(int id)
+  +~Menu_Jogadores()
+  +get_jogador2() : bool
+  +inicializa_valores() : void
+  +selecionar() : void
+}
+class "Menu_Principal" as Estados_Menus_Menu_Principal {
+  -escolhendo_partida : bool
+  -escolhendo_destino : bool
+  -destino_novo : int
+  -fonte_slots : sf::Font
+  -resumos : std::vector<std::string>
+  --
+  -iniciar_novo() : void
+  -escolher_slot(int numero) : void
+  -atualizar_slots() : void
+  +Menu_Principal(int id)
+  +~Menu_Principal()
+  +inicializa_valores() : void
+  +selecionar() : void
+  +fase_salva() : void
+  +saves_abertos() const : bool
+  +destinos_abertos() const : bool
+  +destino_selecionado() const : int
+  +ao_entrar() : void
+  +executar() : void
+  +tratar_evento(const sf::Event&) : void
+}
+class "Nome" as Estados_Menus_Nome {
+  -entrada : sf::String
+  -nomes : std::vector<std::string>
+  -quantidade : int
+  --
+  +Nome(int id)
+  +inicializa_valores() : void
+  +selecionar() : void
+  +ao_entrar() : void
+  +tratar_evento(const sf::Event& evento) : void
+  +executar() : void
+}
+class "Pause" as Estados_Menus_Pause {
+  {static} #pGG : Gerenciadores::Gerenciador_Grafico*
+  #pos : int
+  #preferencias_abertas : bool
+  #preferencia : int
+  #controles_abertos : bool
+  #controles : Interface::MenuControles
+  #imagem : sf::Texture
+  --
+  +Pause(int id)
+  +~Pause()
+  +inicializa_valores() : void
+  +mostrar_menu() : void
+  +executar() : void
+  +tratar_evento(const sf::Event& evento) : void
+}
+class "Ranking" as Estados_Menus_Ranking {
+  -imagem : sf::Texture
+  -linhas : std::vector<Linha>
+  -erro : bool
+  -fase : int
+  -jogadores : int
+  -por_pontos : bool
+  --
+  -atualizar() : void
+  +Ranking(int id)
+  +executar() : void
+  +ao_entrar() : void
+  +tratar_evento(const sf::Event& evento) : void
+}
+class "Ranking::Linha" as Estados_Menus_Ranking_Linha <<struct>> {
+  +nomes : std::string
+  +tempo : std::string
+  +pontos : std::string
+  +vitoria : bool
+}
+class "Textbox" as Estados_Menus_Textbox <<legado>> {
+  -isSelected : bool
+  -textbox : sf::Text
+  -text : std::ostringstream
+  -hasLimit : bool
+  -limit : std::size_t
+  --
+  -inputLogic(int charTyped) : void
+  -deleteLastChar() : void
+  +Textbox()
+  +Textbox(int size, sf::Color color, bool sel)
+  +~Textbox()
+  +setFont(sf::Font &font) : void
+  +setPosition(sf::Vector2f pos) : void
+  +setLimit(bool ToF, int lim) : void
+  +setLimit(bool ToF) : void
+  +setSelected(bool sel) : void
+  +getText() const : std::string
+  +drawTo(sf::RenderWindow &window) const : void
+  +typedOn(sf::Event input) : void
+}
+class "Navegacao" as Estados_Navegacao <<module>> {
+  +codigo(Tela tela) : int
+  +eh_fase(int id) : bool
+  +apos_resultado(bool vitoria, int fase, int jogadores) : Tela
+}
+enum "Tela" as Estados_Tela {
+  Principal=0
+  Jogadores=1
+  FasesSolo=2
+  FasesDupla=3
+  Ranking=4
+  Pausa=5
+  Fase1Solo=6
+  Fase1Dupla=7
+  Fase2Solo=8
+  Fase2Dupla=9
+  Nome=10
+}
+}
+package "Fisica" #F2E4E8 {
+class "AABB" as Fisica_AABB <<module>> {
+  +resolver(Caixa movel, Caixa fixa, float velocidade_y) : Contato
+}
+class "Caixa" as Fisica_Caixa <<struct>> {
+  +x : float
+  +y : float
+  +largura : float
+  +altura : float
+}
+class "Contato" as Fisica_Contato <<struct>> {
+  +lado : int
+  +dx : float
+  +dy : float
+}
+}
+package "Gerenciadores" #E3EBF4 {
+class "Gerenciador_Colisoes" as Gerenciadores_Gerenciador_Colisoes {
+  -obstaculos : Listas::ListaEntidade*
+  -jogadores : Listas::ListaEntidade*
+  -inimigos : Listas::ListaEntidade*
+  -grade_suja : bool
+  -usar_grade : bool
+  -ordem_obstaculos : std::vector<Entidades::Entidade*>
+  -indices_obstaculos : std::unordered_map<Entidades::Entidade*, std::size_t>
+  -grade : std::map<std::pair<int,int>, std::vector<std::size_t>>
+  -medidas : Estatisticas
+  --
+  -construir_grade() : void
+  -candidatos(Entidades::Entidade* entidade) : std::vector<Entidades::Entidade*>
+  -candidatos_apos(Entidades::Entidade*, Entidades::Entidade*) : std::vector<Entidades::Entidade*>
+  +estatisticas() const : const Estatisticas&
+  +existe_solido(const sf::FloatRect& area) : bool
+  +ativar_grade(bool ativa) : void
+  +invalidar_grade() : void
+  +Gerenciador_Colisoes()
+  +Gerenciador_Colisoes(Listas::ListaEntidade& obstaculos, Listas::ListaEntidade& jogadores, Listas::ListaEntidade& inimigos)
+  +~Gerenciador_Colisoes()
+  +set_obstaculos(Listas::ListaEntidade* obs) : void
+  +set_jogadores(Listas::ListaEntidade* jog) : void
+  +set_inimigos(Listas::ListaEntidade* ini) : void
+  +colisao_jogadores_obstaculos() : void
+  +colisao_jogadores_inimigos() : void
+  +colisao_inimigos_obstaculos() : void
+  +colisao_jogadores_projeteis() : void
+  +colisao_obstaculos_projeteis() : void
+  +gerenciar_colisoes() : void
+  +colidiu(Entidades::Entidade* e1, Entidades::Entidade* e2) : int
+  +get_inimigos_vivos() : bool
+  +get_jogadores_vivos() : bool
+}
+class "Estatisticas" as Gerenciadores_Gerenciador_Colisoes_Estatisticas <<struct>> {
+  +pares_teoricos : std::uint64_t
+  +testes_obstaculos : std::uint64_t
+  +microssegundos : double
+}
+class "Gerenciador_Estados" as Gerenciadores_Gerenciador_Estados <<Singleton, State context>> {
+  -estadoAtual : int
+  -fase : int
+  -estados : vector<Estados::Estado*>
+  -mensagem_ : std::string
+  --
+  -Gerenciador_Estados()
+  +~Gerenciador_Estados()
+  +encerrar() : void
+  +Gerenciador_Estados(const Gerenciador_Estados&) [delete]
+  +operator=(const Gerenciador_Estados&) [delete] : Gerenciador_Estados&
+  {static} +get_instancia() : Gerenciador_Estados*
+  +set_estado_atual(int eA) : void
+  +set_estado_atual(Estados::Tela tela) : void
+  +set_fase(int f) : void
+  +deleta_estados(int i) : void
+  +get_estado_atual() : int
+  +get_fase() : int
+  +adicionar_estado(Estados::Estado* pE) : void
+  +executar() : void
+  +get_estado(int id) : Estados::Estado*
+  +salvar_partida() : bool
+  +get_mensagem() const noexcept : const std::string&
+  +definir_mensagem(std::string valor) : void
+  +limpar_mensagem() noexcept : void
+}
+class "Gerenciador_Eventos" as Gerenciadores_Gerenciador_Eventos <<Singleton>> {
+  -pGrafico : Gerenciador_Grafico*
+  -evento : Event
+  -lista_observers : list<Observers::Observer*>
+  -it : list<Observers::Observer*>::iterator
+  --
+  -Gerenciador_Eventos()
+  +~Gerenciador_Eventos()
+  +encerrar() : void
+  +Gerenciador_Eventos(const Gerenciador_Eventos&) [delete]
+  +operator=(const Gerenciador_Eventos&) [delete] : Gerenciador_Eventos&
+  +executar() : void
+  +processar_evento(const sf::Event& evento) : bool
+  {static} +get_instancia() : Gerenciador_Eventos*
+  +anexar(Observers::Observer* obs) : void
+  +remover(Observers::Observer* obs) : void
+  +notificar(sf::Keyboard::Key k) : void
+}
+class "Gerenciador_Grafico" as Gerenciadores_Gerenciador_Grafico <<Singleton>> {
+  -janela : std::unique_ptr<sf::RenderWindow>
+  -camera : sf::View
+  --
+  -Gerenciador_Grafico()
+  +~Gerenciador_Grafico()
+  +Gerenciador_Grafico(const Gerenciador_Grafico&) [delete]
+  +operator=(const Gerenciador_Grafico&) [delete] : Gerenciador_Grafico&
+  +inicializado() const : bool
+  +encerrar() : void
+  +desenharEnte(Ente* pE) : void
+  +desenharTextura(sf::Texture* pT) : void
+  +desenharFundo(sf::RectangleShape* pR) : void
+  +desenharTexto(sf::Text* pT) : void
+  +get_JanelaAberta() const : bool
+  {static} +get_instancia() : Gerenciador_Grafico*
+  +mostrar() : void
+  +limpar() : void
+  +fecharJanela() : void
+  +get_view_interface() const : sf::View
+  +resetarCamera() : void
+  +centralizarCamera(sf::Vector2f p) : void
+  +get_Janela() const : sf::RenderWindow*
+}
+}
+package "Interface" #E1EFF6 {
+class "CameraDupla" as Interface_CameraDupla {
+  -dividida : bool
+  -empilhada : bool
+  --
+  +atualizar(const std::vector<sf::Vector2f>& vivos, sf::FloatRect mapa, float painel, sf::Vector2u pixels) : std::vector<sf::View>
+}
+class "ConfiguracaoControles" as Interface_ConfiguracaoControles <<struct>> {
+  +teclas : std::array<std::array<int,4>,2>
+  +botoes : std::array<unsigned,2>
+  +personalizado : std::array<bool,2>
+  --
+  {static} +instancia() : ConfiguracaoControles&
+  +validar() const : void
+  +salvar() const : void
+  {static} +carregar() : ConfiguracaoControles
+  +atribuir(unsigned jogador, unsigned acao, int tecla) : void
+}
+class "EntradaHardware" as Interface_EntradaHardware <<module>> {
+  +ler_controles(bool solo) : Logica::Comandos
+  +combinar_controle(Logica::Controle teclado, float eixo_x, float eixo_y, bool pulo) : Logica::Controle
+}
+class "FormatacaoPainel" as Interface_FormatacaoPainel <<module>> {
+  +formatar_tempo(double segundos) : std::string
+  +altura_painel() : float
+}
+class "MenuControles" as Interface_MenuControles {
+  -opcao : unsigned
+  -aguardando : bool
+  -mensagem : std::string
+  --
+  +tratar(const sf::Event& evento) : bool
+  +desenhar(sf::RenderWindow& janela) const : void
+}
+class "PainelPartida" as Interface_PainelPartida {
+  -fonte : sf::Font
+  -fase : int
+  -jogadores : int
+  -recorde : std::optional<double>
+  -titulares : std::string
+  -erro_recorde : bool
+  -recorde_pontos : long long
+  --
+  +PainelPartida()
+  +atualizar_recorde(int numero_fase, int quantidade) : void
+  +desenhar(sf::RenderWindow& janela, double segundos, int pontos, const std::vector<int>& vidas, int restantes, const std::vector<std::string>& direcoes) const : void
+}
+class "Preferencias" as Interface_Preferencias <<struct>> {
+  +escala : float
+  +legivel : bool
+  +contraste : bool
+  --
+  {static} +instancia() : Preferencias&
+  +salvar() const : void
+}
+class "Tema" as Interface_Tema <<module>> {
+  +fundo() : sf::Color
+  +tinta() : sf::Color
+  +secundaria() : sf::Color
+  +acento() : sf::Color
+  +painel(sf::RenderTarget& alvo, sf::FloatRect area) : void
+  +estilo_titulo(sf::Text& t) : void
+  +titulo(sf::RenderTarget& alvo, const std::string& valor, float y, unsigned tamanho) : void
+  +botao(sf::RenderTarget& alvo, sf::FloatRect area, const std::string& valor, bool ativo, unsigned tamanho) : void
+}
+class "Tipografia" as Interface_Tipografia <<module>> {
+  +fonte_legivel() : const sf::Font&
+  +fonte_interface() : const sf::Font&
+  +fonte_titulo() : const sf::Font&
+  +aplicar_texto(sf::Text& texto, float largura_maxima) : void
+  +configurar(int opcao) : void
+}
+class "Vistas" as Interface_Vistas <<module>> {
+  +enquadramento(sf::Vector2u pixels) : sf::FloatRect
+  +vista_interface(sf::Vector2u pixels) : sf::View
+}
+}
+package "Listas" #E4F1EE {
+class "Lista<TL>" as Listas_Lista {
+  -pPrimeiro : Elemento<TL>*
+  -tamanho : int
+  --
+  +Lista()
+  +~Lista()
+  +Lista(const Lista&) [delete]
+  +operator=(const Lista&) [delete] : Lista&
+  +trocar(Lista& outra) noexcept : void
+  +limpar() : void
+  +get_tamanho() const : int
+  +incluir(TL* elem) : void
+  +remover(TL *elem) : void
+  +get_primeiro() : Iterador
+}
+class "Lista::Elemento<TE>" as Listas_Lista_Elemento {
+  -pinfo : std::unique_ptr<TE>
+  -pProx : Elemento<TE>*
+  --
+  +Elemento()
+  +~Elemento()
+  +get_pinfo() : TE*
+  +get_pinfo() const : const TE*
+  +get_pProx() : Elemento<TE>*
+  +get_pProx() const : const Elemento<TE>*
+  +set_pinfo(TE* pi) : void
+  +set_pProx(Elemento<TE>* pP) : void
+}
+class "Lista::Iterador" as Listas_Lista_Iterador <<Iterator>> {
+  -atual : Elemento<TL>*
+  --
+  +Iterador(Elemento<TL>* a)
+  +~Iterador()
+  +operator++() : Iterador&
+  +operator++(int) : Iterador
+  +operator==(const Elemento<TL>* outro) const : bool
+  +operator!=(const Elemento<TL>* outro) const : bool
+  +operator=(const Elemento<TL>* outro) : void
+  +operator*() : TL*
+  +get_atual() const : const Elemento<TL>*
+}
+class "ListaEntidade" as Listas_ListaEntidade {
+  -LEs : Lista<Entidades::Entidade>
+  --
+  +ListaEntidade()
+  +~ListaEntidade()
+  +limpar() : void
+  +trocar(ListaEntidade& outra) noexcept : void
+  +incluir(Entidades::Entidade* pE) : void
+  +remover(Entidades::Entidade *pE) : void
+  +get_tamanho() const : int
+  +desenhar() : void
+  +desenhar(const sf::FloatRect& area_visivel) : void
+  +executar() : void
+  +get_primeiro() : Lista<Entidades::Entidade>::Iterador
+}
+}
+package "Logica" #E8E8F6 {
+enum "AcaoArqueiro" as Logica_AcaoArqueiro {
+  Patrulha
+  Preparando
+  Recarga
+}
+enum "AcaoCorpo" as Logica_AcaoCorpo {
+  Patrulha
+  Perseguindo
+  Preparando
+  Golpe
+  Recuperando
+}
+class "Alvo" as Logica_Alvo <<struct>> {
+  +id : int
+  +x : float
+  +y : float
+  +vivo : bool
+}
+class "Controle" as Logica_Controle <<struct>> {
+  +esquerda : bool
+  +direita : bool
+  +pular : bool
+  +descer : bool
+}
+class "DecisaoArqueiro" as Logica_DecisaoArqueiro <<module>> {
+  +decidir_arqueiro(EstadoArqueiro& e, float x, float y, const std::vector<Alvo>& jogadores, bool recarregando, float alcance, unsigned antecipacao) : bool
+}
+class "DecisaoCorpo" as Logica_DecisaoCorpo <<module>> {
+  +alvo_proximo(float x, float y, const std::vector<Alvo>& alvos, float alcance) : const Alvo*
+  +decidir_zumbi(EstadoCorpo& e, float x, float y, const std::vector<Alvo>& alvos) : void
+  +decidir_gigante(EstadoCorpo& e, float x, float y, const std::vector<Alvo>& alvos) : void
+}
+class "EstadoArqueiro" as Logica_EstadoArqueiro <<struct>> {
+  +acao : AcaoArqueiro
+  +alvo : int
+  +preparacao : unsigned
+  +direita : bool
+}
+class "EstadoCorpo" as Logica_EstadoCorpo <<struct>> {
+  +acao : AcaoCorpo
+  +alvo : int
+  +passos : unsigned
+  +direita : bool
+  +origem : float
+  +iniciado : bool
+}
+class "EstadoMovimento" as Logica_EstadoMovimento <<struct>> {
+  +origem_queda : float
+  +queda_ativa : bool
+  +gelo : bool
+  +tolerancia_salto : unsigned
+  +comando_salto : unsigned
+  +pulo_pressionado : bool
+}
+enum "Evento" as Logica_Evento {
+  Salto
+  Disparo
+  Dano
+  Coleta
+  InimigoDerrotado
+  Vitoria
+  ImpactoInimigo
+  Derrota
+}
+class "Eventos" as Logica_Eventos <<Subject>> {
+  -observadores : std::vector<Observador*>
+  --
+  +assinar(Observador& o) : void
+  +remover(Observador& o) : void
+  +publicar(Notificacao e) : void
+}
+enum "FimPasso" as Logica_FimPasso {
+  Nenhum
+  Vitoria
+  Derrota
+}
+class "MapeamentoEntrada" as Logica_MapeamentoEntrada <<module>> {
+  +controles(const Teclas& t, bool segundo, bool solo) : Controle
+}
+class "Mundo" as Logica_Mundo <<struct>> {
+  +jogadores : Listas::ListaEntidade&
+  +inimigos : Listas::ListaEntidade&
+  +obstaculos : Listas::ListaEntidade&
+  +gC : Gerenciadores::Gerenciador_Colisoes&
+  +sessao : Sessao&
+  +resultado : ResultadoPartida&
+  +pontuacao : Pontuacao&
+  +eventos : Eventos&
+  +motor_fase : std::mt19937&
+  +partida_id : std::string&
+  +estado : int
+  +num_jogadores : int
+  +limites : sf::FloatRect
+  --
+  +numero_fase() const : int
+}
+class "Notificacao" as Logica_Notificacao <<struct>> {
+  +tipo : Evento
+  +valor : int
+}
+abstract class "Observador" as Logica_Observador <<Observer>> {
+  +~Observador()
+  {abstract} +receber(const Notificacao&) : void
+}
+class "OrientacaoObjetivo" as Logica_OrientacaoObjetivo <<module>> {
+  +orientar(PosicaoObjetivo jogador, const std::vector<PosicaoObjetivo>& inimigos) : std::string
+}
+class "Pontuacao" as Logica_Pontuacao <<Observer>> {
+  -total : int
+  --
+  +pontos() const : int
+  +restaurar(int p) : void
+  +receber(const Notificacao& e) : void
+}
+class "PosicaoObjetivo" as Logica_PosicaoObjetivo <<struct>> {
+  +x : float
+  +y : float
+}
+class "RegrasMovimento" as Logica_RegrasMovimento <<module>> {
+  +acompanhar_queda(EstadoMovimento& estado, float y, bool apoiado) : void
+  +dano_queda(EstadoMovimento& estado, float y, int base) : int
+  +solicitar_salto(EstadoMovimento& e, bool chao, bool pressionado) : bool
+  +mover(Velocidade v, bool chao, bool esquerda, bool direita, bool pular, bool descer, bool gelo) : Velocidade
+}
+class "ResultadoPartida" as Logica_ResultadoPartida <<struct>> {
+  +finalizada : bool
+  +vitoria : bool
+  +ranking_registrado : bool
+  +nomes_confirmados : bool
+  +assistida : bool
+}
+class "Sessao" as Logica_Sessao <<struct>> {
+  +passos : std::uint64_t
+  +passos_anteriores : std::uint64_t
+  +acumulador : double
+  {static} +intervalo : double
+  --
+  +acumular(double segundos) : void
+  +proximo() : bool
+  +tempo() const : double
+  +tempo_total() const : double
+}
+class "Simulacao" as Logica_Simulacao <<module>> {
+  +simular(Mundo& mundo, const Comandos& comandos) : FimPasso
+}
+class "Teclas" as Logica_Teclas <<struct>> {
+  +a : bool
+  +d : bool
+  +w : bool
+  +s : bool
+  +esquerda : bool
+  +direita : bool
+  +cima : bool
+  +baixo : bool
+  +espaco : bool
+}
+class "Velocidade" as Logica_Velocidade <<struct>> {
+  +x : float
+  +y : float
+}
+}
+package "Nucleo" #E5E9EF {
+abstract class "Ente" as Ente {
+  #id : int
+  {static} #pGG : Gerenciadores::Gerenciador_Grafico*
+  #corpo : sf::RectangleShape
+  --
+  +Ente(sf::Vector2f tamanho)
+  +~Ente()
+  {abstract} +executar() : void
+  +get_corpo() : sf::RectangleShape*
+  +get_corpo() const : const sf::RectangleShape*
+  +desenhar() : void
+}
+class "Jogo" as Jogo {
+  -pG : Gerenciadores::Gerenciador_Grafico*
+  -pE : Gerenciadores::Gerenciador_Estados*
+  -pEv : Gerenciadores::Gerenciador_Eventos*
+  --
+  +Jogo()
+  +~Jogo()
+  +Executar() : void
+}
+}
+package "Observers" #F4E7E7 {
+abstract class "Observer" as Observers_Observer {
+  {static} #pGer_Eventos : Gerenciadores::Gerenciador_Eventos*
+  {static} #pGer_Estados : Gerenciadores::Gerenciador_Estados*
+  {static} #pGer_Grafico : Gerenciadores::Gerenciador_Grafico*
+  --
+  +Observer()
+  +~Observer()
+  {abstract} +atualizar(sf::Keyboard::Key k) : void
+}
+class "Observer_Menu_Fase" as Observers_Observer_Menu_Fase {
+  -pMenu : Estados::Menus::Menu_Fase*
+  --
+  +Observer_Menu_Fase()
+  +~Observer_Menu_Fase()
+  +atualizar(sf::Keyboard::Key k) : void
+  +set_menu(Estados::Menus::Menu_Fase* pM) : void
+}
+class "Observer_Menu_Jogadores" as Observers_Observer_Menu_Jogadores {
+  -pMenu : Estados::Menus::Menu_Jogadores*
+  --
+  +Observer_Menu_Jogadores()
+  +~Observer_Menu_Jogadores()
+  +atualizar(sf::Keyboard::Key k) : void
+  +set_menu(Estados::Menus::Menu_Jogadores* pM) : void
+}
+class "Observer_Menu_Principal" as Observers_Observer_Menu_Principal {
+  -pMenu : Estados::Menus::Menu_Principal*
+  --
+  +Observer_Menu_Principal()
+  +~Observer_Menu_Principal()
+  +atualizar(sf::Keyboard::Key k) : void
+  +set_menu(Estados::Menus::Menu_Principal* pM) : void
+}
+class "Observer_Pause" as Observers_Observer_Pause {
+  -pMenu : Estados::Menus::Pause*
+  --
+  +Observer_Pause()
+  +~Observer_Pause()
+  +atualizar(sf::Keyboard::Key k) : void
+  +set_menu(Estados::Menus::Pause* pM) : void
+}
+class "Observer_Ranking" as Observers_Observer_Ranking {
+  -pMenu : Estados::Menus::Ranking*
+  --
+  +Observer_Ranking()
+  +~Observer_Ranking()
+  +atualizar(sf::Keyboard::Key k) : void
+  +set_menu(Estados::Menus::Ranking* pM) : void
+}
+class "Observer_Tecla" as Observers_Observer_Tecla <<legado>> {
+  -numero : const int
+  --
+  +Observer_Tecla(int n)
+  +~Observer_Tecla()
+  +atualizar(sf::Keyboard::Key k) : void
+  +tecla_pressionada(const sf::Keyboard::Key tecla) : void
+  +tecla_solta(const sf::Keyboard::Key tecla) : void
+}
+}
+package "Persistencia" #F0E9F5 {
+class "Aleatorio" as Persistencia_Aleatorio <<module>> {
+  +motor() : std::mt19937&
+  +sortear(int limite) : int
+  +estado_aleatorio() : std::string
+  +ler_motor(const std::string& estado) : std::mt19937
+}
+class "ArquivoJson" as Persistencia_ArquivoJson <<module>> {
+  +ler_json(const std::filesystem::path& caminho) : Json
+  +escrever_json(const std::filesystem::path& caminho, const Json& dados) : void
+  +numero(const Json& valor, double minimo, double maximo) : double
+  +inteiro(const Json& valor, int minimo, int maximo) : int
+  +nome_valido(const std::string& nome) : std::string
+}
+class "CriterioPontos" as Persistencia_CriterioPontos <<Strategy>> {
+  +precede(const ResultadoPontos& a, const ResultadoPontos& b) const : bool
+}
+abstract class "CriterioResultado" as Persistencia_CriterioResultado <<Strategy>> {
+  +~CriterioResultado()
+  {abstract} +precede(const ResultadoPontos&, const ResultadoPontos&) const : bool
+}
+class "CriterioTempo" as Persistencia_CriterioTempo <<Strategy>> {
+  +precede(const ResultadoPontos& a, const ResultadoPontos& b) const : bool
+}
+class "Migracao" as Persistencia_Migracao <<module>> {
+  +migrar_partida(const Json& origem) : Json
+}
+class "RepositorioPontos" as Persistencia_RepositorioPontos {
+  -caminho : std::filesystem::path
+  --
+  -ler() const : std::vector<ResultadoPontos>
+  +RepositorioPontos(std::filesystem::path arquivo)
+  +consultar(int fase, int jogadores) const : std::vector<ResultadoPontos>
+  +consultar(int fase, int jogadores, const CriterioResultado& criterio) const : std::vector<ResultadoPontos>
+  +registrar(const ResultadoPontos& resultado) : void
+}
+class "RepositorioRanking" as Persistencia_RepositorioRanking {
+  -caminho : std::filesystem::path
+  -legados : std::filesystem::path
+  --
+  -ler() const : std::vector<Resultado>
+  +RepositorioRanking(std::filesystem::path arquivo, std::filesystem::path pastaLegada)
+  +consultar(int fase, int jogadores) const : std::vector<Resultado>
+  +registrar(const Resultado& resultado) : void
+}
+class "Resultado" as Persistencia_Resultado <<struct>> {
+  +id : std::string
+  +fase : int
+  +jogadores : int
+  +nomes : std::vector<std::string>
+  +segundos : double
+}
+class "ResultadoPontos" as Persistencia_ResultadoPontos <<struct>> {
+  +id : std::string
+  +fase : int
+  +jogadores : int
+  +nomes : std::vector<std::string>
+  +pontos : std::int64_t
+  +segundos : double
+  +vitoria : bool
+}
+class "ResumoSlot" as Persistencia_ResumoSlot <<struct>> {
+  +numero : int
+  +existe : bool
+  +valido : bool
+  +backup_disponivel : bool
+  +fase : int
+  +jogadores : int
+  +segundos : double
+  +finalizada : bool
+  +erro : std::string
+}
+class "Serializador" as Persistencia_Serializador {
+  {static} +salvar(const Entidades::Entidade& entidade) : Json
+  {static} +carregar(const Json& dados) : std::unique_ptr<Entidades::Entidade>
+}
+class "Slots" as Persistencia_Slots <<Singleton>> {
+  -atual : int
+  -pasta : std::filesystem::path
+  -validador : std::function<void(const Json&)>
+  --
+  -Slots()
+  -validar(const Json&) const : void
+  -caminho(int) const : std::filesystem::path
+  +Slots(const Slots&) [delete]
+  +operator=(const Slots&) [delete] : Slots&
+  {static} +instancia() : Slots&
+  +selecionar(int numero) : void
+  +selecionado() const : int
+  +caminho_atual() const : std::filesystem::path
+  +configurar_pasta(std::filesystem::path destino) : void
+  +definir_validador(std::function<void(const Json&)> funcao) : void
+  +salvar(const Json& dados) : void
+  +ler() const : Json
+  +recuperar() : Json
+  +listar() const : std::vector<ResumoSlot>
+}
+class "SnapshotMundo" as Persistencia_SnapshotMundo <<module>> {
+  +capturar_mundo(Logica::Mundo& mundo) : Json
+  +restaurar_mundo(Logica::Mundo& mundo, const Json& dados) : void
+}
+}
+package "Recursos" #F1EFE7 {
+enum "Animado" as Recursos_Animado {
+  Zumbi
+  Arqueiro
+  Gigante
+}
+class "Catalogo" as Recursos_Catalogo <<module>> {
+  +caminho(const std::string& relativo) : std::filesystem::path
+  +textura(const std::string& relativo) : std::shared_ptr<sf::Texture>
+  +area_cenario(const sf::Texture& textura) : sf::IntRect
+  +desenhar_cenario(sf::RenderTarget& alvo, const sf::Texture& textura) : void
+  +dimensionar_objeto(sf::RectangleShape& corpo, const sf::Texture& textura, float altura) : void
+  +corrida() : const std::vector<Quadro>&
+  +caminhada_luigi() : const std::vector<Quadro>&
+  +caminhada(Animado tipo) : const std::vector<Quadro>&
+  +validar_mapa(const std::string& relativo) : std::vector<std::string>
+}
+class "LimitesMundo" as Recursos_LimitesMundo <<module>> {
+  +limites_mundo(Listas::ListaEntidade& obstaculos) : sf::FloatRect
+}
+class "Plataformas" as Recursos_Plataformas <<module>> {
+  +encaixar_plataformas(Listas::ListaEntidade& blocos) : void
+  +trecho_plataforma(sf::Vector2f posicao) : sf::IntRect
+}
+class "Quadro" as Recursos_Quadro <<struct>> {
+  +textura : std::shared_ptr<sf::Texture>
+  +regiao : sf::IntRect
+}
+}
+Animacao_Corrida *--> "1" Animacao_Estado : estado
+Logica_Observador <|-- Audio_Efeitos
+Audio_Efeitos ..> Audio_Categoria : categorias
+Audio_Efeitos ..> Logica_Notificacao : assinatura
+Audio_Preferencias ..> Logica_Evento : assinatura
+Logica_Observador <|-- Audio_ObservadorSom
+Audio_ObservadorSom ..> Logica_Notificacao : assinatura
+Entidades_Obstaculos_Obstaculo <|-- Entidades_Obstaculos_Caixa
+Entidades_Obstaculos_Obstaculo <|-- Entidades_Obstaculos_Coracao
+Entidades_Obstaculos_Coracao ..> Entidades_Personagens_Jogador : assinatura
+Entidades_Obstaculos_Coracao ..> Entidades_Entidade : assinatura
+Entidades_Obstaculos_Obstaculo <|-- Entidades_Obstaculos_Espinho
+Entidades_Obstaculos_Espinho ..> Entidades_Personagens_Jogador : assinatura
+Entidades_Obstaculos_Espinho ..> Entidades_Entidade : assinatura
+Entidades_Obstaculos_Obstaculo <|-- Entidades_Obstaculos_Musgo
+Entidades_Obstaculos_Musgo ..> Entidades_Personagens_Jogador : assinatura
+Entidades_Obstaculos_Musgo ..> Entidades_Entidade : assinatura
+Entidades_Obstaculos_Obstaculo <|-- Entidades_Obstaculos_Neve
+Entidades_Obstaculos_Neve ..> Entidades_Personagens_Jogador : assinatura
+Entidades_Obstaculos_Neve ..> Entidades_Entidade : assinatura
+Entidades_Entidade <|-- Entidades_Obstaculos_Obstaculo
+Entidades_Personagens_Inimigo <|-- Entidades_Personagens_Arqueiro
+Entidades_Personagens_Arqueiro *--> "0..*" Entidades_Projetil : vetor_projeteis
+Entidades_Personagens_Arqueiro *--> "1" Logica_EstadoArqueiro : comportamento
+Entidades_Personagens_Arqueiro *--> "0..*" Logica_Alvo : alvos
+Entidades_Personagens_Arqueiro ..> Entidades_Entidade : assinatura
+Entidades_Personagens_Arqueiro ..> Entidades_Personagens_Inimigo_Tipo : assinatura
+Entidades_Personagens_Inimigo <|-- Entidades_Personagens_Gigante
+Entidades_Personagens_Gigante *--> "1" Logica_EstadoCorpo : comportamento
+Entidades_Personagens_Gigante *--> "0..*" Logica_Alvo : alvos
+Entidades_Personagens_Gigante ..> Entidades_Personagens_Inimigo_Tipo : assinatura
+Entidades_Personagens_Gigante ..> Entidades_Entidade : assinatura
+Entidades_Personagens_Personagem <|-- Entidades_Personagens_Inimigo
+Entidades_Personagens_Inimigo --> "0..1" Gerenciadores_Gerenciador_Colisoes : terreno_percebido
+Entidades_Personagens_Inimigo *--> "1" Animacao_Corrida : animacao
+Entidades_Personagens_Inimigo ..> Animacao_Estado : assinatura
+Entidades_Personagens_Inimigo ..> Logica_Alvo : assinatura
+Entidades_Personagens_Inimigo ..> Entidades_Personagens_Inimigo_Tipo : assinatura
+Entidades_Personagens_Inimigo ..> Entidades_Projetil : assinatura
+Entidades_Personagens_Inimigo ..> Entidades_Entidade : assinatura
+Entidades_Personagens_Personagem <|-- Entidades_Personagens_Jogador
+Entidades_Personagens_Jogador *--> "1" Animacao_Corrida : animacao
+Entidades_Personagens_Jogador *--> "1" Logica_EstadoMovimento : movimento
+Entidades_Personagens_Jogador *--> "1" Logica_Controle : comando
+Entidades_Personagens_Jogador ..> Animacao_Estado : assinatura
+Entidades_Entidade <|-- Entidades_Personagens_Personagem
+Entidades_Personagens_Inimigo <|-- Entidades_Personagens_Zumbi
+Entidades_Personagens_Zumbi *--> "1" Logica_EstadoCorpo : comportamento
+Entidades_Personagens_Zumbi *--> "0..*" Logica_Alvo : alvos
+Entidades_Personagens_Zumbi ..> Entidades_Entidade : assinatura
+Ente <|-- Entidades_Entidade
+Entidades_Entidade <|-- Entidades_Projetil
+Estados_Fases_ConstrutorCenario ..> Listas_ListaEntidade : assinatura
+Estados_Estado <|-- Estados_Fases_Fase
+Estados_Fases_Fase *--> "1" Listas_ListaEntidade : jogadores
+Estados_Fases_Fase *--> "1" Listas_ListaEntidade : obstaculos
+Estados_Fases_Fase *--> "1" Listas_ListaEntidade : inimigos
+Estados_Fases_Fase *--> "1" Gerenciadores_Gerenciador_Colisoes : gC
+Estados_Fases_Fase *--> "1" Logica_Sessao : sessao
+Estados_Fases_Fase *--> "1" Logica_ResultadoPartida : resultado
+Estados_Fases_Fase *--> "1" Logica_Eventos : eventos
+Estados_Fases_Fase *--> "1" Logica_Pontuacao : pontuacao
+Estados_Fases_Fase *--> "1" Audio_ObservadorSom : som
+Estados_Fases_Fase *--> "1" Interface_PainelPartida : painel
+Estados_Fases_Fase *--> "1" Interface_CameraDupla : camera_dupla
+Estados_Fases_Fase ..> Logica_Mundo : assinatura
+Estados_Fases_Fase ..> Gerenciadores_Gerenciador_Colisoes_Estatisticas : assinatura
+Estados_Fases_Fase <|-- Estados_Fases_Fase1
+Estados_Fases_Fase <|-- Estados_Fases_Fase2
+Estados_Estado <|-- Estados_Menus_Menu
+Estados_Menus_Menu --> "0..1" Gerenciadores_Gerenciador_Grafico : pGG
+Estados_Menus_Menu <|-- Estados_Menus_Menu_Fase
+Estados_Menus_Menu <|-- Estados_Menus_Menu_Jogadores
+Estados_Menus_Menu <|-- Estados_Menus_Menu_Principal
+Estados_Menus_Menu <|-- Estados_Menus_Nome
+Estados_Estado <|-- Estados_Menus_Pause
+Estados_Menus_Pause --> "0..1" Gerenciadores_Gerenciador_Grafico : pGG
+Estados_Menus_Pause *--> "1" Interface_MenuControles : controles
+Estados_Estado <|-- Estados_Menus_Ranking
+Estados_Menus_Ranking *--> "0..*" Estados_Menus_Ranking_Linha : linhas
+Estados_Estado --> "0..1" Gerenciadores_Gerenciador_Estados : pGE
+Gerenciadores_Gerenciador_Colisoes --> "0..1" Listas_ListaEntidade : obstaculos
+Gerenciadores_Gerenciador_Colisoes --> "0..1" Listas_ListaEntidade : jogadores
+Gerenciadores_Gerenciador_Colisoes --> "0..1" Listas_ListaEntidade : inimigos
+Gerenciadores_Gerenciador_Colisoes --> "0..*" Entidades_Entidade : ordem_obstaculos
+Gerenciadores_Gerenciador_Colisoes --> "0..1" Entidades_Entidade : indices_obstaculos
+Gerenciadores_Gerenciador_Colisoes *--> "1" Gerenciadores_Gerenciador_Colisoes_Estatisticas : medidas
+Gerenciadores_Gerenciador_Estados *--> "0..11" Estados_Estado : estados
+Gerenciadores_Gerenciador_Estados ..> Estados_Tela : assinatura
+Gerenciadores_Gerenciador_Eventos --> "0..1" Gerenciadores_Gerenciador_Grafico : pGrafico
+Gerenciadores_Gerenciador_Eventos --> "0..*" Observers_Observer : lista_observers
+Gerenciadores_Gerenciador_Eventos --> "0..*" Observers_Observer : it
+Gerenciadores_Gerenciador_Grafico ..> Ente : assinatura
+Listas_Lista_Elemento --> "0..1" Listas_Lista_Elemento : pProx
+Listas_Lista_Iterador --> "0..1" Listas_Lista_Elemento : atual
+Listas_Lista *--> "0..1" Listas_Lista_Elemento : pPrimeiro
+Listas_Lista ..> Listas_Lista_Iterador : assinatura
+Listas_ListaEntidade *--> "0..*" Entidades_Entidade : LEs
+Listas_ListaEntidade *--> "0..*" Listas_Lista : LEs
+Listas_ListaEntidade ..> Listas_Lista_Iterador : assinatura
+Logica_EstadoArqueiro ..> Logica_AcaoArqueiro : acao
+Logica_EstadoCorpo ..> Logica_AcaoCorpo : acao
+Logica_Notificacao ..> Logica_Evento : tipo
+Logica_Observador ..> Logica_Notificacao : assinatura
+Logica_Eventos --> "0..*" Logica_Observador : observadores
+Logica_Eventos ..> Logica_Notificacao : assinatura
+Logica_Observador <|-- Logica_Pontuacao
+Logica_Pontuacao ..> Logica_Notificacao : assinatura
+Logica_Mundo --> "1" Listas_ListaEntidade : jogadores
+Logica_Mundo --> "1" Listas_ListaEntidade : inimigos
+Logica_Mundo --> "1" Listas_ListaEntidade : obstaculos
+Logica_Mundo --> "1" Gerenciadores_Gerenciador_Colisoes : gC
+Logica_Mundo --> "1" Logica_Sessao : sessao
+Logica_Mundo --> "1" Logica_ResultadoPartida : resultado
+Logica_Mundo --> "1" Logica_Pontuacao : pontuacao
+Logica_Mundo --> "1" Logica_Eventos : eventos
+Observers_Observer --> "0..1" Gerenciadores_Gerenciador_Eventos : pGer_Eventos
+Observers_Observer --> "0..1" Gerenciadores_Gerenciador_Estados : pGer_Estados
+Observers_Observer --> "0..1" Gerenciadores_Gerenciador_Grafico : pGer_Grafico
+Observers_Observer <|-- Observers_Observer_Menu_Fase
+Observers_Observer_Menu_Fase --> "0..1" Estados_Menus_Menu_Fase : pMenu
+Observers_Observer <|-- Observers_Observer_Menu_Jogadores
+Observers_Observer_Menu_Jogadores --> "0..1" Estados_Menus_Menu_Jogadores : pMenu
+Observers_Observer <|-- Observers_Observer_Menu_Principal
+Observers_Observer_Menu_Principal --> "0..1" Estados_Menus_Menu_Principal : pMenu
+Observers_Observer <|-- Observers_Observer_Pause
+Observers_Observer_Pause --> "0..1" Estados_Menus_Pause : pMenu
+Observers_Observer <|-- Observers_Observer_Ranking
+Observers_Observer_Ranking --> "0..1" Estados_Menus_Ranking : pMenu
+Observers_Observer <|-- Observers_Observer_Tecla
+Persistencia_Serializador ..> Entidades_Entidade : assinatura
+Persistencia_CriterioResultado ..> Persistencia_ResultadoPontos : assinatura
+Persistencia_CriterioResultado <|-- Persistencia_CriterioPontos
+Persistencia_CriterioPontos ..> Persistencia_ResultadoPontos : assinatura
+Persistencia_CriterioResultado <|-- Persistencia_CriterioTempo
+Persistencia_CriterioTempo ..> Persistencia_ResultadoPontos : assinatura
+Persistencia_RepositorioPontos ..> Persistencia_ResultadoPontos : assinatura
+Persistencia_RepositorioPontos ..> Persistencia_CriterioResultado : assinatura
+Persistencia_RepositorioRanking ..> Persistencia_Resultado : assinatura
+Persistencia_Slots ..> Persistencia_ResumoSlot : assinatura
+Ente --> "0..1" Gerenciadores_Gerenciador_Grafico : pGG
+Jogo --> "0..1" Gerenciadores_Gerenciador_Grafico : pG
+Jogo --> "0..1" Gerenciadores_Gerenciador_Estados : pE
+Jogo --> "0..1" Gerenciadores_Gerenciador_Eventos : pEv
+simulacao_local_Antes --> "0..1" Entidades_Entidade : entidade
+Animacao_Poses ..> Animacao_Pose : assinatura
+Animacao_Poses ..> Animacao_Deformacao : assinatura
+Audio_ServicoAudio ..> Audio_Categoria : assinatura
+Audio_ServicoAudio ..> Logica_Evento : assinatura
+Audio_ServicoAudio ..> Logica_Notificacao : assinatura
+Audio_Sintese ..> Logica_Evento : assinatura
+Estados_Navegacao ..> Estados_Tela : assinatura
+Fisica_AABB ..> Fisica_Caixa : assinatura
+Fisica_AABB ..> Fisica_Contato : assinatura
+Interface_EntradaHardware ..> Logica_Controle : assinatura
+Logica_DecisaoArqueiro ..> Logica_EstadoArqueiro : assinatura
+Logica_DecisaoArqueiro ..> Logica_Alvo : assinatura
+Logica_DecisaoCorpo ..> Logica_Alvo : assinatura
+Logica_DecisaoCorpo ..> Logica_EstadoCorpo : assinatura
+Logica_MapeamentoEntrada ..> Logica_Controle : assinatura
+Logica_MapeamentoEntrada ..> Logica_Teclas : assinatura
+Logica_RegrasMovimento ..> Logica_EstadoMovimento : assinatura
+Logica_RegrasMovimento ..> Logica_Velocidade : assinatura
+Logica_Simulacao ..> Logica_FimPasso : assinatura
+Logica_Simulacao ..> Logica_Mundo : assinatura
+Logica_OrientacaoObjetivo ..> Logica_PosicaoObjetivo : assinatura
+Persistencia_SnapshotMundo ..> Logica_Mundo : assinatura
+Recursos_Catalogo ..> Recursos_Quadro : assinatura
+Recursos_Catalogo ..> Recursos_Animado : assinatura
+Recursos_LimitesMundo ..> Listas_ListaEntidade : assinatura
+Recursos_Plataformas ..> Listas_ListaEntidade : assinatura
+Listas_Lista_Elemento *--> "1" Entidades_Entidade : pinfo : TE*\nquando TE = Entidade
+Listas_ListaEntidade ..> Entidades_Entidade : incluir / remover / desenhar
+Gerenciadores_Gerenciador_Eventos ..> Estados_Estado : tratar_evento(evento)
+Gerenciadores_Gerenciador_Eventos ..> Gerenciadores_Gerenciador_Estados : consulta estado ativo
+Gerenciadores_Gerenciador_Estados ..> Estados_Fases_Fase : salvar_partida()
+Estados_Fases_Fase ..> Logica_Simulacao : simular(mundo, comandos)
+Estados_Fases_Fase ..> Persistencia_SnapshotMundo : capturar / restaurar
+Estados_Fases_Fase ..> Persistencia_Slots : salvar(capturar())
+Estados_Fases_Fase ..> Persistencia_RepositorioRanking : registrar_resultado
+Estados_Fases_Fase ..> Persistencia_RepositorioPontos : registrar_resultado
+Estados_Fases_Fase ..> Estados_Fases_ConstrutorCenario : criar_cenario / criar_inimigos
+Estados_Menus_Nome ..> Estados_Fases_Fase : registrar resultado / checkpoint
+Estados_Menus_Nome ..> Estados_Fases_Fase2 : cria fase 2 dupla
+Estados_Menus_Menu_Principal ..> Persistencia_Slots : listar / ler / recuperar
+Estados_Menus_Menu_Principal ..> Estados_Fases_Fase : retomar partida
+Estados_Menus_Menu_Fase ..> Estados_Fases_Fase1 : cria
+Estados_Menus_Menu_Fase ..> Estados_Fases_Fase2 : cria
+Estados_Menus_Ranking ..> Persistencia_RepositorioRanking : consultar
+Estados_Menus_Ranking ..> Persistencia_RepositorioPontos : consultar
+Interface_PainelPartida ..> Persistencia_RepositorioRanking : atualizar_recorde
+Interface_PainelPartida ..> Persistencia_RepositorioPontos : atualizar_recorde
+Persistencia_RepositorioRanking ..> Persistencia_CriterioTempo : ordena por tempo
+Persistencia_RepositorioPontos ..> Persistencia_CriterioPontos : criterio padrao
+Persistencia_SnapshotMundo ..> Persistencia_Serializador : cada entidade
+Persistencia_SnapshotMundo ..> Persistencia_Migracao : migrar_partida
+Persistencia_SnapshotMundo ..> Persistencia_Aleatorio : restaura motor
+Persistencia_Slots ..> Persistencia_ArquivoJson : ler / escrever
+Persistencia_RepositorioRanking ..> Persistencia_ArquivoJson : ler / escrever
+Persistencia_RepositorioPontos ..> Persistencia_ArquivoJson : ler / escrever
+Logica_Simulacao ..> Logica_Mundo : contexto por referencia
+Logica_Simulacao ..> Logica_Eventos : publicar fatos
+Logica_Simulacao ..> Listas_ListaEntidade : executar / iterar
+Logica_Simulacao ..> Gerenciadores_Gerenciador_Colisoes : perceber terreno / colisoes
+Audio_ObservadorSom ..> Audio_ServicoAudio : publicar
+Audio_ServicoAudio ..> Audio_Efeitos : receber
+Audio_Efeitos ..> Audio_Sintese : sintetizar
+Audio_Efeitos ..> Audio_Preferencias : volume
+Entidades_Personagens_Jogador ..> Logica_RegrasMovimento : mover / solicitar_salto
+Entidades_Personagens_Arqueiro ..> Logica_DecisaoArqueiro : decidir_arqueiro
+Entidades_Personagens_Zumbi ..> Logica_DecisaoCorpo : decidir_zumbi
+Entidades_Personagens_Gigante ..> Logica_DecisaoCorpo : decidir_gigante
+Gerenciadores_Gerenciador_Colisoes ..> Fisica_AABB : resolver
+Persistencia_Serializador ..> Entidades_Obstaculos_Caixa : friend: estado interno
+Persistencia_Serializador ..> Entidades_Obstaculos_Coracao : friend: estado interno
+Persistencia_Serializador ..> Entidades_Obstaculos_Espinho : friend: estado interno
+Persistencia_Serializador ..> Entidades_Obstaculos_Musgo : friend: estado interno
+Persistencia_Serializador ..> Entidades_Obstaculos_Neve : friend: estado interno
+Persistencia_Serializador ..> Entidades_Obstaculos_Obstaculo : friend: estado interno
+Persistencia_Serializador ..> Entidades_Personagens_Arqueiro : friend: estado interno
+Persistencia_Serializador ..> Entidades_Personagens_Gigante : friend: estado interno
+Persistencia_Serializador ..> Entidades_Personagens_Inimigo : friend: estado interno
+Persistencia_Serializador ..> Entidades_Personagens_Jogador : friend: estado interno
+Persistencia_Serializador ..> Entidades_Personagens_Personagem : friend: estado interno
+Persistencia_Serializador ..> Entidades_Personagens_Zumbi : friend: estado interno
+Persistencia_Serializador ..> Entidades_Entidade : friend: estado interno
+Persistencia_Serializador ..> Entidades_Projetil : friend: estado interno
+Persistencia_Serializador ..> Ente : friend: estado interno
+
+legend bottom left
+  <b>Notacao UML</b>
+  + publico | # protegido | - privado
+  Sublinhado: static | italico: abstrato
+  Triangulo vazio: heranca | losango cheio: composicao
+  Seta continua: associacao | seta tracejada: dependencia
+  <<module>>: funcoes livres; nao e classe C++
+endlegend
+@enduml

@@ -1,0 +1,64 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam ArrowColor #526278
+skinparam roundcorner 5
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #E8EEF6
+skinparam sequenceLifeLineBorderColor #9DA9B8
+skinparam activityBackgroundColor #E8EEF6
+skinparam activityBorderColor #526278
+skinparam stateBackgroundColor #E8EEF6
+skinparam stateBorderColor #526278
+title Execucao | Loop principal e despacho de eventos
+participant Jogo
+participant "Gerenciador_Eventos" as Eventos
+participant "Gerenciador_Grafico" as Grafico
+participant "sf::RenderWindow" as Janela
+participant "Gerenciador_Estados" as Estados
+participant "Estado ativo\nMenu / Fase / Pause / Ranking / Nome" as Tela
+loop enquanto janela aberta
+ Jogo -> Eventos : executar()
+ loop eventos pendentes
+  Eventos -> Janela : pollEvent(evento)
+  Eventos -> Eventos : processar_evento(evento)
+  alt evento Closed
+   Eventos -> Estados : salvar_partida()
+   alt sucesso
+    Eventos -> Grafico : fecharJanela()
+   else falha
+    note over Estados,Janela : manter janela aberta e informar erro
+   end
+  else evento Resized
+   Eventos -> Grafico : resetarCamera()
+  else outro evento
+   Eventos -> Estados : get_estado(estadoAtual)
+   Estados --> Eventos : Estado*
+   Eventos -> Tela : tratar_evento(evento)
+   opt evento troca de tela
+    Tela -> Estados : set_estado_atual(destino)
+    Estados -> Tela : destino->ao_entrar()
+    note over Eventos : interrompe lote para nao reutilizar Enter
+   end
+  end
+ end
+ opt janela permanece aberta
+  Jogo -> Grafico : limpar()
+  Jogo -> Estados : executar()
+  Estados -> Tela : executar()
+  opt estado e uma Fase
+   Tela -> Tela : executar_comum()\nacumular tempo / simular passos / desenhar
+  end
+  opt mensagem pendente
+   Jogo -> Janela : desenhar aviso na vista da interface
+  end
+  Jogo -> Grafico : mostrar()
+ end
+end
+note over Eventos,Tela
+notificar(tecla) e a hierarquia Observers existem,
+mas o loop atual utiliza Estado::tratar_evento.
+end note
+@enduml

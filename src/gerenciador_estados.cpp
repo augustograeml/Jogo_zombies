@@ -11,7 +11,7 @@ Gerenciador_Estados::Gerenciador_Estados() : estadoAtual(0), fase(-1), estados(1
 Gerenciador_Estados::~Gerenciador_Estados() { encerrar(); }
 void Gerenciador_Estados::encerrar() {
     for(auto*& estado:estados) { delete estado; estado=nullptr; }
-    estadoAtual=0; fase=-1; mensagem.clear();
+    estadoAtual=0; fase=-1; mensagem_.clear();
 }
 Gerenciador_Estados* Gerenciador_Estados::get_instancia() {
     // Eventos e graficos vivem mais que as telas/observers que os utilizam.
@@ -38,10 +38,10 @@ bool Gerenciador_Estados::salvar_partida() {
     if (!partida) return true;
     try {
         partida->salvar();
-        mensagem = "Partida salva.";
+        mensagem_ = "Partida salva.";
         return true;
     } catch (const std::exception& erro) {
-        mensagem = std::string("Nao foi possivel salvar: ") + erro.what();
+        mensagem_ = std::string("Nao foi possivel salvar: ") + erro.what();
         return false;
     }
 }

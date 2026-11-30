@@ -14,10 +14,8 @@ namespace Entidades
                 Logica::EstadoCorpo comportamento;
                 std::vector<Logica::Alvo> alvos;
                 int pulo;
-                int numero_zumbi_salvos;
             public:
                 Zumbi(Vector2f pos = Vector2f(0.f, 0.f), Vector2f vel = Vector2f(0.f, 0.f));
-                ~Zumbi();
 
                 void mover();
                 void atualizar();
@@ -27,8 +25,6 @@ namespace Entidades
                 void restaurar_comportamento(Logica::EstadoCorpo e) { comportamento=e; }
                 void colidir(Entidade* pE, int a);
                 void atacar(Entidade* jg);
-                std::vector<Projetil>* get_projeteis() {return nullptr;}
-                void salvar(std::ostringstream* entrada);
                 
         };
     }

@@ -1,8 +1,6 @@
 #include "../Logica/mundo.h"
 #include "../Entidades/Personagens/jogador.h"
-#include "../Entidades/Personagens/zumbi.h"
-#include "../Entidades/Personagens/arqueiro.h"
-#include "../Entidades/Personagens/gigante.h"
+#include "../Entidades/Personagens/inimigo.h"
 #include "../Entidades/Obstaculos/coracao.h"
 #include "../Persistencia/aleatorio.h"
 #include "../Persistencia/pontos.h"
@@ -28,7 +26,7 @@ FimPasso simular(Mundo& m, const Comandos& comandos) {
         auto* inimigo = static_cast<Entidades::Personagens::Inimigo*>(*it);
         inimigo->perceber_terreno(&gC);
         auto visiveis=alvos;
-        if(dynamic_cast<Entidades::Personagens::Arqueiro*>(inimigo)) {
+        if(inimigo->bloqueia_visao()) {
             const auto r=inimigo->get_corpo()->getGlobalBounds();
             for(auto& alvo:visiveis) {
                 const float origem=alvo.x>r.left?r.left+r.width:r.left;
@@ -41,7 +39,7 @@ FimPasso simular(Mundo& m, const Comandos& comandos) {
         antes.push_back({*it,(*it)->get_vida(),(*it)->get_vivo(),0});
     }
     for (auto it = obstaculos.get_primeiro(); it != nullptr; ++it)
-        if (dynamic_cast<Entidades::Obstaculos::Coracao*>(*it))
+        if ((*it)->e_coletavel())
             antes.push_back({*it,(*it)->get_vida(),(*it)->get_vivo(),0});
     jogadores.executar();
     inimigos.executar();
@@ -72,16 +70,16 @@ FimPasso simular(Mundo& m, const Comandos& comandos) {
             if (j->get_vida() < a.vida) eventos.publicar({Logica::Evento::Dano});
             if (a.vy >= 0 && j->getVelocidade().y < -5) eventos.publicar({Logica::Evento::Salto});
         }
-        if (auto* arq = dynamic_cast<Entidades::Personagens::Arqueiro*>(e))
-            if (arq->disparou_no_passo()) eventos.publicar({Logica::Evento::Disparo});
-        if (a.vivo && e->get_vida()<a.vida && dynamic_cast<Entidades::Personagens::Inimigo*>(e))
-            eventos.publicar({Logica::Evento::ImpactoInimigo});
+        if (auto* inimigo = dynamic_cast<Entidades::Personagens::Inimigo*>(e)) {
+            if (inimigo->disparou_no_passo()) eventos.publicar({Logica::Evento::Disparo});
+            if (a.vivo && e->get_vida() < a.vida) eventos.publicar({Logica::Evento::ImpactoInimigo});
+        }
         if (a.vivo && !e->get_vivo()) {
             using namespace Persistencia::Pontuacao;
-            if (dynamic_cast<Entidades::Obstaculos::Coracao*>(e)) eventos.publicar({Logica::Evento::Coleta, coleta});
-            else if (dynamic_cast<Entidades::Personagens::Inimigo*>(e)) {
-                const int pontos = dynamic_cast<Entidades::Personagens::Gigante*>(e) ? gigante :
-                    dynamic_cast<Entidades::Personagens::Arqueiro*>(e) ? arqueiro : zumbi;
+            if (e->e_coletavel()) eventos.publicar({Logica::Evento::Coleta, coleta});
+            else if (auto* inimigo = dynamic_cast<Entidades::Personagens::Inimigo*>(e)) {
+                const int pontos = inimigo->tipo() == Entidades::Personagens::Inimigo::Tipo::Gigante ? gigante :
+                    inimigo->tipo() == Entidades::Personagens::Inimigo::Tipo::Arqueiro ? arqueiro : zumbi;
                 eventos.publicar({Logica::Evento::InimigoDerrotado, pontos});
             }
         }

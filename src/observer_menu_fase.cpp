@@ -20,7 +20,7 @@ namespace Observers
         pMenu = pM;
     }
 
-    void Observer_Menu_Fase::atualizar(sf::Keyboard::Key k)
+    void Observer_Menu_Fase::atualizar(sf::Keyboard::Key)
     {
         if(!pMenu && pGer_Estados->get_estado_atual() != 0)
             return;

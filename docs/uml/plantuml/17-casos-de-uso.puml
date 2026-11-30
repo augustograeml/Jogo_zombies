@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam ArrowColor #526278
+skinparam roundcorner 5
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #E8EEF6
+skinparam sequenceLifeLineBorderColor #9DA9B8
+skinparam activityBackgroundColor #E8EEF6
+skinparam activityBorderColor #526278
+skinparam stateBackgroundColor #E8EEF6
+skinparam stateBorderColor #526278
+title Zombies++ | Casos de uso
+
+left to right direction
+actor "Jogador\n1 ou 2 participantes locais" as Player
+rectangle "Zombies++" {
+ usecase "Iniciar novo jogo" as Novo
+ usecase "Escolher slot de destino" as Slot
+ usecase "Escolher solo / dupla e fase" as Modo
+ usecase "Jogar fase" as Jogar
+ usecase "Mover, pular e combater" as Mover
+ usecase "Coletar coracoes" as Coleta
+ usecase "Pausar / continuar" as Pause
+ usecase "Salvar partida" as Save
+ usecase "Continuar partida salva" as Load
+ usecase "Recuperar copia anterior do slot" as Backup
+ usecase "Confirmar nomes no resultado" as Nomes
+ usecase "Recuperar checkpoint apos derrota" as Checkpoint
+ usecase "Consultar rankings de tempo / pontos" as Ranking
+ usecase "Configurar audio e acessibilidade" as Config
+ usecase "Remapear teclado / controle" as Keys
+ usecase "Sair do jogo" as Sair
+}
+Player --> Novo
+Player --> Jogar
+Player --> Pause
+Player --> Save
+Player --> Load
+Player --> Backup
+Player --> Nomes
+Player --> Ranking
+Player --> Config
+Player --> Keys
+Player --> Sair
+Novo ..> Slot : <<include>>
+Novo ..> Modo : <<include>>
+Jogar ..> Mover : <<include>>
+Coleta ..> Jogar : <<extend>>\n[coracao encontrado]
+Checkpoint ..> Nomes : <<extend>>\n[derrota / F2 / checkpoint valido]
+Pause ..> Save : <<include>>\n[entrada na pausa]
+note bottom of Checkpoint
+Disponivel antes de confirmar nomes.
+Recuperacao marca a tentativa como assistida:
+fica fora dos rankings.
+end note
+note bottom of Save
+Tambem ocorre ao fechar a janela, criar a fase,
+concluir resultado e gravar novo checkpoint.
+end note
+@enduml

@@ -1,0 +1,55 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam ArrowColor #526278
+skinparam roundcorner 5
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #E8EEF6
+skinparam sequenceLifeLineBorderColor #9DA9B8
+skinparam activityBackgroundColor #E8EEF6
+skinparam activityBorderColor #526278
+skinparam stateBackgroundColor #E8EEF6
+skinparam stateBorderColor #526278
+title Logica | Um passo de simulacao
+start
+if (Resultado ja finalizado?) then (sim)
+ :Retornar FimPasso::Nenhum;
+ stop
+endif
+:Copiar motor_fase para motor global;
+:Receber comandos dos jogadores\natualizar protecao / montar alvos e estado anterior;
+:Inimigos percebem terreno e alvos\narqueiro filtra linha de visao;
+:Guardar estado anterior dos inimigos\ne coracoes para detectar eventos;
+:jogadores.executar();
+:inimigos.executar()\nIA / movimento / projeteis;
+:Preservar motor_fase atualizado;
+:Limitar personagens no eixo horizontal\ne eliminar flechas fora da area do mundo;
+:gC.gerenciar_colisoes()\nobstaculos / inimigos / projeteis;
+:Avancar animacao dos inimigos;
+:Matar jogadores sem vida\nou em queda alem do limite;
+:Comparar antes e depois\npublicar salto, dano, disparo, impacto,\ncoleta e inimigo derrotado;
+:Incrementar sessao.passos\natualizar tempo dos jogadores;
+if (Nenhum jogador vivo?) then (sim)
+ :Retornar FimPasso::Derrota;
+else (nao)
+ if (Nenhum inimigo vivo?) then (sim)
+  :Retornar FimPasso::Vitoria;
+ else (nao)
+  :Retornar FimPasso::Nenhum;
+ endif
+endif
+:Fase::simular_passo recebe o retorno;
+if (Houve resultado?) then (sim)
+ :concluir(vitoria)\nfinalizar / publicar / tentar salvar / tela Nome;
+else (nao)
+ :verificar_checkpoint();
+endif
+stop
+note right
+Sessao usa passo fixo de 1/60 s.
+Derrota tem prioridade quando ambos os grupos morrem.
+O descarte fora da camera afeta apenas o desenho.
+end note
+@enduml

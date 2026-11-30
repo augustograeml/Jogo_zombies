@@ -1,0 +1,254 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #526278
+skinparam ArrowColor #526278
+skinparam packageBorderColor #A5AFBF
+skinparam packageBackgroundColor #FFFFFF
+skinparam classBackgroundColor #F5F7FA
+skinparam roundcorner 6
+skinparam linetype polyline
+skinparam nodesep 38
+skinparam ranksep 55
+skinparam wrapWidth 260
+hide empty members
+title Observers | Teclado e classes preservadas
+
+package "Estados" #F3EDDB {
+class "Menu_Fase" as Estados_Menus_Menu_Fase {
+  +Menu_Fase(int id, bool jog2)
+  +~Menu_Fase()
+  +inicializa_valores() : void
+  +selecionar() : void
+}
+class "Menu_Jogadores" as Estados_Menus_Menu_Jogadores {
+  -jogador2 : bool
+  --
+  +Menu_Jogadores(int id)
+  +~Menu_Jogadores()
+  +get_jogador2() : bool
+  +inicializa_valores() : void
+  +selecionar() : void
+}
+class "Menu_Principal" as Estados_Menus_Menu_Principal {
+  -escolhendo_partida : bool
+  -escolhendo_destino : bool
+  -destino_novo : int
+  -fonte_slots : sf::Font
+  -resumos : std::vector<std::string>
+  --
+  -iniciar_novo() : void
+  -escolher_slot(int numero) : void
+  -atualizar_slots() : void
+  +Menu_Principal(int id)
+  +~Menu_Principal()
+  +inicializa_valores() : void
+  +selecionar() : void
+  +fase_salva() : void
+  +saves_abertos() const : bool
+  +destinos_abertos() const : bool
+  +destino_selecionado() const : int
+  +ao_entrar() : void
+  +executar() : void
+  +tratar_evento(const sf::Event&) : void
+}
+class "Pause" as Estados_Menus_Pause {
+  {static} #pGG : Gerenciadores::Gerenciador_Grafico*
+  #pos : int
+  #preferencias_abertas : bool
+  #preferencia : int
+  #controles_abertos : bool
+  #controles : Interface::MenuControles
+  #imagem : sf::Texture
+  --
+  +Pause(int id)
+  +~Pause()
+  +inicializa_valores() : void
+  +mostrar_menu() : void
+  +executar() : void
+  +tratar_evento(const sf::Event& evento) : void
+}
+class "Ranking" as Estados_Menus_Ranking {
+  -imagem : sf::Texture
+  -linhas : std::vector<Linha>
+  -erro : bool
+  -fase : int
+  -jogadores : int
+  -por_pontos : bool
+  --
+  -atualizar() : void
+  +Ranking(int id)
+  +executar() : void
+  +ao_entrar() : void
+  +tratar_evento(const sf::Event& evento) : void
+}
+}
+package "Gerenciadores" #E3EBF4 {
+class "Gerenciador_Estados" as Gerenciadores_Gerenciador_Estados <<Singleton, State context>> {
+  -estadoAtual : int
+  -fase : int
+  -estados : vector<Estados::Estado*>
+  -mensagem_ : std::string
+  --
+  -Gerenciador_Estados()
+  +~Gerenciador_Estados()
+  +encerrar() : void
+  +Gerenciador_Estados(const Gerenciador_Estados&) [delete]
+  +operator=(const Gerenciador_Estados&) [delete] : Gerenciador_Estados&
+  {static} +get_instancia() : Gerenciador_Estados*
+  +set_estado_atual(int eA) : void
+  +set_estado_atual(Estados::Tela tela) : void
+  +set_fase(int f) : void
+  +deleta_estados(int i) : void
+  +get_estado_atual() : int
+  +get_fase() : int
+  +adicionar_estado(Estados::Estado* pE) : void
+  +executar() : void
+  +get_estado(int id) : Estados::Estado*
+  +salvar_partida() : bool
+  +get_mensagem() const noexcept : const std::string&
+  +definir_mensagem(std::string valor) : void
+  +limpar_mensagem() noexcept : void
+}
+class "Gerenciador_Eventos" as Gerenciadores_Gerenciador_Eventos <<Singleton>> {
+  -pGrafico : Gerenciador_Grafico*
+  -evento : Event
+  -lista_observers : list<Observers::Observer*>
+  -it : list<Observers::Observer*>::iterator
+  --
+  -Gerenciador_Eventos()
+  +~Gerenciador_Eventos()
+  +encerrar() : void
+  +Gerenciador_Eventos(const Gerenciador_Eventos&) [delete]
+  +operator=(const Gerenciador_Eventos&) [delete] : Gerenciador_Eventos&
+  +executar() : void
+  +processar_evento(const sf::Event& evento) : bool
+  {static} +get_instancia() : Gerenciador_Eventos*
+  +anexar(Observers::Observer* obs) : void
+  +remover(Observers::Observer* obs) : void
+  +notificar(sf::Keyboard::Key k) : void
+}
+class "Gerenciador_Grafico" as Gerenciadores_Gerenciador_Grafico <<Singleton>> {
+  -janela : std::unique_ptr<sf::RenderWindow>
+  -camera : sf::View
+  --
+  -Gerenciador_Grafico()
+  +~Gerenciador_Grafico()
+  +Gerenciador_Grafico(const Gerenciador_Grafico&) [delete]
+  +operator=(const Gerenciador_Grafico&) [delete] : Gerenciador_Grafico&
+  +inicializado() const : bool
+  +encerrar() : void
+  +desenharEnte(Ente* pE) : void
+  +desenharTextura(sf::Texture* pT) : void
+  +desenharFundo(sf::RectangleShape* pR) : void
+  +desenharTexto(sf::Text* pT) : void
+  +get_JanelaAberta() const : bool
+  {static} +get_instancia() : Gerenciador_Grafico*
+  +mostrar() : void
+  +limpar() : void
+  +fecharJanela() : void
+  +get_view_interface() const : sf::View
+  +resetarCamera() : void
+  +centralizarCamera(sf::Vector2f p) : void
+  +get_Janela() const : sf::RenderWindow*
+}
+}
+package "Observers" #F4E7E7 {
+abstract class "Observer" as Observers_Observer {
+  {static} #pGer_Eventos : Gerenciadores::Gerenciador_Eventos*
+  {static} #pGer_Estados : Gerenciadores::Gerenciador_Estados*
+  {static} #pGer_Grafico : Gerenciadores::Gerenciador_Grafico*
+  --
+  +Observer()
+  +~Observer()
+  {abstract} +atualizar(sf::Keyboard::Key k) : void
+}
+class "Observer_Menu_Fase" as Observers_Observer_Menu_Fase {
+  -pMenu : Estados::Menus::Menu_Fase*
+  --
+  +Observer_Menu_Fase()
+  +~Observer_Menu_Fase()
+  +atualizar(sf::Keyboard::Key k) : void
+  +set_menu(Estados::Menus::Menu_Fase* pM) : void
+}
+class "Observer_Menu_Jogadores" as Observers_Observer_Menu_Jogadores {
+  -pMenu : Estados::Menus::Menu_Jogadores*
+  --
+  +Observer_Menu_Jogadores()
+  +~Observer_Menu_Jogadores()
+  +atualizar(sf::Keyboard::Key k) : void
+  +set_menu(Estados::Menus::Menu_Jogadores* pM) : void
+}
+class "Observer_Menu_Principal" as Observers_Observer_Menu_Principal {
+  -pMenu : Estados::Menus::Menu_Principal*
+  --
+  +Observer_Menu_Principal()
+  +~Observer_Menu_Principal()
+  +atualizar(sf::Keyboard::Key k) : void
+  +set_menu(Estados::Menus::Menu_Principal* pM) : void
+}
+class "Observer_Pause" as Observers_Observer_Pause {
+  -pMenu : Estados::Menus::Pause*
+  --
+  +Observer_Pause()
+  +~Observer_Pause()
+  +atualizar(sf::Keyboard::Key k) : void
+  +set_menu(Estados::Menus::Pause* pM) : void
+}
+class "Observer_Ranking" as Observers_Observer_Ranking {
+  -pMenu : Estados::Menus::Ranking*
+  --
+  +Observer_Ranking()
+  +~Observer_Ranking()
+  +atualizar(sf::Keyboard::Key k) : void
+  +set_menu(Estados::Menus::Ranking* pM) : void
+}
+class "Observer_Tecla" as Observers_Observer_Tecla <<legado>> {
+  -numero : const int
+  --
+  +Observer_Tecla(int n)
+  +~Observer_Tecla()
+  +atualizar(sf::Keyboard::Key k) : void
+  +tecla_pressionada(const sf::Keyboard::Key tecla) : void
+  +tecla_solta(const sf::Keyboard::Key tecla) : void
+}
+}
+Estados_Menus_Pause --> "0..1" Gerenciadores_Gerenciador_Grafico : pGG
+Gerenciadores_Gerenciador_Eventos --> "0..1" Gerenciadores_Gerenciador_Grafico : pGrafico
+Gerenciadores_Gerenciador_Eventos --> "0..*" Observers_Observer : lista_observers
+Gerenciadores_Gerenciador_Eventos --> "0..*" Observers_Observer : it
+Observers_Observer --> "0..1" Gerenciadores_Gerenciador_Eventos : pGer_Eventos
+Observers_Observer --> "0..1" Gerenciadores_Gerenciador_Estados : pGer_Estados
+Observers_Observer --> "0..1" Gerenciadores_Gerenciador_Grafico : pGer_Grafico
+Observers_Observer <|-- Observers_Observer_Menu_Fase
+Observers_Observer_Menu_Fase --> "0..1" Estados_Menus_Menu_Fase : pMenu
+Observers_Observer <|-- Observers_Observer_Menu_Jogadores
+Observers_Observer_Menu_Jogadores --> "0..1" Estados_Menus_Menu_Jogadores : pMenu
+Observers_Observer <|-- Observers_Observer_Menu_Principal
+Observers_Observer_Menu_Principal --> "0..1" Estados_Menus_Menu_Principal : pMenu
+Observers_Observer <|-- Observers_Observer_Pause
+Observers_Observer_Pause --> "0..1" Estados_Menus_Pause : pMenu
+Observers_Observer <|-- Observers_Observer_Ranking
+Observers_Observer_Ranking --> "0..1" Estados_Menus_Ranking : pMenu
+Observers_Observer <|-- Observers_Observer_Tecla
+Gerenciadores_Gerenciador_Eventos ..> Gerenciadores_Gerenciador_Estados : consulta estado ativo
+note as Legado
+Hierarquia preservada, mas notificar nao e usado no loop atual.
+As telas atuais encaminham eventos diretamente ao Estado ativo.
+Os antigos observers permanecem compiláveis, sem participarem do fluxo principal.
+Observer_Tecla tem metodos vazios.
+end note
+
+legend bottom left
+  <b>Notacao UML</b>
+  + publico | # protegido | - privado
+  Sublinhado: static | italico: abstrato
+  Triangulo vazio: heranca | losango cheio: composicao
+  Seta continua: associacao | seta tracejada: dependencia
+  <<module>>: funcoes livres; nao e classe C++
+endlegend
+@enduml

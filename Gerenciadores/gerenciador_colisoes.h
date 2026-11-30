@@ -8,20 +8,19 @@
 #include <unordered_map>
 #include <vector>
 #include <cstdint>
+#include <stdexcept>
 using namespace std;
 
 namespace Gerenciadores
 {
     class Gerenciador_Colisoes
     {
+        public:
+            struct Estatisticas { std::uint64_t pares_teoricos=0, testes_obstaculos=0; double microssegundos=0; };
         private:
             Listas::ListaEntidade* obstaculos;
             Listas::ListaEntidade* jogadores;
             Listas::ListaEntidade* inimigos;
-            Listas::ListaEntidade* zumbis;
-            Listas::ListaEntidade* atiradores;
-            Listas::ListaEntidade* gigantes;
-            Listas::ListaEntidade* projeteis;
 
             bool grade_suja = true;
             bool usar_grade = true;
@@ -31,25 +30,30 @@ namespace Gerenciadores
             void construir_grade();
             std::vector<Entidades::Entidade*> candidatos(Entidades::Entidade* entidade);
             std::vector<Entidades::Entidade*> candidatos_apos(Entidades::Entidade*, Entidades::Entidade*);
-            bool sem_inimigos;
-            bool sem_jogadores;
-        public:
-            struct Estatisticas { std::uint64_t pares_teoricos=0, testes_obstaculos=0; double microssegundos=0; };
             Estatisticas medidas;
+        public:
             const Estatisticas& estatisticas() const { return medidas; }
             bool existe_solido(const sf::FloatRect& area);
             void ativar_grade(bool ativa) { usar_grade = ativa; }
             void invalidar_grade() { grade_suja = true; }
             Gerenciador_Colisoes();
-            ~Gerenciador_Colisoes();
+            Gerenciador_Colisoes(Listas::ListaEntidade& obstaculos,
+                                 Listas::ListaEntidade& jogadores,
+                                 Listas::ListaEntidade& inimigos);
+            ~Gerenciador_Colisoes() = default;
 
-            void set_obstaculos(Listas::ListaEntidade* obs) {if(obs) { obstaculos = obs; invalidar_grade(); }}
-            void set_jogadores(Listas::ListaEntidade* jog) {if(jog) jogadores = jog;}
-            void set_inimigos(Listas::ListaEntidade* ini) {if(ini) inimigos = ini;}
-            void set_zumbis(Listas::ListaEntidade* z) {if(z) zumbis = z;}
-            void set_atiradores(Listas::ListaEntidade* a) {if(a) atiradores = a;}
-            void set_gigantes(Listas::ListaEntidade* g) {if(g) gigantes = g;}
-            void set_projeteis(Listas::ListaEntidade* proj) {if(proj) projeteis = proj;}
+            void set_obstaculos(Listas::ListaEntidade* obs) {
+                if (!obs) throw std::invalid_argument("Lista de obstaculos invalida.");
+                if (obstaculos != obs) { obstaculos = obs; invalidar_grade(); }
+            }
+            void set_jogadores(Listas::ListaEntidade* jog) {
+                if (!jog) throw std::invalid_argument("Lista de jogadores invalida.");
+                jogadores = jog;
+            }
+            void set_inimigos(Listas::ListaEntidade* ini) {
+                if (!ini) throw std::invalid_argument("Lista de inimigos invalida.");
+                inimigos = ini;
+            }
 
             void colisao_jogadores_obstaculos();
             void colisao_jogadores_inimigos();

@@ -1,0 +1,321 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #526278
+skinparam ArrowColor #526278
+skinparam packageBorderColor #A5AFBF
+skinparam packageBackgroundColor #FFFFFF
+skinparam classBackgroundColor #F5F7FA
+skinparam roundcorner 6
+skinparam linetype polyline
+skinparam nodesep 38
+skinparam ranksep 55
+skinparam wrapWidth 260
+hide empty members
+title Entidades | Base, personagens, IA e animacao
+
+package "Animacao" #EBF3DE {
+class "Corrida" as Animacao_Corrida {
+  -estado : Estado
+  --
+  +obter() const : const Estado&
+  +restaurar(Estado salvo) : void
+  +avancar(float velocidade_horizontal) : void
+}
+class "Estado" as Animacao_Estado <<struct>> {
+  +correndo : bool
+  +quadro : unsigned
+  +passos : unsigned
+  +direita : bool
+}
+}
+package "Entidades" #E9F2E8 {
+abstract class "Entidade" as Entidades_Entidade {
+  #pausado : bool
+  #Textura : std::shared_ptr<sf::Texture>
+  #velocidade : sf::Vector2f
+  #vivo : bool
+  #vida : int
+  #nochao : bool
+  #protecao : unsigned
+  #reacao_visual : unsigned
+  --
+  #protege_apos_dano() const : bool
+  +Entidade(sf::Vector2f pos)
+  +~Entidade()
+  +executar() : void
+  {abstract} +mover() : void
+  {abstract} +atualizar() : void
+  {abstract} +colidir(Entidade* pE, int a) : void
+  +e_coletavel() const : bool
+  +morrer() : void
+  +receber_dano(int dano, unsigned duracao) : bool
+  +curar(int quantidade, int maxima) : void
+  +atualizar_protecao() : void
+  +atualizar_reacao() : void
+  +get_reacao() const : unsigned
+  +set_reacao(unsigned valor) : void
+  +get_protecao() const : unsigned
+  +set_protecao(unsigned valor) : void
+  +getPosicao() const : sf::Vector2f
+  +setPosicao(sf::Vector2f p) : void
+  +getTamanho() const : sf::Vector2f
+  +get_pause() const : bool
+  +set_pausado(bool p) : void
+  +set_vida(int v) : void
+  +get_vida() const : int
+  +get_vivo() const : bool
+  +set_vivo(bool a) : void
+  +set_nochao(bool n) : void
+  +getVelocidade() const : Vector2f
+  +setVelocidade(sf::Vector2f v) : void
+  +setSkin(const std::string filename) : void
+}
+class "Arqueiro" as Entidades_Personagens_Arqueiro {
+  -vetor_projeteis : std::vector<Projetil>
+  -recarregar : int
+  -atirando : bool
+  -comportamento : Logica::EstadoArqueiro
+  -alvos : std::vector<Logica::Alvo>
+  -disparou : bool
+  --
+  +Arqueiro(sf::Vector2f pos, sf::Vector2f vel)
+  +executar() : void
+  +mover() : void
+  +atualizar() : void
+  +colidir(Entidade* pE, int a) : void
+  +atirar() : void
+  +perceber(const std::vector<Logica::Alvo>& jogadores) : void
+  +tipo() const : Tipo
+  +bloqueia_visao() const : bool
+  +get_recarga() const : int
+  +disparou_no_passo() const : bool
+  +get_comportamento() const : const Logica::EstadoArqueiro&
+  +restaurar_comportamento(Logica::EstadoArqueiro e) : void
+  +get_projeteis() : std::vector<Projetil>*
+  +atacar(Entidade* jg) : void
+}
+class "Gigante" as Entidades_Personagens_Gigante {
+  -comportamento : Logica::EstadoCorpo
+  -alvos : std::vector<Logica::Alvo>
+  -ja_inc : bool
+  -tempo_pulo : double
+  --
+  +Gigante(sf::Vector2f pos, sf::Vector2f vel)
+  +executar() : void
+  +perceber(const std::vector<Logica::Alvo>& jogadores) : void
+  +tipo() const : Tipo
+  +dano_colisao() const : int
+  +get_comportamento() const : const Logica::EstadoCorpo&
+  +restaurar_comportamento(Logica::EstadoCorpo e) : void
+  +mover() : void
+  +atualizar() : void
+  +colidir(Entidade* pE, int a) : void
+  +atacar(Entidade* jg) : void
+}
+abstract class "Inimigo" as Entidades_Personagens_Inimigo {
+  #terreno_percebido : Gerenciadores::Gerenciador_Colisoes*
+  #maldade : bool
+  #direcao : bool
+  #animacao : Animacao::Corrida
+  --
+  +Inimigo(sf::Vector2f pos, sf::Vector2f vel)
+  +~Inimigo()
+  +get_animacao() const : const Animacao::Estado&
+  +restaurar_animacao(Animacao::Estado salvo) : void
+  +avancar_animacao() : void
+  +desenhar() : void
+  +getPosicao() const : sf::Vector2f
+  +setPosicao(const sf::Vector2f& p) : void
+  +mudar_direcao() : void
+  +perceber_terreno(Gerenciadores::Gerenciador_Colisoes* terreno) : void
+  +deslocar_com_apoio() : void
+  +perceber(const std::vector<Logica::Alvo>&) : void
+  +tipo() const : Tipo
+  +bloqueia_visao() const : bool
+  +dano_colisao() const : int
+  +disparou_no_passo() const : bool
+  {abstract} +atualizar() : void
+  {abstract} +mover() : void
+  +get_projeteis() : std::vector<Projetil>*
+  {abstract} +executar() : void
+  {abstract} +colidir(Entidade* pE, int a) : void
+  {abstract} +atacar(Entidade* jg) : void
+}
+enum "Tipo" as Entidades_Personagens_Inimigo_Tipo {
+  Zumbi
+  Arqueiro
+  Gigante
+}
+class "Jogador" as Entidades_Personagens_Jogador {
+  #jogador2 : bool
+  #leu_fase : bool
+  #poder : float
+  #nome : std::string
+  #tempo : double
+  #animacao : Animacao::Corrida
+  #movimento : Logica::EstadoMovimento
+  #comando : Logica::Controle
+  #controles_solo : bool
+  --
+  #protege_apos_dano() const : bool
+  +Jogador(sf::Vector2f pos, sf::Vector2f vel, bool jog2)
+  +receber_comando(Logica::Controle c) : void
+  +set_controles_solo(bool solo) : void
+  +get_controles_solo() const : bool
+  +get_movimento() const : const Logica::EstadoMovimento&
+  +restaurar_movimento(Logica::EstadoMovimento salvo) : void
+  +preparar_superficie() : void
+  +pousar(bool gelo) : void
+  +consumir_dano_queda(int base) : int
+  +atualizar() : void
+  +executar() : void
+  +desenhar() : void
+  +get_animacao() const : const Animacao::Estado&
+  +restaurar_animacao(Animacao::Estado salvo) : void
+  +set_tempo(double x) : void
+  +get_tempo() const : double
+  +eh_jogador2() const : bool
+  +set_nome(std::string a) : void
+  +get_nome() const : const std::string&
+  +mover() : void
+  +mover_jog2() : void
+  +mover_com_controles(bool esquerda, bool direita, bool pular, bool descer) : void
+}
+abstract class "Personagem" as Entidades_Personagens_Personagem {
+  #forca : int
+  --
+  +Personagem(sf::Vector2f pos, sf::Vector2f vel, int f)
+  +~Personagem()
+  +set_forca(int forc) : void
+  +get_forca() const : int
+  {abstract} +executar() : void
+  +colidir(Entidade* pE, int a) : void
+  +atacar(Entidade* jg) : void
+  {abstract} +mover() : void
+  {abstract} +atualizar() : void
+}
+class "Zumbi" as Entidades_Personagens_Zumbi {
+  -comportamento : Logica::EstadoCorpo
+  -alvos : std::vector<Logica::Alvo>
+  -pulo : int
+  --
+  +Zumbi(Vector2f pos, Vector2f vel)
+  +mover() : void
+  +atualizar() : void
+  +executar() : void
+  +perceber(const std::vector<Logica::Alvo>& jogadores) : void
+  +get_comportamento() const : const Logica::EstadoCorpo&
+  +restaurar_comportamento(Logica::EstadoCorpo e) : void
+  +colidir(Entidade* pE, int a) : void
+  +atacar(Entidade* jg) : void
+}
+class "Projetil" as Entidades_Projetil {
+  -dano : int
+  -direcao : bool
+  --
+  +Projetil(sf::Vector2f pos, bool dir)
+  +~Projetil()
+  +get_dano() const : int
+  +mover() : void
+  +danar(Entidade* pE) : void
+  +atualizar() : void
+  +colidir(Entidade* pE, int a) : void
+  +executar() : void
+}
+}
+package "Logica" #E8E8F6 {
+class "Alvo" as Logica_Alvo <<struct>> {
+  +id : int
+  +x : float
+  +y : float
+  +vivo : bool
+}
+class "Controle" as Logica_Controle <<struct>> {
+  +esquerda : bool
+  +direita : bool
+  +pular : bool
+  +descer : bool
+}
+class "EstadoArqueiro" as Logica_EstadoArqueiro <<struct>> {
+  +acao : AcaoArqueiro
+  +alvo : int
+  +preparacao : unsigned
+  +direita : bool
+}
+class "EstadoCorpo" as Logica_EstadoCorpo <<struct>> {
+  +acao : AcaoCorpo
+  +alvo : int
+  +passos : unsigned
+  +direita : bool
+  +origem : float
+  +iniciado : bool
+}
+class "EstadoMovimento" as Logica_EstadoMovimento <<struct>> {
+  +origem_queda : float
+  +queda_ativa : bool
+  +gelo : bool
+  +tolerancia_salto : unsigned
+  +comando_salto : unsigned
+  +pulo_pressionado : bool
+}
+}
+package "Nucleo" #E5E9EF {
+abstract class "Ente" as Ente {
+  #id : int
+  {static} #pGG : Gerenciadores::Gerenciador_Grafico*
+  #corpo : sf::RectangleShape
+  --
+  +Ente(sf::Vector2f tamanho)
+  +~Ente()
+  {abstract} +executar() : void
+  +get_corpo() : sf::RectangleShape*
+  +get_corpo() const : const sf::RectangleShape*
+  +desenhar() : void
+}
+}
+Animacao_Corrida *--> "1" Animacao_Estado : estado
+Entidades_Personagens_Inimigo <|-- Entidades_Personagens_Arqueiro
+Entidades_Personagens_Arqueiro *--> "0..*" Entidades_Projetil : vetor_projeteis
+Entidades_Personagens_Arqueiro *--> "1" Logica_EstadoArqueiro : comportamento
+Entidades_Personagens_Arqueiro *--> "0..*" Logica_Alvo : alvos
+Entidades_Personagens_Arqueiro ..> Entidades_Entidade : assinatura
+Entidades_Personagens_Arqueiro ..> Entidades_Personagens_Inimigo_Tipo : assinatura
+Entidades_Personagens_Inimigo <|-- Entidades_Personagens_Gigante
+Entidades_Personagens_Gigante *--> "1" Logica_EstadoCorpo : comportamento
+Entidades_Personagens_Gigante *--> "0..*" Logica_Alvo : alvos
+Entidades_Personagens_Gigante ..> Entidades_Personagens_Inimigo_Tipo : assinatura
+Entidades_Personagens_Gigante ..> Entidades_Entidade : assinatura
+Entidades_Personagens_Personagem <|-- Entidades_Personagens_Inimigo
+Entidades_Personagens_Inimigo *--> "1" Animacao_Corrida : animacao
+Entidades_Personagens_Inimigo ..> Animacao_Estado : assinatura
+Entidades_Personagens_Inimigo ..> Logica_Alvo : assinatura
+Entidades_Personagens_Inimigo ..> Entidades_Personagens_Inimigo_Tipo : assinatura
+Entidades_Personagens_Inimigo ..> Entidades_Projetil : assinatura
+Entidades_Personagens_Inimigo ..> Entidades_Entidade : assinatura
+Entidades_Personagens_Personagem <|-- Entidades_Personagens_Jogador
+Entidades_Personagens_Jogador *--> "1" Animacao_Corrida : animacao
+Entidades_Personagens_Jogador *--> "1" Logica_EstadoMovimento : movimento
+Entidades_Personagens_Jogador *--> "1" Logica_Controle : comando
+Entidades_Personagens_Jogador ..> Animacao_Estado : assinatura
+Entidades_Entidade <|-- Entidades_Personagens_Personagem
+Entidades_Personagens_Inimigo <|-- Entidades_Personagens_Zumbi
+Entidades_Personagens_Zumbi *--> "1" Logica_EstadoCorpo : comportamento
+Entidades_Personagens_Zumbi *--> "0..*" Logica_Alvo : alvos
+Entidades_Personagens_Zumbi ..> Entidades_Entidade : assinatura
+Ente <|-- Entidades_Entidade
+Entidades_Entidade <|-- Entidades_Projetil
+
+legend bottom left
+  <b>Notacao UML</b>
+  + publico | # protegido | - privado
+  Sublinhado: static | italico: abstrato
+  Triangulo vazio: heranca | losango cheio: composicao
+  Seta continua: associacao | seta tracejada: dependencia
+  <<module>>: funcoes livres; nao e classe C++
+endlegend
+@enduml

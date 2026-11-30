@@ -13,7 +13,7 @@ namespace Observers
         pMenu = nullptr;
     }
 
-    void Observer_Menu_Principal::atualizar(sf::Keyboard::Key k)
+    void Observer_Menu_Principal::atualizar(sf::Keyboard::Key)
     {
         if (!pMenu)
             return;

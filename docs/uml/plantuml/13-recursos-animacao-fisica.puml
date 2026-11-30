@@ -1,0 +1,116 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #526278
+skinparam ArrowColor #526278
+skinparam packageBorderColor #A5AFBF
+skinparam packageBackgroundColor #FFFFFF
+skinparam classBackgroundColor #F5F7FA
+skinparam roundcorner 6
+skinparam linetype polyline
+skinparam nodesep 38
+skinparam ranksep 55
+skinparam wrapWidth 260
+hide empty members
+title Servicos | Recursos, animacao e fisica
+
+package "Animacao" #EBF3DE {
+class "Corrida" as Animacao_Corrida {
+  -estado : Estado
+  --
+  +obter() const : const Estado&
+  +restaurar(Estado salvo) : void
+  +avancar(float velocidade_horizontal) : void
+}
+class "Deformacao" as Animacao_Deformacao <<struct>> {
+  +x : float
+  +y : float
+  +angulo : float
+}
+class "Estado" as Animacao_Estado <<struct>> {
+  +correndo : bool
+  +quadro : unsigned
+  +passos : unsigned
+  +direita : bool
+}
+enum "Pose" as Animacao_Pose {
+  Repouso
+  Caminhada
+  Subida
+  Queda
+  Dano
+  Preparacao
+  Ataque
+  Recuperacao
+}
+class "Poses" as Animacao_Poses <<module>> {
+  +pose_jogador(float vx, float vy, unsigned reacao) : Pose
+  +deformacao(Pose pose, float progresso) : Deformacao
+}
+}
+package "Fisica" #F2E4E8 {
+class "AABB" as Fisica_AABB <<module>> {
+  +resolver(Caixa movel, Caixa fixa, float velocidade_y) : Contato
+}
+class "Caixa" as Fisica_Caixa <<struct>> {
+  +x : float
+  +y : float
+  +largura : float
+  +altura : float
+}
+class "Contato" as Fisica_Contato <<struct>> {
+  +lado : int
+  +dx : float
+  +dy : float
+}
+}
+package "Recursos" #F1EFE7 {
+enum "Animado" as Recursos_Animado {
+  Zumbi
+  Arqueiro
+  Gigante
+}
+class "Catalogo" as Recursos_Catalogo <<module>> {
+  +caminho(const std::string& relativo) : std::filesystem::path
+  +textura(const std::string& relativo) : std::shared_ptr<sf::Texture>
+  +area_cenario(const sf::Texture& textura) : sf::IntRect
+  +desenhar_cenario(sf::RenderTarget& alvo, const sf::Texture& textura) : void
+  +dimensionar_objeto(sf::RectangleShape& corpo, const sf::Texture& textura, float altura) : void
+  +corrida() : const std::vector<Quadro>&
+  +caminhada_luigi() : const std::vector<Quadro>&
+  +caminhada(Animado tipo) : const std::vector<Quadro>&
+  +validar_mapa(const std::string& relativo) : std::vector<std::string>
+}
+class "LimitesMundo" as Recursos_LimitesMundo <<module>> {
+  +limites_mundo(Listas::ListaEntidade& obstaculos) : sf::FloatRect
+}
+class "Plataformas" as Recursos_Plataformas <<module>> {
+  +encaixar_plataformas(Listas::ListaEntidade& blocos) : void
+  +trecho_plataforma(sf::Vector2f posicao) : sf::IntRect
+}
+class "Quadro" as Recursos_Quadro <<struct>> {
+  +textura : std::shared_ptr<sf::Texture>
+  +regiao : sf::IntRect
+}
+}
+Animacao_Corrida *--> "1" Animacao_Estado : estado
+Animacao_Poses ..> Animacao_Pose : assinatura
+Animacao_Poses ..> Animacao_Deformacao : assinatura
+Fisica_AABB ..> Fisica_Caixa : assinatura
+Fisica_AABB ..> Fisica_Contato : assinatura
+Recursos_Catalogo ..> Recursos_Quadro : assinatura
+Recursos_Catalogo ..> Recursos_Animado : assinatura
+
+legend bottom left
+  <b>Notacao UML</b>
+  + publico | # protegido | - privado
+  Sublinhado: static | italico: abstrato
+  Triangulo vazio: heranca | losango cheio: composicao
+  Seta continua: associacao | seta tracejada: dependencia
+  <<module>>: funcoes livres; nao e classe C++
+endlegend
+@enduml

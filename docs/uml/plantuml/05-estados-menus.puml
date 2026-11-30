@@ -1,0 +1,232 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #526278
+skinparam ArrowColor #526278
+skinparam packageBorderColor #A5AFBF
+skinparam packageBackgroundColor #FFFFFF
+skinparam classBackgroundColor #F5F7FA
+skinparam roundcorner 6
+skinparam linetype polyline
+skinparam nodesep 38
+skinparam ranksep 55
+skinparam wrapWidth 260
+hide empty members
+title Estados | Telas, menus e identificadores
+
+package "Estados" #F3EDDB {
+abstract class "Estado" as Estados_Estado <<State>> {
+  #id : int
+  {static} #pGE : Gerenciadores::Gerenciador_Estados*
+  --
+  +Estado(int id)
+  +~Estado()
+  +setID(int num) : void
+  +getID() const : int
+  {abstract} +executar() : void
+  +tratar_evento(const sf::Event&) : void
+  +ao_entrar() : void
+}
+class "Botao" as Estados_Menu_Botao <<legado>> {
+  -fonte : sf::Font
+  -opcao : string
+  -coordenada : sf::Vector2f
+  -texto : sf::Text
+  --
+  +Botao()
+  +~Botao()
+  +set_texto(string t) : void
+  +set_coordenadas(sf::Vector2f coord) : void
+  +get_texto() : sf::Text
+}
+abstract class "Menu" as Estados_Menus_Menu {
+  {static} #pGG : Gerenciadores::Gerenciador_Grafico*
+  #pos : int
+  #jogador2 : bool
+  #fonte : sf::Font
+  #imagem : sf::Texture
+  #opcoes : vector<string>
+  #coordenadas : vector<sf::Vector2f>
+  #textos : vector<sf::Text>
+  #tamanhos : vector<size_t>
+  --
+  +Menu(int id)
+  +~Menu()
+  {abstract} +inicializa_valores() : void
+  +set_jogador2(bool j) : void
+  +get_jogador2() const : bool
+  +cima() : void
+  +baixo(int i) : void
+  {abstract} +selecionar() : void
+  +area_opcao(std::size_t indice) const : sf::FloatRect
+  +mostrar_menu() : void
+  +executar() : void
+  +tratar_evento(const sf::Event& evento) : void
+}
+class "Menu_Fase" as Estados_Menus_Menu_Fase {
+  +Menu_Fase(int id, bool jog2)
+  +~Menu_Fase()
+  +inicializa_valores() : void
+  +selecionar() : void
+}
+class "Menu_Jogadores" as Estados_Menus_Menu_Jogadores {
+  -jogador2 : bool
+  --
+  +Menu_Jogadores(int id)
+  +~Menu_Jogadores()
+  +get_jogador2() : bool
+  +inicializa_valores() : void
+  +selecionar() : void
+}
+class "Menu_Principal" as Estados_Menus_Menu_Principal {
+  -escolhendo_partida : bool
+  -escolhendo_destino : bool
+  -destino_novo : int
+  -fonte_slots : sf::Font
+  -resumos : std::vector<std::string>
+  --
+  -iniciar_novo() : void
+  -escolher_slot(int numero) : void
+  -atualizar_slots() : void
+  +Menu_Principal(int id)
+  +~Menu_Principal()
+  +inicializa_valores() : void
+  +selecionar() : void
+  +fase_salva() : void
+  +saves_abertos() const : bool
+  +destinos_abertos() const : bool
+  +destino_selecionado() const : int
+  +ao_entrar() : void
+  +executar() : void
+  +tratar_evento(const sf::Event&) : void
+}
+class "Nome" as Estados_Menus_Nome {
+  -entrada : sf::String
+  -nomes : std::vector<std::string>
+  -quantidade : int
+  --
+  +Nome(int id)
+  +inicializa_valores() : void
+  +selecionar() : void
+  +ao_entrar() : void
+  +tratar_evento(const sf::Event& evento) : void
+  +executar() : void
+}
+class "Pause" as Estados_Menus_Pause {
+  {static} #pGG : Gerenciadores::Gerenciador_Grafico*
+  #pos : int
+  #preferencias_abertas : bool
+  #preferencia : int
+  #controles_abertos : bool
+  #controles : Interface::MenuControles
+  #imagem : sf::Texture
+  --
+  +Pause(int id)
+  +~Pause()
+  +inicializa_valores() : void
+  +mostrar_menu() : void
+  +executar() : void
+  +tratar_evento(const sf::Event& evento) : void
+}
+class "Ranking" as Estados_Menus_Ranking {
+  -imagem : sf::Texture
+  -linhas : std::vector<Linha>
+  -erro : bool
+  -fase : int
+  -jogadores : int
+  -por_pontos : bool
+  --
+  -atualizar() : void
+  +Ranking(int id)
+  +executar() : void
+  +ao_entrar() : void
+  +tratar_evento(const sf::Event& evento) : void
+}
+class "Ranking::Linha" as Estados_Menus_Ranking_Linha <<struct>> {
+  +nomes : std::string
+  +tempo : std::string
+  +pontos : std::string
+  +vitoria : bool
+}
+class "Textbox" as Estados_Menus_Textbox <<legado>> {
+  -isSelected : bool
+  -textbox : sf::Text
+  -text : std::ostringstream
+  -hasLimit : bool
+  -limit : std::size_t
+  --
+  -inputLogic(int charTyped) : void
+  -deleteLastChar() : void
+  +Textbox()
+  +Textbox(int size, sf::Color color, bool sel)
+  +~Textbox()
+  +setFont(sf::Font &font) : void
+  +setPosition(sf::Vector2f pos) : void
+  +setLimit(bool ToF, int lim) : void
+  +setLimit(bool ToF) : void
+  +setSelected(bool sel) : void
+  +getText() const : std::string
+  +drawTo(sf::RenderWindow &window) const : void
+  +typedOn(sf::Event input) : void
+}
+class "Navegacao" as Estados_Navegacao <<module>> {
+  +codigo(Tela tela) : int
+  +eh_fase(int id) : bool
+  +apos_resultado(bool vitoria, int fase, int jogadores) : Tela
+}
+enum "Tela" as Estados_Tela {
+  Principal=0
+  Jogadores=1
+  FasesSolo=2
+  FasesDupla=3
+  Ranking=4
+  Pausa=5
+  Fase1Solo=6
+  Fase1Dupla=7
+  Fase2Solo=8
+  Fase2Dupla=9
+  Nome=10
+}
+}
+package "Interface" #E1EFF6 {
+class "MenuControles" as Interface_MenuControles {
+  -opcao : unsigned
+  -aguardando : bool
+  -mensagem : std::string
+  --
+  +tratar(const sf::Event& evento) : bool
+  +desenhar(sf::RenderWindow& janela) const : void
+}
+}
+Estados_Estado <|-- Estados_Menus_Menu
+Estados_Menus_Menu <|-- Estados_Menus_Menu_Fase
+Estados_Menus_Menu <|-- Estados_Menus_Menu_Jogadores
+Estados_Menus_Menu <|-- Estados_Menus_Menu_Principal
+Estados_Menus_Menu <|-- Estados_Menus_Nome
+Estados_Estado <|-- Estados_Menus_Pause
+Estados_Menus_Pause *--> "1" Interface_MenuControles : controles
+Estados_Estado <|-- Estados_Menus_Ranking
+Estados_Menus_Ranking *--> "0..*" Estados_Menus_Ranking_Linha : linhas
+Estados_Navegacao ..> Estados_Tela : assinatura
+note bottom of Estados_Menus_Pause
+Pause herda diretamente de Estado.
+Preferencias e controles sao modos internos desta tela.
+end note
+note bottom of Estados_Menu_Botao
+Namespace real: Estados::Menu (singular).
+Botao e Textbox nao participam do fluxo atual.
+end note
+
+legend bottom left
+  <b>Notacao UML</b>
+  + publico | # protegido | - privado
+  Sublinhado: static | italico: abstrato
+  Triangulo vazio: heranca | losango cheio: composicao
+  Seta continua: associacao | seta tracejada: dependencia
+  <<module>>: funcoes livres; nao e classe C++
+endlegend
+@enduml

@@ -34,8 +34,8 @@ void Fase::verificar_checkpoint() {
     auto contexto=mundo();auto novo=Persistencia::capturar_mundo(contexto);
     const auto anterior=checkpoint;const int antiga=regiao_checkpoint;
     checkpoint=std::move(novo);regiao_checkpoint=regiao;
-    try{salvar();aviso_checkpoint_ate=sessao.passos+180;pGE->mensagem="Checkpoint da regiao "+std::to_string(regiao+1)+" salvo.";}
-    catch(const std::exception& e){checkpoint=anterior;regiao_checkpoint=antiga;pGE->mensagem=std::string("Falha no checkpoint: ")+e.what();}
+    try{salvar();aviso_checkpoint_ate=sessao.passos+180;pGE->definir_mensagem("Checkpoint da regiao "+std::to_string(regiao+1)+" salvo.");}
+    catch(const std::exception& e){checkpoint=anterior;regiao_checkpoint=antiga;pGE->definir_mensagem(std::string("Falha no checkpoint: ")+e.what());}
 }
 Json Fase::capturar() {
     auto contexto=mundo();auto dados=Persistencia::capturar_mundo(contexto);
@@ -73,6 +73,6 @@ void Fase::recuperar_checkpoint() {
     try {restaurar(novo);set_tempo_jogadores();salvar();}
     catch(...) {restaurar(anterior);throw;}
     aviso_checkpoint_ate=sessao.passos+300;
-    pGE->mensagem="Checkpoint recuperado. Tentativa assistida, fora dos rankings.";
+    pGE->definir_mensagem("Checkpoint recuperado. Tentativa assistida, fora dos rankings.");
 }
 }

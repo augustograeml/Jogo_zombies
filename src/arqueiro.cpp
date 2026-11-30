@@ -1,5 +1,4 @@
 #include "../Recursos/escala.h"
-#include "../Persistencia/entidades.h"
 #include <algorithm>
 #include "../Entidades/Personagens/arqueiro.h"
 
@@ -7,7 +6,7 @@ namespace Entidades
 {
     namespace Personagens
     {
-        Arqueiro::Arqueiro(sf::Vector2f pos, sf::Vector2f vel) : Inimigo(pos, vel), vetor_projeteis(), numero_salvo_arqueiros(0)
+        Arqueiro::Arqueiro(sf::Vector2f pos, sf::Vector2f vel) : Inimigo(pos, vel), vetor_projeteis()
         {
             this->setSkin("Design/imagens/zumbi_atirador.png");
             corpo.setSize(Recursos::Escala::arqueiro);
@@ -17,11 +16,6 @@ namespace Entidades
             set_forca(5);
 
             // depois mexer com o setvida desse molecote aqui
-        }
-
-        Arqueiro::~Arqueiro()
-        {
-            pjogador = nullptr;
         }
 
         void Arqueiro::atualizar()
@@ -97,7 +91,6 @@ namespace Entidades
                 const auto r=corpo.getGlobalBounds();
                 novo_projetil.setPosicao({direcao?r.left+r.width:r.left-Recursos::Escala::projetil.x,
                     r.top+r.height*.45f});
-                atirando = false;
                 vetor_projeteis.push_back(novo_projetil);
                 disparou = true;
                 atirando = false;
@@ -109,9 +102,5 @@ namespace Entidades
             }
         }
 
-        void Arqueiro::salvar(std::ostringstream* entrada)
-        {
-            *entrada << Persistencia::Serializador::salvar(*this).dump();
-        }
     }
 }

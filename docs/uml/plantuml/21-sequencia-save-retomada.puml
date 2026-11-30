@@ -1,0 +1,78 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam ArrowColor #526278
+skinparam roundcorner 5
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #E8EEF6
+skinparam sequenceLifeLineBorderColor #9DA9B8
+skinparam activityBackgroundColor #E8EEF6
+skinparam activityBorderColor #526278
+skinparam stateBackgroundColor #E8EEF6
+skinparam stateBorderColor #526278
+title Persistencia | Salvar e retomar a partida
+participant "Fase / Menu_Principal" as Cliente
+participant "Persistencia::Slots" as Slots
+participant "SnapshotMundo\nfuncoes livres" as Snapshot
+participant "Serializador" as Serial
+participant "ArquivoJson\nfuncoes livres" as Arquivo
+database "Arquivos locais\nJSON / .bak / .tmp" as Disco
+group Salvar
+ Cliente -> Cliente : Fase::salvar() / capturar()
+ Cliente -> Snapshot : capturar_mundo(mundo)
+ loop jogadores / inimigos / obstaculos
+  Snapshot -> Serial : salvar(entidade)
+  Serial --> Snapshot : Json com tipo e estado
+ end
+ Snapshot --> Cliente : snapshot + RNG + sessao + resultado + pontos
+ Cliente -> Cliente : anexar checkpoint se existente
+ Cliente -> Slots : salvar(dados)
+ Slots -> Slots : validar(dados)\nvalidador registrado por Jogo
+ opt destino ja existe
+  Slots -> Arquivo : ler_json(destino)
+  Arquivo -> Disco : ler destino
+  Arquivo --> Slots : dados anteriores
+  Slots -> Slots : validar(anterior)
+  Slots -> Arquivo : escrever_json(destino.bak, anterior)
+ end
+ Slots -> Arquivo : escrever_json(destino, dados)
+ Arquivo -> Disco : escrever e fechar destino.tmp
+ Arquivo -> Disco : substituir destino por rename / MoveFileExW
+ note over Slots,Disco
+  Save existente invalido bloqueia substituicao silenciosa.
+  Falha remove .tmp e conserva o arquivo anterior.
+ end note
+end
+group Continuar
+ Cliente -> Slots : selecionar(numero) / ler()
+ Slots -> Arquivo : ler_json(caminho_atual())
+ Arquivo -> Disco : ler JSON limitado a 8 MB / profundidade 32
+ Arquivo --> Slots : dados
+ Slots -> Slots : validar(dados)
+ Slots --> Cliente : dados validados
+ Cliente -> Cliente : criar Fase1 ou Fase2 com carregar=true
+ Cliente -> Cliente : Fase::restaurar(dados)\nvalidar checkpoint se houver
+ Cliente -> Snapshot : restaurar_mundo(mundo, dados)
+ Snapshot -> Snapshot : migrar v1 para v2 / validar sessao e resultado
+ loop listas temporarias
+  Snapshot -> Serial : carregar(Json)
+  Serial --> Snapshot : unique_ptr<Entidade>
+  Snapshot -> Snapshot : verificar grupo e identidade / incluir na lista
+ end
+ alt tudo valido
+  Snapshot -> Snapshot : trocar listas / restaurar tempo, pontos e RNG\ninvalidar grade
+  Snapshot --> Cliente : mundo restaurado
+  Cliente -> Cliente : encaixar plataformas / recomputar limites
+  alt resultado finalizado e nomes confirmados
+   Cliente -> Cliente : recusar retomada / orientar Novo Jogo
+  else retomada disponivel
+   Cliente -> Cliente : registrar fase no Gerenciador_Estados\nselecionar Fase ou Nome (resultado pendente)
+  end
+ else validacao falha
+  Snapshot -> Snapshot : descartar temporarios / preservar mundo e RNG
+  Snapshot --> Cliente : excecao com mensagem
+ end
+end
+@enduml

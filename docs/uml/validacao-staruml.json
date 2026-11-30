@@ -1,0 +1,137 @@
+{
+  "staruml": "7.1.1",
+  "sourceRevision": "b327689942dbc236e44171628165240a922c83ba",
+  "types": 120,
+  "attributes": 297,
+  "operations": 565,
+  "structuralRelations": 228,
+  "diagrams": [
+    {
+      "name": "01-visao-geral | Zombies++ | Estrutura geral dos tipos proprios",
+      "type": "UMLClassDiagram",
+      "views": 221
+    },
+    {
+      "name": "02-personagens | Entidades | Base, personagens, IA e animacao",
+      "type": "UMLClassDiagram",
+      "views": 44
+    },
+    {
+      "name": "03-obstaculos | Entidades | Obstaculos e interacoes",
+      "type": "UMLClassDiagram",
+      "views": 22
+    },
+    {
+      "name": "04-gerenciadores | Nucleo | Jogo e gerenciadores",
+      "type": "UMLClassDiagram",
+      "views": 27
+    },
+    {
+      "name": "05-estados-menus | Estados | Telas, menus e identificadores",
+      "type": "UMLClassDiagram",
+      "views": 26
+    },
+    {
+      "name": "06-fases | Estados | Fases e coordenacao da partida",
+      "type": "UMLClassDiagram",
+      "views": 53
+    },
+    {
+      "name": "07-listas | Listas | Colecao encadeada e Iterator",
+      "type": "UMLClassDiagram",
+      "views": 15
+    },
+    {
+      "name": "08-logica-movimento-ia | Logica | Entrada, movimento e decisoes de IA",
+      "type": "UMLClassDiagram",
+      "views": 26
+    },
+    {
+      "name": "09-eventos-audio | Logica e Audio | Observer, pontuacao e efeitos",
+      "type": "UMLClassDiagram",
+      "views": 31
+    },
+    {
+      "name": "10-persistencia | Persistencia | Saves, validacao e snapshots",
+      "type": "UMLClassDiagram",
+      "views": 24
+    },
+    {
+      "name": "11-ranking-strategy | Persistencia | Rankings e Strategy",
+      "type": "UMLClassDiagram",
+      "views": 22
+    },
+    {
+      "name": "12-interface | Interface | Camera, painel, controles e acessibilidade",
+      "type": "UMLClassDiagram",
+      "views": 10
+    },
+    {
+      "name": "13-recursos-animacao-fisica | Servicos | Recursos, animacao e fisica",
+      "type": "UMLClassDiagram",
+      "views": 20
+    },
+    {
+      "name": "14-observers-legados | Observers | Teclado e classes preservadas",
+      "type": "UMLClassDiagram",
+      "views": 35
+    },
+    {
+      "name": "15-classes-completo | Zombies++ | Catalogo completo de membros e relacoes",
+      "type": "UMLClassDiagram",
+      "views": 344
+    },
+    {
+      "name": "16-componentes | Zombies++ | Componentes e dependencias",
+      "type": "UMLComponentDiagram",
+      "views": 40
+    },
+    {
+      "name": "17-casos-de-uso | Zombies++ | Casos de uso",
+      "type": "UMLUseCaseDiagram",
+      "views": 37
+    },
+    {
+      "name": "18-estados-telas | Estados | Navegacao entre telas",
+      "type": "UMLStatechartDiagram",
+      "views": 54
+    },
+    {
+      "name": "19-sequencia-loop | Execucao | Loop principal e despacho de eventos",
+      "type": "UMLSequenceDiagram",
+      "views": 34
+    },
+    {
+      "name": "20-atividade-simulacao | Logica | Um passo de simulacao",
+      "type": "UMLActivityDiagram",
+      "views": 71
+    },
+    {
+      "name": "21-sequencia-save-retomada | Persistencia | Salvar e retomar a partida",
+      "type": "UMLSequenceDiagram",
+      "views": 50
+    },
+    {
+      "name": "22-sequencia-resultado | Resultado | Nomes, rankings e proxima fase",
+      "type": "UMLSequenceDiagram",
+      "views": 34
+    },
+    {
+      "name": "23-ia-arqueiro | IA | Estados do arqueiro",
+      "type": "UMLStatechartDiagram",
+      "views": 13
+    },
+    {
+      "name": "24-ia-corpo-a-corpo | IA | Zumbi e gigante",
+      "type": "UMLStatechartDiagram",
+      "views": 23
+    },
+    {
+      "name": "25-checkpoint | Checkpoint | Gravacao segura e recuperacao",
+      "type": "UMLActivityDiagram",
+      "views": 76
+    }
+  ],
+  "totalElements": 15946,
+  "nativeLayoutErrors": 0
+}

@@ -18,7 +18,7 @@ namespace Observers
         pMenu = pM;
     }
 
-    void Observer_Pause::atualizar(sf::Keyboard::Key k)
+    void Observer_Pause::atualizar(sf::Keyboard::Key)
     {
         if(!pMenu)
             return;

@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include <utility>
 #include <SFML/Graphics.hpp>
 
 using namespace std;
@@ -11,19 +12,14 @@ namespace Estados
         class Botao
         {
             private:
-                sf::RectangleShape* botao;
-                sf::Font* fonte;
-
-                bool selecionado;
+                sf::Font fonte;
 
                 string opcao;
                 sf::Vector2f coordenada;
                 sf::Text texto;
-                //tamanhos para fonte pq cada palavra tem um tamanho de fonte diferente
-                size_t tamanho;
             public:
                 Botao();
-                ~Botao();
+                ~Botao() = default;
 
                 void set_texto(string t);
                 void set_coordenadas(sf::Vector2f coord);

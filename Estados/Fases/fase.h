@@ -22,9 +22,8 @@
 
 namespace Logica { struct Mundo; }
 namespace Estados::Fases {
-class Fase : public Ente, public Estado {
+class Fase : public Estado {
 protected:
-    bool ja_criado;
     bool jogador2;
     sf::Texture Textura;
     sf::FloatRect limites{0,0,2000,1200};
@@ -51,15 +50,15 @@ protected:
     void executar_comum();
     void desenhar_partida();
     void concluir(bool venceu);
-public:
-    explicit Fase(int id, bool carregar = false);
-    ~Fase() override = default;
     void criar_jogadores();
     void criar_inimigos(std::string cenario);
     void criar_cenario(std::string caminho);
-    void gerenciar_colisoes() { gC.gerenciar_colisoes(); }
-    bool get_jaCriado() const { return ja_criado; }
-    bool get_jogador2() const { return jogador2; }
+    void set_tempo_jogadores();
+    virtual void atualizar();
+    virtual void fim_de_jogo();
+public:
+    explicit Fase(int id, bool carregar = false);
+    ~Fase() override = default;
     bool get_finalizada() const { return resultado.finalizada; }
     bool get_vitoria() const { return resultado.vitoria; }
     bool get_ranking_registrado() const { return resultado.ranking_registrado; }
@@ -79,7 +78,6 @@ public:
     const Gerenciadores::Gerenciador_Colisoes::Estatisticas& medidas_colisao() const { return gC.estatisticas(); }
     double custo_simulacao() const { return micros_simulacao; }
     double custo_desenho() const { return micros_desenho; }
-    void set_tempo_jogadores();
     void salvar(const std::filesystem::path& caminho = {});
     Persistencia::Json capturar();
     // Constroi listas temporarias e valida tudo antes de trocar o mundo atual.
@@ -87,8 +85,6 @@ public:
     bool registrar_resultado(const std::vector<std::string>& nomes);
     void ao_entrar() override;
     void tratar_evento(const sf::Event& evento) override;
-    virtual void atualizar();
-    virtual void fim_de_jogo();
     void simular_passo(const Logica::Comandos& comandos = {});
 };
 }

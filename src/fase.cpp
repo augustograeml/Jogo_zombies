@@ -21,13 +21,11 @@
 
 namespace Estados::Fases {
 using Persistencia::Json;
-Fase::Fase(int id, bool carregar) : Estado(id), ja_criado(carregar),
-    jogador2(id == 7 || id == 9), num_jogadores(jogador2 ? 2 : 1) {
+Fase::Fase(int id, bool carregar) : Estado(id),
+    jogador2(id == 7 || id == 9), gC(obstaculos, jogadores, inimigos),
+    num_jogadores(jogador2 ? 2 : 1) {
     eventos.assinar(pontuacao);
     eventos.assinar(som);
-    gC.set_jogadores(&jogadores);
-    gC.set_inimigos(&inimigos);
-    gC.set_obstaculos(&obstaculos);
     std::random_device aleatorio;
     partida_id = std::to_string(std::chrono::system_clock::now().time_since_epoch().count()) +
                  "-" + std::to_string(aleatorio()) + "-" + std::to_string(id);
@@ -75,6 +73,7 @@ void Fase::executar_comum() {
     desenhar_partida();
 }
 void Fase::desenhar_partida() {
+    auto* pGG = Gerenciadores::Gerenciador_Grafico::get_instancia();
     const auto inicio_desenho=std::chrono::steady_clock::now();
     atualizar();
     for(const auto& vista:vistas) {
@@ -128,6 +127,7 @@ void Fase::atualizar() {
     std::vector<sf::Vector2f> vivos;
     for(auto it=jogadores.get_primeiro();it!=nullptr;++it)
         if((*it)->get_vivo()) { const auto r=(*it)->get_corpo()->getGlobalBounds(); vivos.push_back({r.left+r.width/2,r.top+r.height/2}); }
+    auto* pGG = Gerenciadores::Gerenciador_Grafico::get_instancia();
     auto* janela=pGG->get_Janela();
     vistas=camera_dupla.atualizar(vivos,limites,Interface::altura_painel(),janela->getSize());
     janela->setView(vistas.front());
@@ -145,7 +145,7 @@ void Fase::concluir(bool venceu) {
     else eventos.publicar({Logica::Evento::Derrota});
     set_tempo_jogadores();
     try { salvar(); }
-    catch (const std::exception& erro) { pGE->mensagem = std::string("Falha ao salvar resultado: ") + erro.what(); }
+    catch (const std::exception& erro) { pGE->definir_mensagem(std::string("Falha ao salvar resultado: ") + erro.what()); }
     pGE->set_estado_atual(Estados::Tela::Nome);
 }
 void Fase::salvar(const std::filesystem::path& caminho) {
@@ -184,7 +184,7 @@ void Fase::simular_passo(const Logica::Comandos& comandos) {
     if(resultado.finalizada) return;
     const auto inicio=std::chrono::steady_clock::now();
     if(aviso_checkpoint_ate && sessao.passos>=aviso_checkpoint_ate) {
-        if(pGE->mensagem.rfind("Checkpoint ",0)==0)pGE->mensagem.clear();
+        if(pGE->get_mensagem().rfind("Checkpoint ",0)==0)pGE->limpar_mensagem();
         aviso_checkpoint_ate=0;
     }
     auto contexto=mundo();

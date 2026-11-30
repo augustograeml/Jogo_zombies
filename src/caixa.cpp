@@ -7,7 +7,7 @@ namespace Entidades
 {
     namespace Obstaculos
     {
-        Caixa::Caixa(sf::Vector2f pos) : Obstaculo(pos, false, false, true, false, false), atrapalha(false)
+        Caixa::Caixa(sf::Vector2f pos) : Obstaculo(pos), atrapalha(false)
         {
             int i = Persistencia::sortear(10);
             if(i == 2)
@@ -20,29 +20,5 @@ namespace Entidades
             this->set_vida(20);
         }
 
-        Caixa::~Caixa()
-        {
-
-        }
-
-        void Caixa::executar()
-        {
-            
-        }
-
-        void Caixa::mover()
-        {
-            
-        }
-
-
-        void Caixa::atualizar()
-        {
-            
-        }
-        void Caixa::colidir(Entidade* pE, int a)
-        {
-            
-        }
     }
 }

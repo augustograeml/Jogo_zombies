@@ -10,19 +10,24 @@ namespace Entidades
             velocidade = vel;
         }
 
-        Personagem::~Personagem()
-        {
-            //vida = 0;
-        }
+        Personagem::~Personagem() = default;
 
         void Personagem::set_forca(int forc)
         {
             forca = forc;
         }
 
-        int Personagem::get_forca()
+        int Personagem::get_forca() const
         {
             return forca;
+        }
+
+        void Personagem::colidir(Entidade*, int)
+        {
+        }
+
+        void Personagem::atacar(Entidade*)
+        {
         }
     }
 }

@@ -4,7 +4,6 @@
 #include "../Logica/movimento.h"
 #include <algorithm>
 #include <cmath>
-#include "../Persistencia/entidades.h"
 #include "../Entidades/Personagens/jogador.h"
 #include "../Recursos/catalogo.h"
 #include "../Recursos/configuracao.h"
@@ -17,8 +16,6 @@ namespace Entidades
 {
     namespace Personagens
     {
-        Gerenciadores::Gerenciador_Estados *Jogador::PGEstados(Gerenciadores::Gerenciador_Estados::get_instancia());
-
         Jogador::Jogador(sf::Vector2f pos, sf::Vector2f vel, bool jog2) : Personagem(pos, vel),
          jogador2(jog2), leu_fase(false), poder(1), tempo(0.0)
         {
@@ -39,11 +36,6 @@ namespace Entidades
            tempo = 0.0;
            nome = jog2 ? "Jogador 2" : "Jogador 1";
         }
-        Jogador::~Jogador()
-        {
-            
-        }
-
         void Jogador::atualizar()
         {
             corpo.setPosition(corpo.getPosition() + velocidade);
@@ -111,19 +103,6 @@ namespace Entidades
 
         }
 
-        void Jogador::tela_pause()
-        {
-        }
-
-        void Jogador::atacar(Entidade *jg)
-        {
-        }
-        void Jogador::colidir(Entidade* pE, int a)
-        {
-            
-        }
-
-
         void Jogador::mover()
         {
             mover_com_controles(comando.esquerda,comando.direita,comando.pular,comando.descer);
@@ -145,9 +124,5 @@ namespace Entidades
             animacao.avancar(velocidade.x);
         }
 
-        void Jogador::salvar(std::ostringstream* entrada)
-        {
-            *entrada << Persistencia::Serializador::salvar(*this).dump();
-        }
     }
 }

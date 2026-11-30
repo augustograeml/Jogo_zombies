@@ -1,6 +1,7 @@
 //codigo reaproveitado do Peteco
 
 #pragma once
+#include <memory>
 #include <utility>
 
 namespace Listas
@@ -13,25 +14,22 @@ namespace Listas
         class Elemento
         {
         private:
-            TE* pinfo;
+            std::unique_ptr<TE> pinfo;
             Elemento<TE>* pProx;
         public:
             Elemento():
-            pinfo(nullptr),
+            pinfo(),
             pProx(nullptr)
             {
 
             }
-            ~Elemento()
-            {
-                if (pinfo)
-                    delete pinfo;
-                pProx = nullptr;
-            }
-            TE* get_pinfo() { return pinfo; }
+            ~Elemento() = default;
+            TE* get_pinfo() { return pinfo.get(); }
+            const TE* get_pinfo() const { return pinfo.get(); }
             Elemento<TE>* get_pProx() { return pProx; }
+            const Elemento<TE>* get_pProx() const { return pProx; }
 
-            void set_pinfo(TE* pi) { if (pi) { pinfo = pi; } }
+            void set_pinfo(TE* pi) { if (pi) { pinfo.reset(pi); } }
             void set_pProx(Elemento<TE>* pP) { pProx = pP; }
         };
         private:
@@ -85,31 +83,6 @@ namespace Listas
                 }
             }
             
-            /*void remover(TL *elem)
-            {
-                Elemento<TL>* aux = pPrimeiro;
-                Elemento<TL>* anterior = nullptr;
-
-                while(aux != nullptr)
-                {
-                    if(aux->get_pinfo() == elem)
-                    {
-                        if(elem == pPrimeiro->get_pinfo())
-                        {
-                        pPrimeiro = aux->get_pProx();
-                        }
-                        else 
-                        {
-                            anterior->set_pProx(aux->get_pProx());
-                        }
-                        tamanho--;
-                        return;
-                    }
-                    anterior = aux;
-                    aux = aux->get_pProx();
-                }
-                
-            }*/
             void remover(TL *elem) 
             {
                     Elemento<TL>* aux = pPrimeiro;

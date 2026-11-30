@@ -16,14 +16,12 @@ namespace Entidades
             std::vector<Projetil> vetor_projeteis;
             int recarregar;
             bool atirando;
-            int numero_salvo_arqueiros;
             Logica::EstadoArqueiro comportamento;
             std::vector<Logica::Alvo> alvos;
             bool disparou = false; // Evento apenas do passo corrente; nao e estado persistente.
 
             public:
                 Arqueiro(sf::Vector2f pos = sf::Vector2f(0.f, 0.f), sf::Vector2f vel = sf::Vector2f(0.f, 0.f));
-                ~Arqueiro();
 
                 void executar();
                 void mover();
@@ -31,6 +29,8 @@ namespace Entidades
                 void colidir(Entidade* pE, int a);
                 void atirar();
                 void perceber(const std::vector<Logica::Alvo>& jogadores) { alvos = jogadores; }
+                Tipo tipo() const override { return Tipo::Arqueiro; }
+                bool bloqueia_visao() const override { return true; }
                 int get_recarga() const { return recarregar; }
                 bool disparou_no_passo() const { return disparou; }
                 const Logica::EstadoArqueiro& get_comportamento() const { return comportamento; }
@@ -38,7 +38,6 @@ namespace Entidades
 
                 std::vector<Projetil>* get_projeteis() {return &vetor_projeteis;}
                 void atacar(Entidade* jg);
-                void salvar(std::ostringstream* entrada);
                
         };
     }

@@ -35,7 +35,7 @@ void carregar_lista(const Json& dados, Listas::ListaEntidade& lista, int grupo) 
 }
 Json capturar_mundo(Logica::Mundo& m) {
     auto& jogadores=m.jogadores; auto& inimigos=m.inimigos; auto& obstaculos=m.obstaculos;
-    auto& gC=m.gC; auto& sessao=m.sessao; auto& resultado=m.resultado;
+    auto& sessao=m.sessao; auto& resultado=m.resultado;
     auto& motor_fase=m.motor_fase;
     auto& pontuacao=m.pontuacao; auto& partida_id=m.partida_id; const int num_jogadores=m.num_jogadores;
 

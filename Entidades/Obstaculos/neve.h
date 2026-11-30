@@ -14,14 +14,13 @@ namespace Entidades
                 bool escorrega;
             public:
                 Neve(Vector2f pos = Vector2f(0.f, 0.f));
-                ~Neve();
+                bool e_solido() const override { return true; }
+                bool e_superficie() const override { return true; }
+                bool e_escorregadio() const override { return true; }
 
-                bool get_escorrega() {return escorrega;}
+                bool get_escorrega() const {return escorrega;}
                 void escorregar(Entidades::Personagens::Jogador* pJ);
 
-                void executar();
-                void mover();
-                void atualizar();
                 void colidir(Entidade* pE, int a);
         };
     }

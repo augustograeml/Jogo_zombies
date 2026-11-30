@@ -1,6 +1,5 @@
 #include "../Recursos/escala.h"
 #include "../Entidades/projetil.h"
-#include "../Persistencia/entidades.h"
 namespace Entidades {
 Projetil::Projetil(sf::Vector2f pos, bool dir) : Entidade(pos), dano(2), direcao(dir) {
     corpo.setSize(Recursos::Escala::projetil); corpo.setFillColor(sf::Color::Red);
@@ -13,8 +12,6 @@ void Projetil::mover() {
     if (nochao) { morrer(); return; }
     corpo.move(sf::Vector2f(0.f, 0.1f) + velocidade);
 }
-void Projetil::atirar() {}
-void Projetil::salvar(std::ostringstream* saida) { *saida << Persistencia::Serializador::salvar(*this).dump(); }
 void Projetil::danar(Entidade* alvo) { if (alvo) alvo->receber_dano(dano); }
 void Projetil::colidir(Entidade* alvo, int lado) {
     if (vivo && lado) { danar(alvo); morrer(); }
