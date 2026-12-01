@@ -107,8 +107,8 @@ class "Velocidade" as Logica_Velocidade <<struct>> {
 }
 Logica_EstadoArqueiro ..> Logica_AcaoArqueiro : acao
 Logica_EstadoCorpo ..> Logica_AcaoCorpo : acao
-Logica_DecisaoArqueiro ..> Logica_EstadoArqueiro : assinatura
 Logica_DecisaoArqueiro ..> Logica_Alvo : assinatura
+Logica_DecisaoArqueiro ..> Logica_EstadoArqueiro : assinatura
 Logica_DecisaoCorpo ..> Logica_Alvo : assinatura
 Logica_DecisaoCorpo ..> Logica_EstadoCorpo : assinatura
 Logica_MapeamentoEntrada ..> Logica_Controle : assinatura

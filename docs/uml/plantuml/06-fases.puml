@@ -39,6 +39,8 @@ abstract class "Estado" as Estados_Estado <<State>> {
 class "ConstrutorCenario" as Estados_Fases_ConstrutorCenario {
   {static} +obstaculos(const std::string& caminho, Listas::ListaEntidade& destino) : void
   {static} +inimigos(const std::string& caminho, Listas::ListaEntidade& destino) : void
+  {static} +obstaculos(const std::string& caminho, Listas::ListaEntidade& destino, int fase) : void
+  {static} +inimigos(const std::string& caminho, Listas::ListaEntidade& destino, int fase) : void
 }
 abstract class "Fase" as Estados_Fases_Fase {
   #jogador2 : bool
@@ -113,6 +115,10 @@ class "Fase1" as Estados_Fases_Fase1 {
 class "Fase2" as Estados_Fases_Fase2 {
   +Fase2(int id, bool carregar)
   +executar() : void
+}
+class "Marcador" as Estados_Fases_Marcador <<struct>> {
+  +tipo : char
+  +pos : sf::Vector2f
 }
 }
 package "Gerenciadores" #E3EBF4 {

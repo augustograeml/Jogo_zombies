@@ -61,13 +61,19 @@ O VS Code foi ajustado para compilar o projeto inteiro, em vez de apenas o arqui
 - Menus: clique nas opcoes ou use setas e `Enter`; `Esc` volta. Na pausa, os botoes Continuar e Menu tambem aceitam clique.
 - Durante o jogo: `Esc` pausa e salva. Perder o foco também pausa.
 - Na pausa: `Esc` continua; `S` repete o salvamento, útil após um erro de escrita.
+- Na pausa: `T` alterna o DAO de salvamento entre JSON e TXT. O formato selecionado aparece no rodapé e continua disponível para a próxima retomada.
 - Fechar normalmente a janela salva a partida. Ao abrir novamente, escolha **Continuar**.
 - Os saves aparecem somente em **Continuar**. Nessa tela, setas ou `1`, `2`, `3` selecionam; `Enter` carrega; `R` recupera a cópia anterior; `Esc` volta. Novo Jogo abre sua própria seleção de destino, sugere um slot vazio e aceita a escolha com um clique ou Enter, sem confirmação adicional.
+- Nas telas de destino de Novo Jogo e Continuar, `T` alterna o formato JSON/TXT antes de usar o slot.
 - Ranking: setas mudam a fase, `Tab` muda solo/dupla, `P` alterna tempo/pontos, `Enter` ou `Esc` volta ao menu.
 - Pausa: `M` silencia; `+`/`-` ajustam o volume geral. `F` abre preferências; setas selecionam/ajustam e `Enter` altera. Há escala de 100%, 115% ou 130%, fonte legível, alto contraste e volumes de movimento/coleta, combate e resultado. `Esc` ou `F` fecha as preferências.
 - Áudio persiste em `preferencias.json`; apresentação em `interface.json`, ambos ignorados pelo Git.
 
 Há três slots completos: `partida.json`, `partida-slot2.json` e `partida-slot3.json`. Novo Jogo substitui o destino escolhido e guarda a versão anterior válida em `.bak`. A recuperação por `R` preserva o arquivo substituído em `.corrompido-N`. Arquivos corrompidos nunca são sobrescritos silenciosamente. Saves completos de versão 1 migram para a versão 2; os antigos arquivos separados por entidade continuam sem informação suficiente para uma retomada completa.
+
+Além do DAO JSON, cada slot pode ser salvo como `partida.txt`, `partida-slot2.txt` ou `partida-slot3.txt`. O DAO TXT usa cabeçalho versionado e registros `chave=valor`, preserva arrays e objetos do snapshot e mantém backup e recuperação. Se o formato selecionado não existir, o menu procura o outro formato do mesmo slot.
+
+As novas partidas sorteiam a quantidade de entidades a partir dos marcadores seguros do mapa. Cada fase cria de 25 a 30 zumbis, de 8 a 10 arqueiros e de 2 a 3 gigantes. Espinhos variam de 8 a 18, corações de 15 a 30 e caixas de 10 a 20. O piso da fase permanece completo para conservar as plataformas e o percurso validado.
 
 O painel superior mostra tempo, recorde de conclusão com nome, vida de cada jogador, pontos da equipe e recorde de pontos da fase/modalidade. O cronômetro começa em zero em **Novo Jogo**, para durante a pausa e é preservado ao continuar. No avanço automático para a fase 2, mantém o tempo total da partida; o ranking continua medindo cada fase separadamente.
 

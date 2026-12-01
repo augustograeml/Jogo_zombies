@@ -93,6 +93,8 @@ class "Fase1" as Estados_Fases_Fase1 {
 }
 class "Fase2" as Estados_Fases_Fase2 {
 }
+class "Marcador" as Estados_Fases_Marcador <<struct>> {
+}
 class "Botao" as Estados_Menu_Botao <<legado>> {
 }
 abstract class "Menu" as Estados_Menus_Menu {
@@ -255,6 +257,16 @@ abstract class "CriterioResultado" as Persistencia_CriterioResultado <<Strategy>
 }
 class "CriterioTempo" as Persistencia_CriterioTempo <<Strategy>> {
 }
+class "DaoJson" as Persistencia_DaoJson {
+}
+abstract class "DaoPartida" as Persistencia_DaoPartida {
+}
+class "DaoTexto" as Persistencia_DaoTexto {
+}
+class "DaoTextoFuncoes" as Persistencia_DaoTextoFuncoes <<module>> {
+}
+enum "Formato" as Persistencia_Formato {
+}
 class "Migracao" as Persistencia_Migracao <<module>> {
 }
 class "RepositorioPontos" as Persistencia_RepositorioPontos {
@@ -354,8 +366,8 @@ Gerenciadores_Gerenciador_Eventos --> "0..*" Observers_Observer : it
 Listas_Lista_Elemento --> "0..1" Listas_Lista_Elemento : pProx
 Listas_Lista_Iterador --> "0..1" Listas_Lista_Elemento : atual
 Listas_Lista *--> "0..1" Listas_Lista_Elemento : pPrimeiro
-Listas_ListaEntidade *--> "0..*" Entidades_Entidade : LEs
 Listas_ListaEntidade *--> "0..*" Listas_Lista : LEs
+Listas_ListaEntidade *--> "0..*" Entidades_Entidade : LEs
 Logica_Eventos --> "0..*" Logica_Observador : observadores
 Logica_Observador <|-- Logica_Pontuacao
 Logica_Mundo --> "1" Listas_ListaEntidade : jogadores
@@ -380,6 +392,8 @@ Observers_Observer_Pause --> "0..1" Estados_Menus_Pause : pMenu
 Observers_Observer <|-- Observers_Observer_Ranking
 Observers_Observer_Ranking --> "0..1" Estados_Menus_Ranking : pMenu
 Observers_Observer <|-- Observers_Observer_Tecla
+Persistencia_DaoPartida <|-- Persistencia_DaoJson
+Persistencia_DaoPartida <|-- Persistencia_DaoTexto
 Persistencia_CriterioResultado <|-- Persistencia_CriterioPontos
 Persistencia_CriterioResultado <|-- Persistencia_CriterioTempo
 Ente --> "0..1" Gerenciadores_Gerenciador_Grafico : pGG

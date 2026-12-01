@@ -2,7 +2,9 @@
 
 Documentação da implementação existente, regenerada em 29/11/2026. Não é uma proposta de arquitetura futura.
 
-O modelo foi construído a partir de **75 cabeçalhos e 62 arquivos `.cpp` próprios**: **61 classes, 25 structs e 9 enums**, incluindo tipos aninhados. Há ainda dois structs locais de implementação e 23 agrupamentos de funções livres, identificados como `<<module>>`. As declarações foram extraídas por árvore sintática; os fluxos e a propriedade de ponteiros foram conferidos nas implementações.
+O modelo foi construído a partir de **76 cabeçalhos e 63 arquivos `.cpp` próprios**: **64 classes, 26 structs e 10 enums**, incluindo tipos aninhados. Há ainda dois structs locais de implementação e 24 agrupamentos de funções livres, identificados como `<<module>>`. As declarações foram extraídas por árvore sintática; os fluxos e a propriedade de ponteiros foram conferidos nas implementações.
+
+Esta atualização inclui `DaoPartida`, `DaoJson`, `DaoTexto`, `Formato` e as relações de seleção dos DAOs. O modelo, fontes PlantUML, SVGs e visualizador foram regenerados a partir do working tree atual. A validação nativa em `validacao-staruml.json` ainda registra a revisão anterior e não foi usada como comprovação desta atualização.
 
 ## Como consultar
 
@@ -36,7 +38,7 @@ O StarUML foi instalado para o usuário atual e pode ser aberto pelo menu de apl
 | 07 | Listas | Lista<TL>, Elemento<TE>, Iterador, ListaEntidade e propriedade dos objetos. |
 | 08 | Movimento e IA | Comandos, salto, queda, decisões do arqueiro e corpo a corpo, orientação de objetivos. |
 | 09 | Eventos e áudio | Subject/Observer, notificações, pontuação, síntese, efeitos e preferências. |
-| 10 | Persistência | Slots, resumos, serialização, migração e snapshots. |
+| 10 | Persistência | Slots, DAOs JSON/TXT, resumos, serialização, migração e snapshots. |
 | 11 | Rankings | Resultados, repositórios e Strategy de classificação. |
 | 12 | Interface | Câmera, painel, controles, acessibilidade, tema e tipografia. |
 | 13 | Recursos, animação e física | Catálogo, Quadros, poses, corrida, AABB, plataformas e limites. |

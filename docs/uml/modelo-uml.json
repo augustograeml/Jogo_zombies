@@ -1,6 +1,6 @@
 {
   "project": "Zombies++",
-  "revision": "b327689942dbc236e44171628165240a922c83ba",
+  "revision": "c222ac8b92c7a939391f9db7abd8bcb05c61dec7",
   "files": [
     {
       "path": "Animacao/corrida.h",
@@ -76,7 +76,7 @@
     },
     {
       "path": "Estados/Fases/construtor_cenario.h",
-      "sha256": "5a7f9f9ce14761125a067d7d8e1c063b633f5ab23ea02633b5c1b3d9b567367f"
+      "sha256": "4227c862874cec2eb5ecfe40eaf8d71b85f52f257697e7107f5f42b652a2ff36"
     },
     {
       "path": "Estados/Fases/fase.h",
@@ -251,6 +251,10 @@
       "sha256": "627fe24df1f0aca393246ab9228e2b22643db26863bff98bbffe06e6353bded4"
     },
     {
+      "path": "Persistencia/dao_texto.h",
+      "sha256": "9693bff7e71a0906ef112d31066303044f68274ec985162e51580b7e1ce7a988"
+    },
+    {
       "path": "Persistencia/entidades.h",
       "sha256": "95161c3f1dbc1a4aa1c40a875efbbfa6bc7bad8de926c739e68a9d4fe173fbf2"
     },
@@ -272,7 +276,7 @@
     },
     {
       "path": "Persistencia/slots.h",
-      "sha256": "5d831e53eca6d9424c1a71f78822420b17c27d8713323fe46790285e03adb7a7"
+      "sha256": "9f1d0bd8992407eb3023cbec98df4fb3d9d5f37b94c4d673c3c084cf20c3c071"
     },
     {
       "path": "Recursos/catalogo.h",
@@ -340,7 +344,7 @@
     },
     {
       "path": "src/construtor_cenario.cpp",
-      "sha256": "5dd78fd7a91a27644d4876deb5976863b4a91bc8f8f62d4470f6f73c3bb16180"
+      "sha256": "9cf366002aca45e2f3ca1f8c66d549a297c01efed03f00a6ea24c93e2c04e4e6"
     },
     {
       "path": "src/controles.cpp",
@@ -349,6 +353,10 @@
     {
       "path": "src/coracao.cpp",
       "sha256": "b08aacf09e12c1696d51374832507952ab2f044a8c4a0fd8e407251b00e63791"
+    },
+    {
+      "path": "src/dao_texto.cpp",
+      "sha256": "7868e1c6c03fd84af0e734a0ea1ef868ef4b7002c092fbd9cc252487de4d3179"
     },
     {
       "path": "src/efeitos.cpp",
@@ -380,7 +388,7 @@
     },
     {
       "path": "src/fase.cpp",
-      "sha256": "58a96908354eb58396365895b059e4414c61dc60a2799acb8f89f94cddfc9ff7"
+      "sha256": "acba5413cc5e6d1892fa0aeebfe721e261487389e6e977a992af8368ea537dd2"
     },
     {
       "path": "src/fase1.cpp",
@@ -452,7 +460,7 @@
     },
     {
       "path": "src/menu_principal.cpp",
-      "sha256": "b920bd6aeaaeed7805f2852c8c9e066df4cced090879d4ba3fc5efd9626b6231"
+      "sha256": "472e9e7642e53a140667f8ea4745315820b1c54d056f0991d0ae5b2861685d9e"
     },
     {
       "path": "src/mundo_salvo.cpp",
@@ -508,7 +516,7 @@
     },
     {
       "path": "src/pause.cpp",
-      "sha256": "d8ff155f001220cedb345485f5e2af461c244b2643132e97e26b95274a139db0"
+      "sha256": "74af5d267c93a897b9be98d91e98538bace7f4cac239dad0c3e0036c5aef00cc"
     },
     {
       "path": "src/personagem.cpp",
@@ -536,7 +544,7 @@
     },
     {
       "path": "src/slots.cpp",
-      "sha256": "3f5fdacc7f604107e44bec95d6e7ee1cf40f84a2ab9e7b8d7d82779408362b6c"
+      "sha256": "49dcbef52ee38dab7dfd132dcbb6e8ca55041dd98e289ca1b35c35f0e4a0475e"
     },
     {
       "path": "src/textbox.cpp",
@@ -3575,7 +3583,7 @@
       "template": "",
       "kind": "class",
       "source": "Estados/Fases/construtor_cenario.h",
-      "line": 6,
+      "line": 16,
       "bases": [],
       "fields": [],
       "methods": [
@@ -3590,7 +3598,7 @@
           "access": "+",
           "static": true,
           "abstract": false,
-          "line": 8,
+          "line": 18,
           "signature": "obstaculos(const std::string& caminho, Listas::ListaEntidade& destino)"
         },
         {
@@ -3604,8 +3612,38 @@
           "access": "+",
           "static": true,
           "abstract": false,
-          "line": 9,
+          "line": 19,
           "signature": "inimigos(const std::string& caminho, Listas::ListaEntidade& destino)"
+        },
+        {
+          "name": "obstaculos",
+          "parameters": [
+            "const std::string& caminho",
+            "Listas::ListaEntidade& destino",
+            "int fase"
+          ],
+          "return": "void",
+          "tail": "",
+          "access": "+",
+          "static": true,
+          "abstract": false,
+          "line": 23,
+          "signature": "obstaculos(const std::string& caminho, Listas::ListaEntidade& destino, int fase)"
+        },
+        {
+          "name": "inimigos",
+          "parameters": [
+            "const std::string& caminho",
+            "Listas::ListaEntidade& destino",
+            "int fase"
+          ],
+          "return": "void",
+          "tail": "",
+          "access": "+",
+          "static": true,
+          "abstract": false,
+          "line": 24,
+          "signature": "inimigos(const std::string& caminho, Listas::ListaEntidade& destino, int fase)"
         }
       ],
       "values": [],
@@ -9547,6 +9585,159 @@
       "local": false,
       "abstract": false
     },
+    "Persistencia::DaoPartida": {
+      "name": "DaoPartida",
+      "qualified": "Persistencia::DaoPartida",
+      "scope": [
+        "Persistencia"
+      ],
+      "template": "",
+      "kind": "class",
+      "source": "Persistencia/dao_texto.h",
+      "line": 8,
+      "bases": [],
+      "fields": [],
+      "methods": [
+        {
+          "name": "~DaoPartida",
+          "parameters": [],
+          "return": "",
+          "tail": "",
+          "access": "+",
+          "static": false,
+          "abstract": false,
+          "line": 10,
+          "signature": "~DaoPartida()"
+        },
+        {
+          "name": "ler",
+          "parameters": [
+            "const std::filesystem::path& caminho"
+          ],
+          "return": "Json",
+          "tail": " const",
+          "access": "+",
+          "static": false,
+          "abstract": true,
+          "line": 11,
+          "signature": "ler(const std::filesystem::path& caminho) const"
+        },
+        {
+          "name": "salvar",
+          "parameters": [
+            "const std::filesystem::path& caminho",
+            "const Json& dados"
+          ],
+          "return": "void",
+          "tail": " const",
+          "access": "+",
+          "static": false,
+          "abstract": true,
+          "line": 12,
+          "signature": "salvar(const std::filesystem::path& caminho, const Json& dados) const"
+        }
+      ],
+      "values": [],
+      "friends": [],
+      "local": false,
+      "abstract": true
+    },
+    "Persistencia::DaoJson": {
+      "name": "DaoJson",
+      "qualified": "Persistencia::DaoJson",
+      "scope": [
+        "Persistencia"
+      ],
+      "template": "",
+      "kind": "class",
+      "source": "Persistencia/dao_texto.h",
+      "line": 15,
+      "bases": [
+        "DaoPartida"
+      ],
+      "fields": [],
+      "methods": [
+        {
+          "name": "ler",
+          "parameters": [
+            "const std::filesystem::path& caminho"
+          ],
+          "return": "Json",
+          "tail": " const",
+          "access": "+",
+          "static": false,
+          "abstract": false,
+          "line": 17,
+          "signature": "ler(const std::filesystem::path& caminho) const override"
+        },
+        {
+          "name": "salvar",
+          "parameters": [
+            "const std::filesystem::path& caminho",
+            "const Json& dados"
+          ],
+          "return": "void",
+          "tail": " const",
+          "access": "+",
+          "static": false,
+          "abstract": false,
+          "line": 18,
+          "signature": "salvar(const std::filesystem::path& caminho, const Json& dados) const override"
+        }
+      ],
+      "values": [],
+      "friends": [],
+      "local": false,
+      "abstract": false
+    },
+    "Persistencia::DaoTexto": {
+      "name": "DaoTexto",
+      "qualified": "Persistencia::DaoTexto",
+      "scope": [
+        "Persistencia"
+      ],
+      "template": "",
+      "kind": "class",
+      "source": "Persistencia/dao_texto.h",
+      "line": 21,
+      "bases": [
+        "DaoPartida"
+      ],
+      "fields": [],
+      "methods": [
+        {
+          "name": "ler",
+          "parameters": [
+            "const std::filesystem::path& caminho"
+          ],
+          "return": "Json",
+          "tail": " const",
+          "access": "+",
+          "static": false,
+          "abstract": false,
+          "line": 23,
+          "signature": "ler(const std::filesystem::path& caminho) const override"
+        },
+        {
+          "name": "salvar",
+          "parameters": [
+            "const std::filesystem::path& caminho",
+            "const Json& dados"
+          ],
+          "return": "void",
+          "tail": " const",
+          "access": "+",
+          "static": false,
+          "abstract": false,
+          "line": 24,
+          "signature": "salvar(const std::filesystem::path& caminho, const Json& dados) const override"
+        }
+      ],
+      "values": [],
+      "friends": [],
+      "local": false,
+      "abstract": false
+    },
     "Persistencia::Serializador": {
       "name": "Serializador",
       "qualified": "Persistencia::Serializador",
@@ -10007,6 +10198,27 @@
       "local": false,
       "abstract": false
     },
+    "Persistencia::Formato": {
+      "name": "Formato",
+      "qualified": "Persistencia::Formato",
+      "scope": [
+        "Persistencia"
+      ],
+      "template": "",
+      "kind": "enum",
+      "source": "Persistencia/slots.h",
+      "line": 7,
+      "bases": [],
+      "fields": [],
+      "methods": [],
+      "values": [
+        "Json",
+        "Texto"
+      ],
+      "friends": [],
+      "local": false,
+      "abstract": false
+    },
     "Persistencia::ResumoSlot": {
       "name": "ResumoSlot",
       "qualified": "Persistencia::ResumoSlot",
@@ -10016,7 +10228,7 @@
       "template": "",
       "kind": "struct",
       "source": "Persistencia/slots.h",
-      "line": 6,
+      "line": 8,
       "bases": [],
       "fields": [
         {
@@ -10024,63 +10236,63 @@
           "type": "int",
           "access": "+",
           "static": false,
-          "line": 7
+          "line": 9
         },
         {
           "name": "existe",
           "type": "bool",
           "access": "+",
           "static": false,
-          "line": 8
+          "line": 10
         },
         {
           "name": "valido",
           "type": "bool",
           "access": "+",
           "static": false,
-          "line": 8
+          "line": 10
         },
         {
           "name": "backup_disponivel",
           "type": "bool",
           "access": "+",
           "static": false,
-          "line": 8
+          "line": 10
         },
         {
           "name": "fase",
           "type": "int",
           "access": "+",
           "static": false,
-          "line": 9
+          "line": 11
         },
         {
           "name": "jogadores",
           "type": "int",
           "access": "+",
           "static": false,
-          "line": 9
+          "line": 11
         },
         {
           "name": "segundos",
           "type": "double",
           "access": "+",
           "static": false,
-          "line": 10
+          "line": 12
         },
         {
           "name": "finalizada",
           "type": "bool",
           "access": "+",
           "static": false,
-          "line": 11
+          "line": 13
         },
         {
           "name": "erro",
           "type": "std::string",
           "access": "+",
           "static": false,
-          "line": 12
+          "line": 14
         }
       ],
       "methods": [],
@@ -10098,7 +10310,7 @@
       "template": "",
       "kind": "class",
       "source": "Persistencia/slots.h",
-      "line": 15,
+      "line": 17,
       "bases": [],
       "fields": [
         {
@@ -10106,21 +10318,28 @@
           "type": "int",
           "access": "-",
           "static": false,
-          "line": 16
+          "line": 18
+        },
+        {
+          "name": "formato",
+          "type": "Formato",
+          "access": "-",
+          "static": false,
+          "line": 19
         },
         {
           "name": "pasta",
           "type": "std::filesystem::path",
           "access": "-",
           "static": false,
-          "line": 17
+          "line": 20
         },
         {
           "name": "validador",
           "type": "std::function<void(const Json&)>",
           "access": "-",
           "static": false,
-          "line": 18
+          "line": 21
         }
       ],
       "methods": [
@@ -10132,7 +10351,7 @@
           "access": "-",
           "static": false,
           "abstract": false,
-          "line": 19,
+          "line": 22,
           "signature": "Slots()"
         },
         {
@@ -10145,7 +10364,7 @@
           "access": "-",
           "static": false,
           "abstract": false,
-          "line": 20,
+          "line": 23,
           "signature": "validar(const Json&) const"
         },
         {
@@ -10158,8 +10377,32 @@
           "access": "-",
           "static": false,
           "abstract": false,
-          "line": 21,
+          "line": 24,
           "signature": "caminho(int) const"
+        },
+        {
+          "name": "dao",
+          "parameters": [],
+          "return": "const DaoPartida&",
+          "tail": " const",
+          "access": "-",
+          "static": false,
+          "abstract": false,
+          "line": 25,
+          "signature": "dao() const"
+        },
+        {
+          "name": "caminho_json",
+          "parameters": [
+            "int"
+          ],
+          "return": "std::filesystem::path",
+          "tail": " const",
+          "access": "-",
+          "static": false,
+          "abstract": false,
+          "line": 26,
+          "signature": "caminho_json(int) const"
         },
         {
           "name": "Slots",
@@ -10171,7 +10414,7 @@
           "access": "+",
           "static": false,
           "abstract": false,
-          "line": 23,
+          "line": 28,
           "signature": "Slots(const Slots&)"
         },
         {
@@ -10184,7 +10427,7 @@
           "access": "+",
           "static": false,
           "abstract": false,
-          "line": 24,
+          "line": 29,
           "signature": "operator=(const Slots&)"
         },
         {
@@ -10195,7 +10438,7 @@
           "access": "+",
           "static": true,
           "abstract": false,
-          "line": 25,
+          "line": 30,
           "signature": "instancia()"
         },
         {
@@ -10208,8 +10451,32 @@
           "access": "+",
           "static": false,
           "abstract": false,
-          "line": 26,
+          "line": 31,
           "signature": "selecionar(int numero)"
+        },
+        {
+          "name": "selecionar_formato",
+          "parameters": [
+            "Formato novo"
+          ],
+          "return": "void",
+          "tail": "",
+          "access": "+",
+          "static": false,
+          "abstract": false,
+          "line": 32,
+          "signature": "selecionar_formato(Formato novo)"
+        },
+        {
+          "name": "formato_atual",
+          "parameters": [],
+          "return": "Formato",
+          "tail": " const",
+          "access": "+",
+          "static": false,
+          "abstract": false,
+          "line": 33,
+          "signature": "formato_atual() const"
         },
         {
           "name": "selecionado",
@@ -10219,7 +10486,7 @@
           "access": "+",
           "static": false,
           "abstract": false,
-          "line": 27,
+          "line": 34,
           "signature": "selecionado() const"
         },
         {
@@ -10230,8 +10497,19 @@
           "access": "+",
           "static": false,
           "abstract": false,
-          "line": 28,
+          "line": 35,
           "signature": "caminho_atual() const"
+        },
+        {
+          "name": "possui_salvo",
+          "parameters": [],
+          "return": "bool",
+          "tail": " const",
+          "access": "+",
+          "static": false,
+          "abstract": false,
+          "line": 36,
+          "signature": "possui_salvo() const"
         },
         {
           "name": "configurar_pasta",
@@ -10243,7 +10521,7 @@
           "access": "+",
           "static": false,
           "abstract": false,
-          "line": 29,
+          "line": 37,
           "signature": "configurar_pasta(std::filesystem::path destino)"
         },
         {
@@ -10256,7 +10534,7 @@
           "access": "+",
           "static": false,
           "abstract": false,
-          "line": 30,
+          "line": 38,
           "signature": "definir_validador(std::function<void(const Json&)> funcao)"
         },
         {
@@ -10269,7 +10547,7 @@
           "access": "+",
           "static": false,
           "abstract": false,
-          "line": 31,
+          "line": 39,
           "signature": "salvar(const Json& dados)"
         },
         {
@@ -10280,7 +10558,7 @@
           "access": "+",
           "static": false,
           "abstract": false,
-          "line": 32,
+          "line": 40,
           "signature": "ler() const"
         },
         {
@@ -10291,7 +10569,7 @@
           "access": "+",
           "static": false,
           "abstract": false,
-          "line": 34,
+          "line": 42,
           "signature": "recuperar()"
         },
         {
@@ -10302,7 +10580,7 @@
           "access": "+",
           "static": false,
           "abstract": false,
-          "line": 35,
+          "line": 43,
           "signature": "listar() const"
         }
       ],
@@ -10606,6 +10884,40 @@
       "values": [],
       "friends": [],
       "local": true,
+      "abstract": false
+    },
+    "Estados::Fases::Marcador": {
+      "name": "Marcador",
+      "qualified": "Estados::Fases::Marcador",
+      "scope": [
+        "Estados",
+        "Fases"
+      ],
+      "template": "",
+      "kind": "struct",
+      "source": "src/construtor_cenario.cpp",
+      "line": 51,
+      "bases": [],
+      "fields": [
+        {
+          "name": "tipo",
+          "type": "char",
+          "access": "+",
+          "static": false,
+          "line": 51
+        },
+        {
+          "name": "pos",
+          "type": "sf::Vector2f",
+          "access": "+",
+          "static": false,
+          "line": 51
+        }
+      ],
+      "methods": [],
+      "values": [],
+      "friends": [],
+      "local": false,
       "abstract": false
     },
     "simulacao::local::Antes": {
@@ -11718,6 +12030,52 @@
       "local": false,
       "abstract": false
     },
+    "Persistencia::DaoTextoFuncoes": {
+      "name": "DaoTextoFuncoes",
+      "qualified": "Persistencia::DaoTextoFuncoes",
+      "scope": [
+        "Persistencia"
+      ],
+      "kind": "module",
+      "source": "Persistencia/dao_texto.h",
+      "line": 28,
+      "fields": [],
+      "methods": [
+        {
+          "name": "ler_texto",
+          "parameters": [
+            "const std::filesystem::path& caminho"
+          ],
+          "return": "Json",
+          "tail": "",
+          "access": "+",
+          "static": false,
+          "abstract": false,
+          "line": 28,
+          "signature": "ler_texto(const std::filesystem::path& caminho)"
+        },
+        {
+          "name": "escrever_texto",
+          "parameters": [
+            "const std::filesystem::path& caminho",
+            "const Json& dados"
+          ],
+          "return": "void",
+          "tail": "",
+          "access": "+",
+          "static": false,
+          "abstract": false,
+          "line": 29,
+          "signature": "escrever_texto(const std::filesystem::path& caminho, const Json& dados)"
+        }
+      ],
+      "values": [],
+      "bases": [],
+      "friends": [],
+      "template": "",
+      "local": false,
+      "abstract": false
+    },
     "Persistencia::Migracao": {
       "name": "Migracao",
       "qualified": "Persistencia::Migracao",
@@ -12432,7 +12790,7 @@
       "kind": "dependency",
       "label": "assinatura",
       "multiplicity": "",
-      "evidence": "Estados/Fases/construtor_cenario.h:8"
+      "evidence": "Estados/Fases/construtor_cenario.h:18"
     },
     {
       "a": "Estados::Fases::Fase",
@@ -12788,7 +13146,7 @@
     },
     {
       "a": "Listas::ListaEntidade",
-      "b": "Entidades::Entidade",
+      "b": "Listas::Lista",
       "kind": "composition",
       "label": "LEs",
       "multiplicity": "0..*",
@@ -12796,7 +13154,7 @@
     },
     {
       "a": "Listas::ListaEntidade",
-      "b": "Listas::Lista",
+      "b": "Entidades::Entidade",
       "kind": "composition",
       "label": "LEs",
       "multiplicity": "0..*",
@@ -13051,6 +13409,22 @@
       "evidence": "declaracao"
     },
     {
+      "a": "Persistencia::DaoJson",
+      "b": "Persistencia::DaoPartida",
+      "kind": "inheritance",
+      "label": "",
+      "multiplicity": "",
+      "evidence": "declaracao"
+    },
+    {
+      "a": "Persistencia::DaoTexto",
+      "b": "Persistencia::DaoPartida",
+      "kind": "inheritance",
+      "label": "",
+      "multiplicity": "",
+      "evidence": "declaracao"
+    },
+    {
       "a": "Persistencia::Serializador",
       "b": "Entidades::Entidade",
       "kind": "dependency",
@@ -13124,11 +13498,27 @@
     },
     {
       "a": "Persistencia::Slots",
+      "b": "Persistencia::Formato",
+      "kind": "dependency",
+      "label": "formato",
+      "multiplicity": "",
+      "evidence": "Persistencia/slots.h:19"
+    },
+    {
+      "a": "Persistencia::Slots",
+      "b": "Persistencia::DaoPartida",
+      "kind": "dependency",
+      "label": "assinatura",
+      "multiplicity": "",
+      "evidence": "Persistencia/slots.h:25"
+    },
+    {
+      "a": "Persistencia::Slots",
       "b": "Persistencia::ResumoSlot",
       "kind": "dependency",
       "label": "assinatura",
       "multiplicity": "",
-      "evidence": "Persistencia/slots.h:35"
+      "evidence": "Persistencia/slots.h:43"
     },
     {
       "a": "Ente",
@@ -13252,7 +13642,7 @@
     },
     {
       "a": "Logica::DecisaoArqueiro",
-      "b": "Logica::EstadoArqueiro",
+      "b": "Logica::Alvo",
       "kind": "dependency",
       "label": "assinatura",
       "multiplicity": "",
@@ -13260,7 +13650,7 @@
     },
     {
       "a": "Logica::DecisaoArqueiro",
-      "b": "Logica::Alvo",
+      "b": "Logica::EstadoArqueiro",
       "kind": "dependency",
       "label": "assinatura",
       "multiplicity": "",
@@ -13595,6 +13985,22 @@
       "evidence": "declaracao"
     },
     {
+      "a": "Persistencia::Slots",
+      "b": "Persistencia::DaoPartida",
+      "kind": "dependency",
+      "label": "DAO selecionado",
+      "multiplicity": "",
+      "evidence": "declaracao"
+    },
+    {
+      "a": "Persistencia::DaoJson",
+      "b": "Persistencia::ArquivoJson",
+      "kind": "dependency",
+      "label": "JSON",
+      "multiplicity": "",
+      "evidence": "declaracao"
+    },
+    {
       "a": "Persistencia::RepositorioRanking",
       "b": "Persistencia::ArquivoJson",
       "kind": "dependency",
@@ -13874,6 +14280,7 @@
         "Estados::Fases::Fase",
         "Estados::Fases::Fase1",
         "Estados::Fases::Fase2",
+        "Estados::Fases::Marcador",
         "Estados::Menu::Botao",
         "Estados::Menus::Menu",
         "Estados::Menus::Menu_Fase",
@@ -13946,6 +14353,11 @@
         "Persistencia::CriterioPontos",
         "Persistencia::CriterioResultado",
         "Persistencia::CriterioTempo",
+        "Persistencia::DaoJson",
+        "Persistencia::DaoPartida",
+        "Persistencia::DaoTexto",
+        "Persistencia::DaoTextoFuncoes",
+        "Persistencia::Formato",
         "Persistencia::Migracao",
         "Persistencia::RepositorioPontos",
         "Persistencia::RepositorioRanking",
@@ -14056,6 +14468,7 @@
         "Estados::Fases::Fase",
         "Estados::Fases::Fase1",
         "Estados::Fases::Fase2",
+        "Estados::Fases::Marcador",
         "Gerenciadores::Gerenciador_Colisoes",
         "Interface::CameraDupla",
         "Interface::PainelPartida",
@@ -14135,6 +14548,10 @@
         "Logica::Mundo",
         "Persistencia::Aleatorio",
         "Persistencia::ArquivoJson",
+        "Persistencia::DaoJson",
+        "Persistencia::DaoPartida",
+        "Persistencia::DaoTexto",
+        "Persistencia::DaoTextoFuncoes",
         "Persistencia::Migracao",
         "Persistencia::ResumoSlot",
         "Persistencia::Serializador",
@@ -14258,6 +14675,7 @@
         "Estados::Fases::Fase",
         "Estados::Fases::Fase1",
         "Estados::Fases::Fase2",
+        "Estados::Fases::Marcador",
         "Estados::Menu::Botao",
         "Estados::Menus::Menu",
         "Estados::Menus::Menu_Fase",
@@ -14330,6 +14748,11 @@
         "Persistencia::CriterioPontos",
         "Persistencia::CriterioResultado",
         "Persistencia::CriterioTempo",
+        "Persistencia::DaoJson",
+        "Persistencia::DaoPartida",
+        "Persistencia::DaoTexto",
+        "Persistencia::DaoTextoFuncoes",
+        "Persistencia::Formato",
         "Persistencia::Migracao",
         "Persistencia::RepositorioPontos",
         "Persistencia::RepositorioRanking",

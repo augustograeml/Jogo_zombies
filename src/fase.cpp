@@ -38,9 +38,9 @@ void Fase::criar_jogadores() {
     primeiro->set_controles_solo(num_jogadores==1);
     jogadores.incluir(primeiro);
 }
-void Fase::criar_inimigos(std::string caminho) { ConstrutorCenario::inimigos(caminho, inimigos); }
+void Fase::criar_inimigos(std::string caminho) { ConstrutorCenario::inimigos(caminho, inimigos, get_numero_fase()); }
 void Fase::criar_cenario(std::string caminho) {
-    ConstrutorCenario::obstaculos(caminho, obstaculos);
+    ConstrutorCenario::obstaculos(caminho, obstaculos, get_numero_fase());
     Recursos::encaixar_plataformas(obstaculos);
     limites=Recursos::limites_mundo(obstaculos);
     const auto linhas=Recursos::validar_mapa(caminho);

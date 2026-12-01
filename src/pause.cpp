@@ -3,6 +3,7 @@
 #include "../Interface/tema.h"
 #include "../Recursos/catalogo.h"
 #include "../Estados/Menus/pause.h"
+#include "../Persistencia/slots.h"
 namespace Estados::Menus {
 Gerenciadores::Gerenciador_Grafico* Pause::pGG = Gerenciadores::Gerenciador_Grafico::get_instancia();
 Pause::Pause(int id) : Estado(id) { inicializa_valores(); }
@@ -45,6 +46,13 @@ void Pause::tratar_evento(const sf::Event& evento) {
         Audio::configurar(evento.key.code==sf::Keyboard::M?0:reduzir?-10:10, evento.key.code==sf::Keyboard::M);
         return;
     }
+    if (evento.key.code == sf::Keyboard::T) {
+        auto& slots = Persistencia::Slots::instancia();
+        const auto novo = slots.formato_atual() == Persistencia::Formato::Json ? Persistencia::Formato::Texto : Persistencia::Formato::Json;
+        slots.selecionar_formato(novo);
+        pGE->definir_mensagem(novo == Persistencia::Formato::Texto ? "Formato TXT selecionado." : "Formato JSON selecionado.");
+        return;
+    }
     if (evento.key.code == sf::Keyboard::S) { pGE->salvar_partida(); return; }
     if (evento.key.code == sf::Keyboard::Up || evento.key.code == sf::Keyboard::Down) {
         pos = pos == 1 ? 2 : 1;
@@ -79,7 +87,7 @@ void Pause::mostrar_menu() {
     Interface::Tema::botao(janela,{320,440,384,60},"Continuar",pos==1,26);
     Interface::Tema::botao(janela,{320,535,384,60},"Menu",pos==2,26);
     const auto& p=Audio::Preferencias::instancia();
-    sf::Text ajuda("C: controles | F: preferencias | S: salvar | M: mudo | +/-: volume " + std::to_string(static_cast<int>(p.volume)) +
+    sf::Text ajuda("C: controles | F: preferencias | T: alternar formato | S: salvar (" + std::string(Persistencia::Slots::instancia().formato_atual() == Persistencia::Formato::Texto ? "TXT" : "JSON") + ") | M: mudo | +/-: volume " + std::to_string(static_cast<int>(p.volume)) +
         (p.mudo?" (mudo)":""), Interface::fonte_interface(), 20);
     ajuda.setPosition(80,800); pGG->get_Janela()->draw(ajuda);
 }

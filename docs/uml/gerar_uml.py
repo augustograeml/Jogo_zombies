@@ -190,6 +190,7 @@ MODULE_NAMES={
  'Logica/objetivo.h':'Logica::OrientacaoObjetivo',
  'Persistencia/aleatorio.h':'Persistencia::Aleatorio',
  'Persistencia/arquivo.h':'Persistencia::ArquivoJson',
+ 'Persistencia/dao_texto.h':'Persistencia::DaoTextoFuncoes',
  'Persistencia/migracao.h':'Persistencia::Migracao',
  'Persistencia/mundo.h':'Persistencia::SnapshotMundo',
  'Animacao/pose.h':'Animacao::Poses',
@@ -274,6 +275,8 @@ edge('Persistencia::SnapshotMundo','Persistencia::Serializador','dependency','ca
 edge('Persistencia::SnapshotMundo','Persistencia::Migracao','dependency','migrar_partida')
 edge('Persistencia::SnapshotMundo','Persistencia::Aleatorio','dependency','restaura motor')
 edge('Persistencia::Slots','Persistencia::ArquivoJson','dependency','ler / escrever')
+edge('Persistencia::Slots','Persistencia::DaoPartida','dependency','DAO selecionado')
+edge('Persistencia::DaoJson','Persistencia::ArquivoJson','dependency','JSON')
 edge('Persistencia::RepositorioRanking','Persistencia::ArquivoJson','dependency','ler / escrever')
 edge('Persistencia::RepositorioPontos','Persistencia::ArquivoJson','dependency','ler / escrever')
 edge('Logica::Simulacao','Logica::Mundo','dependency','contexto por referencia')
@@ -415,7 +418,7 @@ structural('08-logica-movimento-ia','Logica | Entrada, movimento e decisoes de I
     desc='Modelos e funções puras de comandos, salto, queda, movimento, orientação e inteligência artificial. Comandos é alias de std::array<Controle, 2>.')
 structural('09-eventos-audio','Logica e Audio | Observer, pontuacao e efeitos',select('Logica::Evento','Logica::Notificacao','Logica::Observador','Logica::Eventos','Logica::Pontuacao','Audio'),
     desc='Observer ativo da simulação: o Subject publica fatos para Pontuacao e ObservadorSom. Efeitos também implementa Observador e recebe via serviço de áudio.')
-structural('10-persistencia','Persistencia | Saves, validacao e snapshots',select('Persistencia::Serializador','Persistencia::Slots','Persistencia::ResumoSlot','Persistencia::ArquivoJson','Persistencia::SnapshotMundo','Persistencia::Aleatorio','Persistencia::Migracao')+['Logica::Mundo','Entidades::Entidade','Listas::ListaEntidade'],
+structural('10-persistencia','Persistencia | Saves, validacao e snapshots',select('Persistencia::Serializador','Persistencia::Slots','Persistencia::ResumoSlot','Persistencia::ArquivoJson','Persistencia::DaoPartida','Persistencia::DaoJson','Persistencia::DaoTexto','Persistencia::DaoTextoFuncoes','Persistencia::SnapshotMundo','Persistencia::Aleatorio','Persistencia::Migracao')+['Logica::Mundo','Entidades::Entidade','Listas::ListaEntidade'],
     notes='note bottom of Persistencia_SnapshotMundo\nValida listas temporarias e somente depois troca o mundo.\nFalhas preservam o mundo atual e o motor aleatorio.\nend note\n',
     desc='Serializador com acesso friend, slots, resumo de saves, migração de formato e snapshot transacional. Json é alias de nlohmann::json.')
 structural('11-ranking-strategy','Persistencia | Rankings e Strategy',select('Persistencia::Resultado','Persistencia::ResultadoPontos','Persistencia::CriterioResultado','Persistencia::CriterioPontos','Persistencia::CriterioTempo','Persistencia::RepositorioRanking','Persistencia::RepositorioPontos','Persistencia::ArquivoJson'),

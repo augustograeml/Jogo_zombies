@@ -56,8 +56,8 @@ void Menu_Principal::executar() {
         janela->draw(t);
     }
     const std::string instrucoes = escolhendo_destino
-        ? "Setas ou 1/2/3: escolher | Enter ou clique: usar este slot\nA partida anterior fica na copia de recuperacao | Esc: voltar"
-        : "Setas ou 1/2/3: escolher | Enter: continuar\nR: recuperar anterior | Esc: voltar";
+        ? "Setas ou 1/2/3: escolher | Enter ou clique: usar este slot\nT: alternar JSON/TXT | A partida anterior fica na copia de recuperacao | Esc: voltar"
+        : "Setas ou 1/2/3: escolher | Enter: continuar\nT: alternar JSON/TXT | R: recuperar anterior | Esc: voltar";
     sf::Text ajuda(instrucoes,fonte_slots,18);
     ajuda.setPosition(95,690); Interface::aplicar_texto(ajuda,820); janela->draw(ajuda);
 }
@@ -93,6 +93,14 @@ void Menu_Principal::tratar_evento(const sf::Event& e) {
             escolhendo_destino=false;
             pGE->limpar_mensagem(); return;
         }
+        if (e.key.code==sf::Keyboard::T) {
+            const auto novo = Persistencia::Slots::instancia().formato_atual() == Persistencia::Formato::Json
+                ? Persistencia::Formato::Texto : Persistencia::Formato::Json;
+            Persistencia::Slots::instancia().selecionar_formato(novo);
+            atualizar_slots();
+            pGE->definir_mensagem(novo == Persistencia::Formato::Texto ? "Formato TXT selecionado." : "Formato JSON selecionado.");
+            return;
+        }
         if (e.key.code==sf::Keyboard::Enter) { iniciar_novo(); return; }
         int numero=destino_novo;
         if (e.key.code>=sf::Keyboard::Num1 && e.key.code<=sf::Keyboard::Num3) numero=e.key.code-sf::Keyboard::Num1+1;
@@ -110,6 +118,14 @@ void Menu_Principal::tratar_evento(const sf::Event& e) {
     if (e.type != sf::Event::KeyPressed) return;
     const auto tecla=e.key.code;
     if(tecla==sf::Keyboard::Escape) { escolhendo_partida=false; pGE->limpar_mensagem(); return; }
+    if(tecla==sf::Keyboard::T) {
+        const auto novo = Persistencia::Slots::instancia().formato_atual() == Persistencia::Formato::Json
+            ? Persistencia::Formato::Texto : Persistencia::Formato::Json;
+        Persistencia::Slots::instancia().selecionar_formato(novo);
+        atualizar_slots();
+        pGE->definir_mensagem(novo == Persistencia::Formato::Texto ? "Formato TXT selecionado." : "Formato JSON selecionado.");
+        return;
+    }
     if(tecla==sf::Keyboard::Enter) { pGE->limpar_mensagem(); fase_salva(); return; }
     if(tecla>=sf::Keyboard::Num1 && tecla<=sf::Keyboard::Num3) escolher_slot(tecla-sf::Keyboard::Num1+1);
     else if(tecla==sf::Keyboard::Up || tecla==sf::Keyboard::Down) {
@@ -134,7 +150,7 @@ void Menu_Principal::iniciar_novo() {
     pGE->set_estado_atual(Estados::Tela::Jogadores);
 }
 void Menu_Principal::fase_salva() {
-    if (!std::filesystem::exists(Persistencia::Slots::instancia().caminho_atual())) {
+    if (!Persistencia::Slots::instancia().possui_salvo()) {
         pGE->definir_mensagem("Nenhuma partida completa salva. Inicie um Novo Jogo.");
         return;
     }

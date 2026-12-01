@@ -111,6 +111,23 @@ class "ArquivoJson" as Persistencia_ArquivoJson <<module>> {
   +inteiro(const Json& valor, int minimo, int maximo) : int
   +nome_valido(const std::string& nome) : std::string
 }
+class "DaoJson" as Persistencia_DaoJson {
+  +ler(const std::filesystem::path& caminho) const : Json
+  +salvar(const std::filesystem::path& caminho, const Json& dados) const : void
+}
+abstract class "DaoPartida" as Persistencia_DaoPartida {
+  +~DaoPartida()
+  {abstract} +ler(const std::filesystem::path& caminho) const : Json
+  {abstract} +salvar(const std::filesystem::path& caminho, const Json& dados) const : void
+}
+class "DaoTexto" as Persistencia_DaoTexto {
+  +ler(const std::filesystem::path& caminho) const : Json
+  +salvar(const std::filesystem::path& caminho, const Json& dados) const : void
+}
+class "DaoTextoFuncoes" as Persistencia_DaoTextoFuncoes <<module>> {
+  +ler_texto(const std::filesystem::path& caminho) : Json
+  +escrever_texto(const std::filesystem::path& caminho, const Json& dados) : void
+}
 class "Migracao" as Persistencia_Migracao <<module>> {
   +migrar_partida(const Json& origem) : Json
 }
@@ -131,18 +148,24 @@ class "Serializador" as Persistencia_Serializador {
 }
 class "Slots" as Persistencia_Slots <<Singleton>> {
   -atual : int
+  -formato : Formato
   -pasta : std::filesystem::path
   -validador : std::function<void(const Json&)>
   --
   -Slots()
   -validar(const Json&) const : void
   -caminho(int) const : std::filesystem::path
+  -dao() const : const DaoPartida&
+  -caminho_json(int) const : std::filesystem::path
   +Slots(const Slots&) [delete]
   +operator=(const Slots&) [delete] : Slots&
   {static} +instancia() : Slots&
   +selecionar(int numero) : void
+  +selecionar_formato(Formato novo) : void
+  +formato_atual() const : Formato
   +selecionado() const : int
   +caminho_atual() const : std::filesystem::path
+  +possui_salvo() const : bool
   +configurar_pasta(std::filesystem::path destino) : void
   +definir_validador(std::function<void(const Json&)> funcao) : void
   +salvar(const Json& dados) : void
@@ -159,7 +182,10 @@ Listas_ListaEntidade *--> "0..*" Entidades_Entidade : LEs
 Logica_Mundo --> "1" Listas_ListaEntidade : jogadores
 Logica_Mundo --> "1" Listas_ListaEntidade : inimigos
 Logica_Mundo --> "1" Listas_ListaEntidade : obstaculos
+Persistencia_DaoPartida <|-- Persistencia_DaoJson
+Persistencia_DaoPartida <|-- Persistencia_DaoTexto
 Persistencia_Serializador ..> Entidades_Entidade : assinatura
+Persistencia_Slots ..> Persistencia_DaoPartida : assinatura
 Persistencia_Slots ..> Persistencia_ResumoSlot : assinatura
 Persistencia_SnapshotMundo ..> Logica_Mundo : assinatura
 Listas_ListaEntidade ..> Entidades_Entidade : incluir / remover / desenhar
@@ -167,6 +193,8 @@ Persistencia_SnapshotMundo ..> Persistencia_Serializador : cada entidade
 Persistencia_SnapshotMundo ..> Persistencia_Migracao : migrar_partida
 Persistencia_SnapshotMundo ..> Persistencia_Aleatorio : restaura motor
 Persistencia_Slots ..> Persistencia_ArquivoJson : ler / escrever
+Persistencia_Slots ..> Persistencia_DaoPartida : DAO selecionado
+Persistencia_DaoJson ..> Persistencia_ArquivoJson : JSON
 Persistencia_Serializador ..> Entidades_Entidade : friend: estado interno
 note bottom of Persistencia_SnapshotMundo
 Valida listas temporarias e somente depois troca o mundo.

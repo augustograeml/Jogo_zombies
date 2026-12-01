@@ -45,7 +45,7 @@ component "Audio\nObserver / Sintese / Efeitos" as Aud
 component "SFML 2.x\nGraphics / Window / System / Audio" as SFML <<external>>
 component "nlohmann::json\nEstados/Fases/json.h" as JSON <<external>>
 folder "Design/\nImagens, fontes e mapas TXT" as Assets
-artifact "partida*.json + .bak\nranking*.json\npreferencias.json / interface.json / controles.json" as Disk
+artifact "partida*.json / partida*.txt + .bak\nranking*.json\npreferencias.json / interface.json / controles.json" as Disk
 App ..> Ger
 App ..> Est : cria telas
 Ger ..> Est : executar / tratar_evento

@@ -1,9 +1,9 @@
 {
   "pages": 36,
   "diagrams": 25,
-  "types": 120,
-  "pdf_bytes": 635843,
-  "html_bytes": 4073258,
+  "types": 126,
+  "pdf_bytes": 656904,
+  "html_bytes": 3273370,
   "page_index": [
     {
       "page": 1,
@@ -26,44 +26,44 @@
     {
       "page": 4,
       "title": "01 · Estrutura geral dos tipos proprios",
-      "width": 5435.175,
-      "height": 1227.35
+      "width": 4668.9,
+      "height": 1324.25
     },
     {
       "page": 5,
       "title": "02 · Base, personagens, IA e animacao",
-      "width": 2054.5125,
-      "height": 2473.025
+      "width": 1818.6375,
+      "height": 2163.2
     },
     {
       "page": 6,
       "title": "03 · Obstaculos e interacoes",
       "width": 1190.5511811023623,
-      "height": 1799.825
+      "height": 1594.55
     },
     {
       "page": 7,
       "title": "04 · Jogo e gerenciadores",
-      "width": 1642.05,
-      "height": 1415.4125
+      "width": 1632.4875,
+      "height": 1340.1875
     },
     {
       "page": 8,
       "title": "05 · Telas, menus e identificadores",
-      "width": 1322.6625,
-      "height": 1240.1
+      "width": 1259.55,
+      "height": 1176.35
     },
     {
       "page": 9,
       "title": "06 · Fases e coordenacao da partida",
-      "width": 2736.6375,
-      "height": 2355.0875
+      "width": 2824.6124999999997,
+      "height": 2118.575
     },
     {
       "page": 10,
       "title": "07 · Colecao encadeada e Iterator",
       "width": 1190.5511811023623,
-      "height": 1755.2
+      "height": 1672.325
     },
     {
       "page": 11,
@@ -75,85 +75,85 @@
       "page": 12,
       "title": "09 · Observer, pontuacao e efeitos",
       "width": 1190.5511811023623,
-      "height": 1124.0749999999998
+      "height": 1137.4625
     },
     {
       "page": 13,
       "title": "10 · Saves, validacao e snapshots",
-      "width": 1386.4125,
-      "height": 1755.2
+      "width": 1427.2124999999999,
+      "height": 1716.95
     },
     {
       "page": 14,
       "title": "11 · Rankings e Strategy",
-      "width": 1265.2875,
-      "height": 937.925
+      "width": 1274.2124999999999,
+      "height": 952.5875
     },
     {
       "page": 15,
       "title": "12 · Camera, painel, controles e acessibilidade",
       "width": 1190.5511811023623,
-      "height": 841.8897637795277
+      "height": 843.5749999999999
     },
     {
       "page": 16,
       "title": "13 · Recursos, animacao e fisica",
-      "width": 1302.8999999999999,
+      "width": 1298.4375,
       "height": 841.8897637795277
     },
     {
       "page": 17,
       "title": "14 · Teclado e classes preservadas",
-      "width": 1887.4875,
-      "height": 1329.9875
+      "width": 1898.325,
+      "height": 1302.575
     },
     {
       "page": 18,
       "title": "15 · Catalogo completo de membros e relacoes",
-      "width": 7136.025,
-      "height": 4769.9375
+      "width": 5808.1125,
+      "height": 4491.9875
     },
     {
       "page": 19,
       "title": "16 · Componentes e dependencias",
-      "width": 2396.85,
+      "width": 2286.5625,
       "height": 841.8897637795277
     },
     {
       "page": 20,
       "title": "17 · Casos de uso",
       "width": 1190.5511811023623,
-      "height": 1009.9625
+      "height": 856.9625
     },
     {
       "page": 21,
       "title": "18 · Navegacao entre telas",
-      "width": 2780.625,
+      "width": 2495.025,
       "height": 841.8897637795277
     },
     {
       "page": 22,
       "title": "19 · Loop principal e despacho de eventos",
       "width": 1190.5511811023623,
-      "height": 958.9625
+      "height": 1044.3874999999998
     },
     {
       "page": 23,
       "title": "20 · Um passo de simulacao",
       "width": 1190.5511811023623,
-      "height": 1233.725
+      "height": 1242.6499999999999
     },
     {
       "page": 24,
       "title": "21 · Salvar e retomar a partida",
       "width": 1190.5511811023623,
-      "height": 1423.0625
+      "height": 1489.3625
     },
     {
       "page": 25,
       "title": "22 · Nomes, rankings e proxima fase",
       "width": 1190.5511811023623,
-      "height": 1055.8625
+      "height": 1114.5124999999998
     },
     {
       "page": 26,
@@ -171,7 +171,7 @@
       "page": 28,
       "title": "25 · Gravacao segura e recuperacao",
       "width": 1190.5511811023623,
-      "height": 1067.975
+      "height": 1076.9
     },
     {
       "page": 29,

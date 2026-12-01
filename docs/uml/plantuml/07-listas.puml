@@ -123,8 +123,8 @@ Listas_Lista_Elemento --> "0..1" Listas_Lista_Elemento : pProx
 Listas_Lista_Iterador --> "0..1" Listas_Lista_Elemento : atual
 Listas_Lista *--> "0..1" Listas_Lista_Elemento : pPrimeiro
 Listas_Lista ..> Listas_Lista_Iterador : assinatura
-Listas_ListaEntidade *--> "0..*" Entidades_Entidade : LEs
 Listas_ListaEntidade *--> "0..*" Listas_Lista : LEs
+Listas_ListaEntidade *--> "0..*" Entidades_Entidade : LEs
 Listas_ListaEntidade ..> Listas_Lista_Iterador : assinatura
 Listas_Lista_Elemento *--> "1" Entidades_Entidade : pinfo : TE*\nquando TE = Entidade
 Listas_ListaEntidade ..> Entidades_Entidade : incluir / remover / desenhar

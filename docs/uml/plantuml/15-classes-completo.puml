@@ -378,6 +378,8 @@ abstract class "Estado" as Estados_Estado <<State>> {
 class "ConstrutorCenario" as Estados_Fases_ConstrutorCenario {
   {static} +obstaculos(const std::string& caminho, Listas::ListaEntidade& destino) : void
   {static} +inimigos(const std::string& caminho, Listas::ListaEntidade& destino) : void
+  {static} +obstaculos(const std::string& caminho, Listas::ListaEntidade& destino, int fase) : void
+  {static} +inimigos(const std::string& caminho, Listas::ListaEntidade& destino, int fase) : void
 }
 abstract class "Fase" as Estados_Fases_Fase {
   #jogador2 : bool
@@ -452,6 +454,10 @@ class "Fase1" as Estados_Fases_Fase1 {
 class "Fase2" as Estados_Fases_Fase2 {
   +Fase2(int id, bool carregar)
   +executar() : void
+}
+class "Marcador" as Estados_Fases_Marcador <<struct>> {
+  +tipo : char
+  +pos : sf::Vector2f
 }
 class "Botao" as Estados_Menu_Botao <<legado>> {
   -fonte : sf::Font
@@ -1143,6 +1149,27 @@ abstract class "CriterioResultado" as Persistencia_CriterioResultado <<Strategy>
 class "CriterioTempo" as Persistencia_CriterioTempo <<Strategy>> {
   +precede(const ResultadoPontos& a, const ResultadoPontos& b) const : bool
 }
+class "DaoJson" as Persistencia_DaoJson {
+  +ler(const std::filesystem::path& caminho) const : Json
+  +salvar(const std::filesystem::path& caminho, const Json& dados) const : void
+}
+abstract class "DaoPartida" as Persistencia_DaoPartida {
+  +~DaoPartida()
+  {abstract} +ler(const std::filesystem::path& caminho) const : Json
+  {abstract} +salvar(const std::filesystem::path& caminho, const Json& dados) const : void
+}
+class "DaoTexto" as Persistencia_DaoTexto {
+  +ler(const std::filesystem::path& caminho) const : Json
+  +salvar(const std::filesystem::path& caminho, const Json& dados) const : void
+}
+class "DaoTextoFuncoes" as Persistencia_DaoTextoFuncoes <<module>> {
+  +ler_texto(const std::filesystem::path& caminho) : Json
+  +escrever_texto(const std::filesystem::path& caminho, const Json& dados) : void
+}
+enum "Formato" as Persistencia_Formato {
+  Json
+  Texto
+}
 class "Migracao" as Persistencia_Migracao <<module>> {
   +migrar_partida(const Json& origem) : Json
 }
@@ -1197,18 +1224,24 @@ class "Serializador" as Persistencia_Serializador {
 }
 class "Slots" as Persistencia_Slots <<Singleton>> {
   -atual : int
+  -formato : Formato
   -pasta : std::filesystem::path
   -validador : std::function<void(const Json&)>
   --
   -Slots()
   -validar(const Json&) const : void
   -caminho(int) const : std::filesystem::path
+  -dao() const : const DaoPartida&
+  -caminho_json(int) const : std::filesystem::path
   +Slots(const Slots&) [delete]
   +operator=(const Slots&) [delete] : Slots&
   {static} +instancia() : Slots&
   +selecionar(int numero) : void
+  +selecionar_formato(Formato novo) : void
+  +formato_atual() const : Formato
   +selecionado() const : int
   +caminho_atual() const : std::filesystem::path
+  +possui_salvo() const : bool
   +configurar_pasta(std::filesystem::path destino) : void
   +definir_validador(std::function<void(const Json&)> funcao) : void
   +salvar(const Json& dados) : void
@@ -1347,8 +1380,8 @@ Listas_Lista_Elemento --> "0..1" Listas_Lista_Elemento : pProx
 Listas_Lista_Iterador --> "0..1" Listas_Lista_Elemento : atual
 Listas_Lista *--> "0..1" Listas_Lista_Elemento : pPrimeiro
 Listas_Lista ..> Listas_Lista_Iterador : assinatura
-Listas_ListaEntidade *--> "0..*" Entidades_Entidade : LEs
 Listas_ListaEntidade *--> "0..*" Listas_Lista : LEs
+Listas_ListaEntidade *--> "0..*" Entidades_Entidade : LEs
 Listas_ListaEntidade ..> Listas_Lista_Iterador : assinatura
 Logica_EstadoArqueiro ..> Logica_AcaoArqueiro : acao
 Logica_EstadoCorpo ..> Logica_AcaoCorpo : acao
@@ -1380,6 +1413,8 @@ Observers_Observer_Pause --> "0..1" Estados_Menus_Pause : pMenu
 Observers_Observer <|-- Observers_Observer_Ranking
 Observers_Observer_Ranking --> "0..1" Estados_Menus_Ranking : pMenu
 Observers_Observer <|-- Observers_Observer_Tecla
+Persistencia_DaoPartida <|-- Persistencia_DaoJson
+Persistencia_DaoPartida <|-- Persistencia_DaoTexto
 Persistencia_Serializador ..> Entidades_Entidade : assinatura
 Persistencia_CriterioResultado ..> Persistencia_ResultadoPontos : assinatura
 Persistencia_CriterioResultado <|-- Persistencia_CriterioPontos
@@ -1389,6 +1424,8 @@ Persistencia_CriterioTempo ..> Persistencia_ResultadoPontos : assinatura
 Persistencia_RepositorioPontos ..> Persistencia_ResultadoPontos : assinatura
 Persistencia_RepositorioPontos ..> Persistencia_CriterioResultado : assinatura
 Persistencia_RepositorioRanking ..> Persistencia_Resultado : assinatura
+Persistencia_Slots ..> Persistencia_Formato : formato
+Persistencia_Slots ..> Persistencia_DaoPartida : assinatura
 Persistencia_Slots ..> Persistencia_ResumoSlot : assinatura
 Ente --> "0..1" Gerenciadores_Gerenciador_Grafico : pGG
 Jogo --> "0..1" Gerenciadores_Gerenciador_Grafico : pG
@@ -1405,8 +1442,8 @@ Estados_Navegacao ..> Estados_Tela : assinatura
 Fisica_AABB ..> Fisica_Caixa : assinatura
 Fisica_AABB ..> Fisica_Contato : assinatura
 Interface_EntradaHardware ..> Logica_Controle : assinatura
-Logica_DecisaoArqueiro ..> Logica_EstadoArqueiro : assinatura
 Logica_DecisaoArqueiro ..> Logica_Alvo : assinatura
+Logica_DecisaoArqueiro ..> Logica_EstadoArqueiro : assinatura
 Logica_DecisaoCorpo ..> Logica_Alvo : assinatura
 Logica_DecisaoCorpo ..> Logica_EstadoCorpo : assinatura
 Logica_MapeamentoEntrada ..> Logica_Controle : assinatura
@@ -1448,6 +1485,8 @@ Persistencia_SnapshotMundo ..> Persistencia_Serializador : cada entidade
 Persistencia_SnapshotMundo ..> Persistencia_Migracao : migrar_partida
 Persistencia_SnapshotMundo ..> Persistencia_Aleatorio : restaura motor
 Persistencia_Slots ..> Persistencia_ArquivoJson : ler / escrever
+Persistencia_Slots ..> Persistencia_DaoPartida : DAO selecionado
+Persistencia_DaoJson ..> Persistencia_ArquivoJson : JSON
 Persistencia_RepositorioRanking ..> Persistencia_ArquivoJson : ler / escrever
 Persistencia_RepositorioPontos ..> Persistencia_ArquivoJson : ler / escrever
 Logica_Simulacao ..> Logica_Mundo : contexto por referencia

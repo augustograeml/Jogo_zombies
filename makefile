@@ -44,21 +44,23 @@ build/teste-animacao$(EXE): tests/animacao.cpp Animacao/corrida.h Recursos/confi
 build/teste-fisica$(EXE): tests/fisica.cpp src/aabb.cpp Fisica/aabb.h
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) tests/fisica.cpp src/aabb.cpp -o $@
-build/teste-persistencia$(EXE): tests/persistencia_extra.cpp src/arquivo.cpp src/slots.cpp src/pontos.cpp Persistencia/slots.h Persistencia/pontos.h
+build/teste-persistencia$(EXE): tests/persistencia_extra.cpp src/arquivo.cpp src/slots.cpp src/pontos.cpp src/dao_texto.cpp Persistencia/slots.h Persistencia/pontos.h Persistencia/dao_texto.h
 	@mkdir -p build
-	$(CXX) $(CXXFLAGS) tests/persistencia_extra.cpp src/arquivo.cpp src/slots.cpp src/pontos.cpp -o $@
+	$(CXX) $(CXXFLAGS) tests/persistencia_extra.cpp src/arquivo.cpp src/slots.cpp src/pontos.cpp src/dao_texto.cpp -o $@
 build/teste-logica$(EXE): tests/logica.cpp Audio/sintese.h Logica/entrada.h Logica/eventos.h Logica/comportamento.h Logica/sessao.h Logica/movimento.h Recursos/configuracao.h Estados/identificador.h
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) $< -o $@
 build/novidades$(EXE): tests/novidades.cpp $(TEST_OBJECTS) $(HEADERS)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) tests/novidades.cpp $(TEST_OBJECTS) $(LDLIBS) -o $@
 .PHONY: test-logica test-integracao
-test-logica: build/comportamentos$(EXE) build/teste-animacao$(EXE) build/teste-fisica$(EXE) build/teste-persistencia$(EXE) build/teste-logica$(EXE)
+test-logica: build/comportamentos$(EXE) build/teste-animacao$(EXE) build/teste-fisica$(EXE) build/teste-persistencia$(EXE) build/teste-persistencia-texto$(EXE) build/teste-logica$(EXE) build/geracao-aleatoria$(EXE)
 	./build/teste-animacao$(EXE)
 	./build/teste-fisica$(EXE)
 	./build/teste-persistencia$(EXE)
+	./build/teste-persistencia-texto$(EXE)
 	./build/teste-logica$(EXE)
 	./build/comportamentos$(EXE)
+	./build/geracao-aleatoria$(EXE)
 test-integracao: build/checkpoint$(EXE) build/controles$(EXE) build/ia-terreno$(EXE) build/comandos$(EXE) build/expansao$(EXE) build/percurso-continuo$(EXE) build/escala-mundo$(EXE) build/apresentacao$(EXE) build/novo-slot$(EXE) build/comportamentos-integracao$(EXE) build/acessibilidade$(EXE) build/servicos$(EXE) build/camera$(EXE) build/caminhada$(EXE) build/testes$(EXE) build/novidades$(EXE) build/superficies$(EXE) build/animacao-integracao$(EXE) build/resultado-falha$(EXE) build/menu-saves$(EXE) build/fluxo-menus$(EXE) build/refatoracao$(EXE)
 	./build/testes$(EXE)
 	./build/comandos$(EXE)
@@ -152,4 +154,9 @@ build/checkpoint$(EXE): tests/checkpoint.cpp $(TEST_OBJECTS) $(HEADERS)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) $< $(TEST_OBJECTS) $(LDLIBS) -o $@
 
 build/gameplay-visual$(EXE): tests/gameplay_visual.cpp $(TEST_OBJECTS) $(HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) $< $(TEST_OBJECTS) $(LDLIBS) -o $@
+build/teste-persistencia-texto$(EXE): tests/persistencia_texto.cpp src/arquivo.cpp src/slots.cpp src/dao_texto.cpp
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) tests/persistencia_texto.cpp src/arquivo.cpp src/slots.cpp src/dao_texto.cpp -o $@
+build/geracao-aleatoria$(EXE): tests/geracao_aleatoria.cpp $(TEST_OBJECTS) $(HEADERS)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) $< $(TEST_OBJECTS) $(LDLIBS) -o $@
