@@ -5,6 +5,7 @@
 /ranking.json
 /ranking.json.tmp
 /entrega/
+/tests/
 
 # Biblioteca SFML local e seus binarios.
 [Ss][Ff][Mm][Ll]*/
