@@ -13,10 +13,11 @@ namespace Entidades
             if (i == 2)
                 maldade = true;
 
+            // Dano do golpe: 10 no Gigante comum e 20 no forte (a vida do jogador e 20).
             if (maldade)
-                set_forca(10);
+                set_forca(20);
             else
-                set_forca(4);
+                set_forca(10);
 
             this->setSkin("Design/imagens/zumbi_gigante.png");
             corpo.setSize(Recursos::Escala::gigante);
