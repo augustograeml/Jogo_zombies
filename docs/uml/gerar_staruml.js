@@ -73,35 +73,52 @@ function note(diagram, text, box) {
   v.text=unescape(text); v.wordWrap=true;
   return v;
 }
+function svgKey(g) {
+  // Chave que o .puml usa para o elemento (alias apos "as"). PlantUML 1.2026 grava
+  // data-qualified-name="<pacote>.<alias>" e referencia as arestas pelo id do grupo
+  // (entNNNN); versoes antigas gravavam data-entity="<alias>". Os dois formatos sao lidos.
+  const legacy=g.getAttribute('data-entity'); if (legacy) return legacy;
+  const q=g.getAttribute('data-qualified-name'); if (!q) return null;
+  const cls=(g.getAttribute('class')||'').split(/\s+/);
+  if (cls.includes('cluster')) return q;
+  if (cls.includes('start_entity')) return q.slice(q.lastIndexOf('.start.'));
+  if (cls.includes('end_entity')) return q.slice(q.lastIndexOf('.end.'));
+  return q.slice(q.lastIndexOf('.')+1);
+}
 function geometry(d, scale=1.35) {
   const xml = new DOMParser().parseFromString(fs.readFileSync(path.join(ROOT,'svg',d.id+'.svg'),'utf8'),'image/svg+xml');
   const svg = document.importNode(xml.documentElement,true);
   const host = document.createElement('div'); host.style.cssText='position:absolute;left:-100000px;top:0;visibility:hidden;';
   host.appendChild(svg); document.body.appendChild(host);
-  const entities = new Map(), links = new Map(), notes=[];
+  const entities = new Map(), links = new Map(), notes=[], keys = new Map();
   const namedNotes=new Set(source(d).map(l=>l.trim().match(/^note as (\w+)/)?.[1]).filter(Boolean));
   for (const g of svg.querySelectorAll('g')) {
-    const a = g.getAttribute('data-entity'), id=g.id;
+    const a=svgKey(g), id=g.id;
     if (a || (id && !id.startsWith('link_'))) {
       const b=g.getBBox();
       const box={x:b.x*scale+80,y:b.y*scale+80,width:b.width*scale,height:b.height*scale};
       if (a) entities.set(a,box);
       if (id) entities.set(id,box);
+      if (a && id) keys.set(id,a);
       if (a && (/^GMN\d+$/.test(a)||namedNotes.has(a))) notes.push({text:[...g.querySelectorAll('text')].map(t=>t.textContent).join('\n'),box});
     }
-    const source=g.getAttribute('data-entity-1'), target=g.getAttribute('data-entity-2');
-    if (source && target) {
-      const p=g.querySelector('path');
-      if (!p) continue;
-      const len=p.getTotalLength(), points=[];
-      for (let k=0;k<=Math.max(2,Math.ceil(len/40));k++) {
-        const pt=p.getPointAtLength(len*k/Math.max(2,Math.ceil(len/40)));
-        points.push({x:pt.x*scale+80,y:pt.y*scale+80});
-      }
-      const key=source+'|'+target;
-      if (!links.has(key)) links.set(key,[]);
-      links.get(key).push({line:Number(g.getAttribute('data-source-line')),points});
+  }
+  let order=0;
+  for (const g of svg.querySelectorAll('g')) {
+    let source=g.getAttribute('data-entity-1'), target=g.getAttribute('data-entity-2');
+    if (!source || !target) continue;
+    source=keys.get(source)||source; target=keys.get(target)||target;
+    const p=g.querySelector('path');
+    if (!p) continue;
+    const len=p.getTotalLength(), points=[];
+    for (let k=0;k<=Math.max(2,Math.ceil(len/40));k++) {
+      const pt=p.getPointAtLength(len*k/Math.max(2,Math.ceil(len/40)));
+      points.push({x:pt.x*scale+80,y:pt.y*scale+80});
     }
+    const key=source+'|'+target, line=Number(g.getAttribute('data-source-line'));
+    if (!links.has(key)) links.set(key,[]);
+    // Sem data-source-line (formato atual), a ordem do documento decide entre rotas do mesmo par.
+    links.get(key).push({line:Number.isFinite(line)?line:order++,points});
   }
   links.forEach(v=>v.sort((a,b)=>a.line-b.line));
   host.remove();
@@ -424,6 +441,12 @@ function verify(root) {
   const actualAttributes=own.reduce((n,c)=>n+c.attributes.length,0),actualOperations=own.reduce((n,c)=>n+c.operations.length,0);
   if(actualAttributes!==expectedAttributes||actualOperations!==expectedOperations)throw new Error('Contagem de membros divergente');
   if(nativeDiagrams.length!==manifest.length)throw new Error('Diagramas ausentes');
+  // Vista de classes sem nenhuma classe desenhada significa geometria nao encontrada no SVG
+  // (formato de arquivo mudou); nao deve passar como conversao valida.
+  for (let i=0;i<nativeDiagrams.length;i++) {
+    if (manifest[i].kind==='classes' && !nativeDiagrams[i].ownedViews.some(v=>v instanceof type.UMLClassView||v instanceof type.UMLEnumerationView))
+      throw new Error('Diagrama de classes sem vistas: '+manifest[i].id);
+  }
   return {staruml:'7.1.1',sourceRevision:input.revision,types:own.length,attributes:actualAttributes,operations:actualOperations,
     structuralRelations:structuralRelations.length,diagrams:nativeDiagrams.map(d=>({name:d.name,type:d.getClassName(),views:d.ownedViews.length})),totalElements:all.length};
 }

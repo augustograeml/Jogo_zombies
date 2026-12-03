@@ -11,7 +11,7 @@ skinparam packageBorderColor #A5AFBF
 skinparam packageBackgroundColor #FFFFFF
 skinparam classBackgroundColor #F5F7FA
 skinparam roundcorner 6
-skinparam linetype polyline
+skinparam linetype ortho
 skinparam nodesep 38
 skinparam ranksep 55
 skinparam wrapWidth 260
@@ -1380,8 +1380,8 @@ Listas_Lista_Elemento --> "0..1" Listas_Lista_Elemento : pProx
 Listas_Lista_Iterador --> "0..1" Listas_Lista_Elemento : atual
 Listas_Lista *--> "0..1" Listas_Lista_Elemento : pPrimeiro
 Listas_Lista ..> Listas_Lista_Iterador : assinatura
-Listas_ListaEntidade *--> "0..*" Listas_Lista : LEs
 Listas_ListaEntidade *--> "0..*" Entidades_Entidade : LEs
+Listas_ListaEntidade *--> "0..*" Listas_Lista : LEs
 Listas_ListaEntidade ..> Listas_Lista_Iterador : assinatura
 Logica_EstadoArqueiro ..> Logica_AcaoArqueiro : acao
 Logica_EstadoCorpo ..> Logica_AcaoCorpo : acao
@@ -1484,9 +1484,16 @@ Persistencia_RepositorioPontos ..> Persistencia_CriterioPontos : criterio padrao
 Persistencia_SnapshotMundo ..> Persistencia_Serializador : cada entidade
 Persistencia_SnapshotMundo ..> Persistencia_Migracao : migrar_partida
 Persistencia_SnapshotMundo ..> Persistencia_Aleatorio : restaura motor
-Persistencia_Slots ..> Persistencia_ArquivoJson : ler / escrever
+Persistencia_Slots ..> Persistencia_ArquivoJson : validar: numero / inteiro
 Persistencia_Slots ..> Persistencia_DaoPartida : DAO selecionado
-Persistencia_DaoJson ..> Persistencia_ArquivoJson : JSON
+Persistencia_Slots ..> Persistencia_DaoJson : instancias proprias\ndao() / ler() / listar() / recuperar()
+Persistencia_Slots ..> Persistencia_DaoTexto : instancias proprias\ndao() / ler() / listar() / recuperar()
+Persistencia_DaoJson ..> Persistencia_ArquivoJson : ler_json / escrever_json
+Persistencia_DaoTextoFuncoes ..> Persistencia_DaoTexto : ler_texto / escrever_texto
+Jogo ..> Persistencia_Slots : definir_validador
+Estados_Menus_Menu_Principal ..> Persistencia_Formato : selecionar_formato / formato_atual
+Estados_Menus_Pause ..> Persistencia_Slots : selecionar_formato / formato_atual
+Estados_Menus_Pause ..> Persistencia_Formato : Formato::Json / Texto
 Persistencia_RepositorioRanking ..> Persistencia_ArquivoJson : ler / escrever
 Persistencia_RepositorioPontos ..> Persistencia_ArquivoJson : ler / escrever
 Logica_Simulacao ..> Logica_Mundo : contexto por referencia

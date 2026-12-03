@@ -297,7 +297,7 @@
   {
     "id": "10-persistencia",
     "title": "Persistencia | Saves, validacao e snapshots",
-    "description": "Serializador com acesso friend, slots, resumo de saves, migração de formato e snapshot transacional. Json é alias de nlohmann::json.",
+    "description": "Serializador com acesso friend, slots, resumo de saves, DAOs de partida (abstrato, JSON e texto) selecionados pelo formato, migração de formato e snapshot transacional. Json é alias de nlohmann::json.",
     "kind": "classes",
     "types": [
       "Entidades::Entidade",
@@ -309,6 +309,7 @@
       "Persistencia::DaoPartida",
       "Persistencia::DaoTexto",
       "Persistencia::DaoTextoFuncoes",
+      "Persistencia::Formato",
       "Persistencia::Migracao",
       "Persistencia::ResumoSlot",
       "Persistencia::Serializador",
@@ -606,14 +607,15 @@
     "id": "21-sequencia-save-retomada",
     "title": "Persistencia | Salvar e retomar a partida",
     "kind": "sequencia",
-    "description": "Captura completa, preservação de backup e escrita por substituição; retomada valida entidades temporárias antes da troca.",
+    "description": "Captura completa, preservação de backup e escrita por substituição através do DAO selecionado; retomada valida entidades temporárias antes da troca.",
     "sources": [
       "src/fase.cpp",
       "src/checkpoint.cpp",
       "src/slots.cpp",
+      "src/dao_texto.cpp",
+      "src/arquivo.cpp",
       "src/mundo_salvo.cpp",
       "src/estado_entidade.cpp",
-      "src/arquivo.cpp",
       "src/menu_principal.cpp"
     ],
     "types": []

@@ -2,8 +2,8 @@
   "pages": 36,
   "diagrams": 25,
   "types": 126,
-  "pdf_bytes": 656904,
-  "html_bytes": 3273370,
+  "pdf_bytes": 635534,
+  "html_bytes": 3306213,
   "page_index": [
     {
       "page": 1,
@@ -80,7 +80,7 @@
     {
       "page": 13,
       "title": "10 · Saves, validacao e snapshots",
-      "width": 1427.2124999999999,
+      "width": 2366.25,
       "height": 1716.95
     },
     {
@@ -110,8 +110,8 @@
     {
       "page": 18,
       "title": "15 · Catalogo completo de membros e relacoes",
-      "width": 5808.1125,
-      "height": 4491.9875
+      "width": 8087.175,
+      "height": 4224.237499999999
     },
     {
       "page": 19,
@@ -146,8 +146,8 @@
     {
       "page": 24,
       "title": "21 · Salvar e retomar a partida",
-      "width": 1190.5511811023623,
-      "height": 1489.3625
+      "width": 1289.5125,
+      "height": 1711.2124999999999
     },
     {
       "page": 25,

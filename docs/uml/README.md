@@ -1,19 +1,19 @@
 # UML do Zombies++
 
-Documentação da implementação existente, regenerada em 29/11/2026. Não é uma proposta de arquitetura futura.
+Documentação da implementação existente, regenerada em 02/12/2026 (revisão `b89a06e`). Não é uma proposta de arquitetura futura.
 
 O modelo foi construído a partir de **76 cabeçalhos e 63 arquivos `.cpp` próprios**: **64 classes, 26 structs e 10 enums**, incluindo tipos aninhados. Há ainda dois structs locais de implementação e 24 agrupamentos de funções livres, identificados como `<<module>>`. As declarações foram extraídas por árvore sintática; os fluxos e a propriedade de ponteiros foram conferidos nas implementações.
 
-Esta atualização inclui `DaoPartida`, `DaoJson`, `DaoTexto`, `Formato` e as relações de seleção dos DAOs. O modelo, fontes PlantUML, SVGs e visualizador foram regenerados a partir do working tree atual. A validação nativa em `validacao-staruml.json` ainda registra a revisão anterior e não foi usada como comprovação desta atualização.
+Esta atualização inclui `DaoPartida`, `DaoJson`, `DaoTexto`, `Formato` e as relações de seleção dos DAOs: `Slots` instancia os dois DAOs concretos e escolhe pelo `Formato`. O modelo, as fontes PlantUML, os SVGs, o visualizador, o projeto StarUML e a validação nativa foram regenerados a partir da revisão `b89a06e`. `validacao-staruml.json` registra, para essa mesma revisão, 126 tipos, 241 relações estruturais, 25 diagramas e nenhum erro de disposição.
 
 ## Como consultar
 
 - **[Projeto StarUML editável](zombies-projeto.mdj)**: os 25 diagramas em formato nativo, com classes, atributos, operações, relações e elementos de comportamento editáveis. Validado no StarUML 7.1.1.
 - **[Visualizador navegável](index.html)**: seleção de vista, ampliação, ajuste à tela, busca de tipos e catálogo de membros. Funciona sem conexão e inclui os SVGs no próprio HTML.
-- **[PDF completo](../../output/pdf/uml-projeto-zombies.pdf)**: explicação, índice, 25 diagramas vetoriais e referência dos tipos. As páginas dos diagramas têm tamanho adaptado para preservar a leitura ao ampliar.
+- **[PDF completo](uml-zombies-completo.zip)**: o PDF não fica solto no repositório. Ele vai dentro do pacote `uml-zombies-completo.zip`, em `output/pdf/uml-projeto-zombies.pdf` (ao lado de `docs/uml/`), e é regravado por `empacotar.py`. Contém explicação, índice, 25 diagramas vetoriais e referência dos tipos. As páginas dos diagramas têm tamanho adaptado para preservar a leitura ao ampliar.
 - **[PlantUML](plantuml/)**: fontes editáveis, com os diagramas completos e separados por assunto.
 - **[SVG](svg/)**: desenhos vetoriais independentes, adequados para inserir em documentos.
-- **[Modelo estruturado](modelo-uml.json)**: atributos, operações, visibilidades, assinaturas, arquivos, linhas, heranças e relações. Inclui os hashes dos 137 arquivos analisados.
+- **[Modelo estruturado](modelo-uml.json)**: atributos, operações, visibilidades, assinaturas, arquivos, linhas, heranças e relações. Inclui os hashes dos 139 arquivos analisados.
 
 A vista **15-classes-completo** contém todos os tipos, membros e relações modelados em uma única prancha. Para leitura ou impressão por assunto, use as vistas **02 a 14**. Os nomes das classes são os nomes reais do código; os pacotes e as notas explicam o contexto.
 
@@ -21,7 +21,7 @@ A vista **15-classes-completo** contém todos os tipos, membros e relações mod
 
 Abra `zombies-projeto.mdj` em **File → Open**. No **Model Explorer**, expanda **Estrutura — classes e namespaces** para encontrar os diagramas 01 a 15, ou **Comportamento e arquitetura** para os diagramas 16 a 25. Dê dois cliques em um diagrama para abri-lo. **View → Fit to Window** ajusta a prancha à janela; amplie para ler os membros.
 
-O arquivo contém elementos UML nativos, sem imagens incorporadas e sem exigir extensão para abri-lo. As vistas compartilham os mesmos tipos do modelo: editar uma classe altera sua representação nas outras vistas. Os agrupamentos `<<module>>` representam funções livres, conforme a legenda. A formatação dos textos e rotas difere do PlantUML para se adaptar ao editor. Tipos novos sem geometria no pacote visual legado aparecem no modelo e nas fontes PlantUML, enquanto a conversão StarUML omite apenas a vista visual ausente.
+O arquivo contém elementos UML nativos, sem imagens incorporadas e sem exigir extensão para abri-lo. As vistas compartilham os mesmos tipos do modelo: editar uma classe altera sua representação nas outras vistas. Os agrupamentos `<<module>>` representam funções livres, conforme a legenda. A formatação dos textos e rotas difere do PlantUML para se adaptar ao editor. Todos os 126 tipos têm vista própria nas 15 vistas de classes, porque os SVGs usados como geometria são regenerados junto com o modelo; a conversão é interrompida com erro (`erro-staruml.txt`) se alguma vista de classes sair sem elementos.
 
 O StarUML foi instalado para o usuário atual e pode ser aberto pelo menu de aplicativos ou pelo comando `~/.local/bin/staruml`. A instalação oficial está em modo de avaliação; a licença do programa é separada deste projeto.
 
@@ -38,7 +38,7 @@ O StarUML foi instalado para o usuário atual e pode ser aberto pelo menu de apl
 | 07 | Listas | Lista<TL>, Elemento<TE>, Iterador, ListaEntidade e propriedade dos objetos. |
 | 08 | Movimento e IA | Comandos, salto, queda, decisões do arqueiro e corpo a corpo, orientação de objetivos. |
 | 09 | Eventos e áudio | Subject/Observer, notificações, pontuação, síntese, efeitos e preferências. |
-| 10 | Persistência | Slots, DAOs JSON/TXT, resumos, serialização, migração e snapshots. |
+| 10 | Persistência | Slots, `Formato`, DAOs JSON/TXT, resumos, serialização, migração e snapshots. |
 | 11 | Rankings | Resultados, repositórios e Strategy de classificação. |
 | 12 | Interface | Câmera, painel, controles, acessibilidade, tema e tipografia. |
 | 13 | Recursos, animação e física | Catálogo, Quadros, poses, corrida, AABB, plataformas e limites. |
@@ -49,7 +49,7 @@ O StarUML foi instalado para o usuário atual e pode ser aberto pelo menu de apl
 | 18 | Estados das telas | IDs reais, modos internos, pausa, nome, retomada e avanço cooperativo. |
 | 19 | Sequência do loop | Entrada, estado ativo, execução, renderização e fechamento. |
 | 20 | Atividade da simulação | Ordem de um passo e condições de vitória e derrota. |
-| 21 | Sequência de persistência | Save, backup, substituição de arquivo e retomada transacional. |
+| 21 | Sequência de persistência | Save e backup através do DAO selecionado, substituição de arquivo e retomada transacional. |
 | 22 | Sequência do resultado | Nomes, rankings, deduplicação e próxima fase. |
 | 23 | Estados do arqueiro | Patrulha, preparação, disparo e recarga. |
 | 24 | Estados de corpo a corpo | Zumbi e gigante, com condições e contadores. |
@@ -82,7 +82,7 @@ Os namespaces dos pacotes são agrupados no primeiro nível por legibilidade. O 
 
 `Gerenciador_Colisoes` configura suas três listas principais por referências no construtor, consulta uma grade espacial de obstáculos, resolve contatos com AABB e reconsulta candidatos depois de deslocamentos. As métricas são privadas e expostas por `estatisticas() const`. Somente a renderização é filtrada pela câmera; entidades e flechas continuam simulando fora da tela. Seus métodos `get_jogadores_vivos()` e `get_inimigos_vivos()` retornam o indicador **sem** jogadores/inimigos vivos, conforme a implementação. O diagrama de atividade apresenta o significado das condições, evitando interpretar o nome desses métodos literalmente.
 
-Os saves preservam entidades, projéteis, animação, comportamento, proteção, sessão, resultado, pontos e estado do RNG. `Serializador` usa acesso `friend` para ler/restaurar o estado interno. A retomada valida listas temporárias antes da troca. `Slots` coordena três destinos, backups e recuperação explícita. A escrita usa `.tmp` e substituição do destino; saves existentes inválidos bloqueiam substituição silenciosa.
+Os saves preservam entidades, projéteis, animação, comportamento, proteção, sessão, resultado, pontos e estado do RNG. `Serializador` usa acesso `friend` para ler/restaurar o estado interno. A retomada valida listas temporárias antes da troca. `Slots` coordena três destinos, backups e recuperação explícita. A leitura e a escrita passam pelo `DaoPartida` escolhido pelo `Formato`: `DaoJson` delega a `ler_json`/`escrever_json`; `DaoTexto` grava `chave=valor` com cabeçalho versionado e a mesma escrita por `.tmp` e renomeação. `Slots` instancia os dois DAOs e, em `ler()`, tenta o formato alternativo quando o arquivo do formato atual não existe. A escrita usa `.tmp` e substituição do destino; saves existentes inválidos bloqueiam substituição silenciosa.
 
 O resultado mantém a confirmação de nomes separada do registro do ranking. Vitórias sem assistência entram no ranking de tempo; pontos positivos sem assistência podem ser registrados mesmo após derrota. O ID da partida impede registros duplicados. Recuperar checkpoint marca a partida como assistida. A vitória na fase 1 em dupla cria a fase 2 em dupla, preservando os passos anteriores; outras vitórias vão para o ranking.
 
@@ -95,6 +95,7 @@ O resultado mantém a confirmação de nomes separada do registro do ranking. Vi
 | Observer | Eventos publica Notificacao para Pontuacao e ObservadorSom. Efeitos também implementa Observador, mas recebe pelo serviço de áudio. |
 | Strategy | CriterioResultado define precede; CriterioPontos e CriterioTempo implementam as políticas usadas pelos repositórios. |
 | Iterator | Lista<TL>::Iterador percorre nós sem expor a representação da lista ao cliente. Cada nó mantém seu valor com `std::unique_ptr`. |
+| DAO | DaoPartida define `ler`/`salvar` como operações puras; DaoJson e DaoTexto implementam os formatos; Slots seleciona a implementação pelo `Formato`. |
 
 ## Detalhes que afetam a fidelidade
 
@@ -130,8 +131,8 @@ O inventário inclui tipos próprios de produção, templates, classes aninhadas
 
 1. Disponibilize Python com `tree-sitter` e `tree-sitter-cpp`.
 2. Execute `python3 docs/uml/gerar_uml.py` e `python3 docs/uml/gerar_fluxos.py`.
-3. Renderize com PlantUML e Graphviz: `java -jar plantuml.jar -tsvg -o ../svg 'docs/uml/plantuml/*.puml'`.
-4. Para reconstruir a documentação final, disponibilize `reportlab`, `svglib`, `pypdf` e execute `python3 docs/uml/empacotar.py`.
+3. Renderize com PlantUML e Graphviz: `java -jar plantuml.jar -tsvg -o ../svg 'docs/uml/plantuml/*.puml'`. Sem o `dot` do Graphviz no `PATH`, o PlantUML recorre ao Smetana embutido, que renderiza as vistas 01–14 e 16–25 com pequenas diferenças de posicionamento, mas **não** consegue rotear a vista 15 (`Pshortestpath failed`, SVG substituído por uma mensagem de erro). A vista 15 exige o Graphviz e usa `linetype ortho`, a única configuração que manteve as 241 arestas. Nesta entrega, as vistas 01–14 e 16–25 foram renderizadas pelo Smetana e a 15 pelo Graphviz 2.42.4 (`dot` extraído de `.deb` em `/tmp`, sem instalação no sistema). Se a renderização terminar com erro, `empacotar.py` recusa o pacote.
+4. Para reconstruir a documentação final, disponibilize `reportlab`, `svglib`, `pypdf` e execute `python3 docs/uml/empacotar.py`. Ele regrava também `output/pdf/uml-projeto-zombies.pdf` na raiz do repositório; esse PDF vai dentro do ZIP e a pasta `output/pdf` pode ser removida depois.
 
 Para regenerar o projeto nativo, com os modelos JSON e SVGs atualizados, copie a pasta `staruml-extension` para `~/.config/StarUML/extensions/user/zombies-uml-converter` e execute, com caminhos absolutos:
 
@@ -140,6 +141,6 @@ Para regenerar o projeto nativo, com os modelos JSON e SVGs atualizados, copie a
   -c zombies:convert -a /caminho/docs/uml/gerar_staruml.js
 ```
 
-O conversor salva `zombies-projeto.mdj` e `validacao-staruml.json` ao lado do script. A validação registra as contagens de tipos, membros, relações e diagramas, além dos erros de disposição encontrados pelo motor nativo. A extensão serve apenas para executar a conversão.
+O conversor salva `zombies-projeto.mdj` e `validacao-staruml.json` ao lado do script; em caso de falha, grava `erro-staruml.txt`. A validação registra as contagens de tipos, membros, relações e diagramas, além dos erros de disposição encontrados pelo motor nativo. A extensão serve apenas para executar a conversão. O conversor lê a geometria dos SVGs tanto no formato do PlantUML 1.2026 (`data-qualified-name` e arestas por id `entNNNN`) quanto no formato antigo (`data-entity`), e interrompe a conversão se alguma vista de classes sair sem nenhum elemento.
 
 As vistas comportamentais e as relações verificadas nas implementações precisam ser revisadas se os fluxos do jogo mudarem. A extração automática das declarações não substitui essa conferência.

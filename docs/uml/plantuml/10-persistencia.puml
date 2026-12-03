@@ -128,6 +128,10 @@ class "DaoTextoFuncoes" as Persistencia_DaoTextoFuncoes <<module>> {
   +ler_texto(const std::filesystem::path& caminho) : Json
   +escrever_texto(const std::filesystem::path& caminho, const Json& dados) : void
 }
+enum "Formato" as Persistencia_Formato {
+  Json
+  Texto
+}
 class "Migracao" as Persistencia_Migracao <<module>> {
   +migrar_partida(const Json& origem) : Json
 }
@@ -185,6 +189,7 @@ Logica_Mundo --> "1" Listas_ListaEntidade : obstaculos
 Persistencia_DaoPartida <|-- Persistencia_DaoJson
 Persistencia_DaoPartida <|-- Persistencia_DaoTexto
 Persistencia_Serializador ..> Entidades_Entidade : assinatura
+Persistencia_Slots ..> Persistencia_Formato : formato
 Persistencia_Slots ..> Persistencia_DaoPartida : assinatura
 Persistencia_Slots ..> Persistencia_ResumoSlot : assinatura
 Persistencia_SnapshotMundo ..> Logica_Mundo : assinatura
@@ -192,13 +197,20 @@ Listas_ListaEntidade ..> Entidades_Entidade : incluir / remover / desenhar
 Persistencia_SnapshotMundo ..> Persistencia_Serializador : cada entidade
 Persistencia_SnapshotMundo ..> Persistencia_Migracao : migrar_partida
 Persistencia_SnapshotMundo ..> Persistencia_Aleatorio : restaura motor
-Persistencia_Slots ..> Persistencia_ArquivoJson : ler / escrever
+Persistencia_Slots ..> Persistencia_ArquivoJson : validar: numero / inteiro
 Persistencia_Slots ..> Persistencia_DaoPartida : DAO selecionado
-Persistencia_DaoJson ..> Persistencia_ArquivoJson : JSON
+Persistencia_Slots ..> Persistencia_DaoJson : instancias proprias\ndao() / ler() / listar() / recuperar()
+Persistencia_Slots ..> Persistencia_DaoTexto : instancias proprias\ndao() / ler() / listar() / recuperar()
+Persistencia_DaoJson ..> Persistencia_ArquivoJson : ler_json / escrever_json
+Persistencia_DaoTextoFuncoes ..> Persistencia_DaoTexto : ler_texto / escrever_texto
 Persistencia_Serializador ..> Entidades_Entidade : friend: estado interno
 note bottom of Persistencia_SnapshotMundo
 Valida listas temporarias e somente depois troca o mundo.
 Falhas preservam o mundo atual e o motor aleatorio.
+end note
+note bottom of Persistencia_Slots
+Singleton. Seleciona DaoJson ou DaoTexto pelo Formato;
+a leitura e a escrita passam pelo DAO escolhido.
 end note
 
 legend bottom left

@@ -366,8 +366,8 @@ Gerenciadores_Gerenciador_Eventos --> "0..*" Observers_Observer : it
 Listas_Lista_Elemento --> "0..1" Listas_Lista_Elemento : pProx
 Listas_Lista_Iterador --> "0..1" Listas_Lista_Elemento : atual
 Listas_Lista *--> "0..1" Listas_Lista_Elemento : pPrimeiro
-Listas_ListaEntidade *--> "0..*" Listas_Lista : LEs
 Listas_ListaEntidade *--> "0..*" Entidades_Entidade : LEs
+Listas_ListaEntidade *--> "0..*" Listas_Lista : LEs
 Logica_Eventos --> "0..*" Logica_Observador : observadores
 Logica_Observador <|-- Logica_Pontuacao
 Logica_Mundo --> "1" Listas_ListaEntidade : jogadores

@@ -15,10 +15,11 @@ skinparam stateBorderColor #526278
 title Persistencia | Salvar e retomar a partida
 participant "Fase / Menu_Principal" as Cliente
 participant "Persistencia::Slots" as Slots
+participant "DaoPartida\nDaoJson ou DaoTexto\nconforme Formato" as DAO
 participant "SnapshotMundo\nfuncoes livres" as Snapshot
 participant "Serializador" as Serial
 participant "ArquivoJson\nfuncoes livres" as Arquivo
-database "Arquivos locais\nJSON / .bak / .tmp" as Disco
+database "Arquivos locais\nJSON / TXT / .bak / .tmp" as Disco
 group Salvar
  Cliente -> Cliente : Fase::salvar() / capturar()
  Cliente -> Snapshot : capturar_mundo(mundo)
@@ -31,27 +32,40 @@ group Salvar
  Cliente -> Slots : salvar(dados)
  Slots -> Slots : validar(dados)\nvalidador registrado por Jogo
  opt destino ja existe
-  Slots -> Arquivo : ler_json(destino)
+  Slots -> DAO : dao().ler(destino)
+  DAO -> Arquivo : ler_json(destino)\nsomente DaoJson
   Arquivo -> Disco : ler destino
-  Arquivo --> Slots : dados anteriores
+  Arquivo --> DAO : Json
+  DAO --> Slots : dados anteriores
   Slots -> Slots : validar(anterior)
-  Slots -> Arquivo : escrever_json(destino.bak, anterior)
+  Slots -> DAO : dao().salvar(destino.bak, anterior)
+  DAO -> Arquivo : escrever_json(.bak, anterior)\nsomente DaoJson
  end
- Slots -> Arquivo : escrever_json(destino, dados)
+ Slots -> DAO : dao().salvar(destino, dados)
+ DAO -> Arquivo : escrever_json(destino, dados)\nsomente DaoJson
  Arquivo -> Disco : escrever e fechar destino.tmp
  Arquivo -> Disco : substituir destino por rename / MoveFileExW
  note over Slots,Disco
+  dao() devolve DaoJson (Formato::Json) ou DaoTexto (Formato::Texto).
+  DaoTexto le e grava chave=valor com o mesmo .tmp + rename,
+  sem passar por ArquivoJson.
   Save existente invalido bloqueia substituicao silenciosa.
   Falha remove .tmp e conserva o arquivo anterior.
  end note
 end
 group Continuar
  Cliente -> Slots : selecionar(numero) / ler()
- Slots -> Arquivo : ler_json(caminho_atual())
+ Slots -> DAO : dao().ler(caminho_atual())
+ DAO -> Arquivo : ler_json(caminho)\nsomente DaoJson
  Arquivo -> Disco : ler JSON limitado a 8 MB / profundidade 32
- Arquivo --> Slots : dados
+ Arquivo --> DAO : Json
+ DAO --> Slots : dados
  Slots -> Slots : validar(dados)
  Slots --> Cliente : dados validados
+ note over Slots,DAO
+  Se o arquivo do formato atual nao existe e o alternativo sim,
+  ler() usa o outro DAO (DaoTexto ou DaoJson) e valida o resultado.
+ end note
  Cliente -> Cliente : criar Fase1 ou Fase2 com carregar=true
  Cliente -> Cliente : Fase::restaurar(dados)\nvalidar checkpoint se houver
  Cliente -> Snapshot : restaurar_mundo(mundo, dados)

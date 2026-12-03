@@ -7,6 +7,7 @@ from pathlib import Path
 import html
 import json
 import math
+import re
 import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
@@ -34,6 +35,32 @@ for id,value in SVG.items():
     if any(s in value for s in ['Syntax Error','java.lang.','An error has occured','You should send a mail']):
         raise ValueError(f'SVG com erro de renderizacao: {id}')
 
+# Contadores calculados do modelo, para o visualizador e o PDF nao defasarem.
+_headers=sum(f['path'].endswith('.h') for f in MODEL['files'])
+_sources=sum(f['path'].endswith('.cpp') for f in MODEL['files'])
+_production=[t for t in MODEL['types'].values() if t['kind']!='module' and not t['local']]
+COUNTS={'files':len(MODEL['files']),'headers':_headers,'sources':_sources,
+        'classes':sum(t['kind']=='class' for t in _production),
+        'structs':sum(t['kind']=='struct' for t in _production),
+        'enums':sum(t['kind']=='enum' for t in _production),
+        'modules':sum(t['kind']=='module' for t in MODEL['types'].values()),
+        'locals':sum(bool(t['local']) for t in MODEL['types'].values()),
+        'diagrams':len(DIAGRAMS)}
+def revision_date():
+    """Data do commit da revisao analisada (dd/mm/aaaa); vazio se o Git nao estiver disponivel."""
+    try:
+        iso=subprocess.check_output(['git','show','-s','--format=%cs',MODEL['revision']],cwd=ROOT,text=True,stderr=subprocess.DEVNULL).strip()
+    except (OSError,subprocess.CalledProcessError):
+        return ''
+    return f'{iso[8:10]}/{iso[5:7]}/{iso[0:4]}' if re.fullmatch(r'\d{4}-\d{2}-\d{2}',iso) else ''
+REVISION_DATE=revision_date()
+REVISION_LABEL='revisão '+MODEL['revision'][:8]+(f' (commit de {REVISION_DATE})' if REVISION_DATE else '')
+SUMMARY=(f"{COUNTS['files']} arquivos próprios · {COUNTS['classes']} classes · {COUNTS['structs']} structs · "
+         f"{COUNTS['enums']} enums · {COUNTS['diagrams']} diagramas")
+NUMBERS={0:'zero',1:'um',2:'dois',3:'três',4:'quatro',5:'cinco',6:'seis',7:'sete',8:'oito',9:'nove',10:'dez'}
+def spelled(n):
+    return NUMBERS.get(n,str(n)).capitalize()
+
 PAGE=r'''<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -52,11 +79,11 @@ main{padding:18px 24px;display:grid;grid-template-columns:270px minmax(0,1fr);ga
 </style>
 </head>
 <body>
-<header><div class="topline"><div><h1>Zombies++ · UML completo</h1><p>137 arquivos próprios · 61 classes · 25 structs · 9 enums · 25 diagramas</p></div><div class="links"><a href="../../output/pdf/uml-projeto-zombies.pdf">PDF completo</a><a href="zombies-projeto.mdj" download>StarUML editável</a><a href="uml-zombies-completo.zip" download>Baixar pacote</a><a href="README.md">Análise e legenda</a></div></div>
+<header><div class="topline"><div><h1>Zombies++ · UML completo</h1><p>__SUMMARY__</p></div><div class="links"><a href="../../output/pdf/uml-projeto-zombies.pdf">PDF completo</a><a href="zombies-projeto.mdj" download>StarUML editável</a><a href="uml-zombies-completo.zip" download>Baixar pacote</a><a href="README.md">Análise e legenda</a></div></div>
 <div class="tabs" role="tablist" aria-label="Conteúdo"><button id="tab-diagrams" role="tab" aria-selected="true" aria-controls="diagrams" type="button">Diagramas</button><button id="tab-catalog" role="tab" aria-selected="false" aria-controls="catalog" type="button">Catálogo de tipos</button></div></header>
 <main id="diagrams" role="tabpanel" aria-labelledby="tab-diagrams"><aside><label for="diagram-search">Encontrar um diagrama</label><input id="diagram-search" type="search" placeholder="Ex.: persistência, fases, IA"><nav id="navigation" aria-label="Vistas UML"></nav></aside><section class="viewer"><h2 id="diagram-title"></h2><p id="description"></p><div class="tools"><button id="zoom-out" type="button" aria-label="Diminuir zoom">−</button><output id="zoom-label" aria-live="polite"></output><button id="zoom-in" type="button" aria-label="Aumentar zoom">+</button><button id="fit" type="button">Ajustar à tela</button><button id="actual" type="button">100%</button><a id="svg-link" download>SVG</a><a id="source-link" download>PlantUML editável</a></div><div id="viewport" aria-label="Diagrama; use as barras de rolagem para navegar"><div id="drawing"></div></div><p class="hint">A prancha 15 reúne todos os membros. As vistas 02–14 detalham cada parte. Amplie e role para ler diagramas extensos; Ctrl + roda ajusta o zoom.</p><p id="sources"></p></section></main>
-<section id="catalog" role="tabpanel" aria-labelledby="tab-catalog" hidden><h2>Tipos, membros e origem</h2><p class="note">Nomes reais, com namespace completo. Os 23 agrupamentos «module» representam funções livres; não são classes C++. Dois structs «local» são auxiliares de implementação.</p><div class="catalog-layout"><div><label for="type-search">Buscar classe, struct, enum ou módulo</label><input id="type-search" type="search" placeholder="Ex.: Jogador, Mundo, Repositorio"><div id="type-list" class="type-list"></div></div><article id="type-detail" class="panel" aria-live="polite"></article></div></section>
-<footer>Implementação analisada em 10/10/2026 · revisão __REV__ · defaults omitidos nas vistas de classes · SFML e nlohmann::json representados como dependências externas.</footer>
+<section id="catalog" role="tabpanel" aria-labelledby="tab-catalog" hidden><h2>Tipos, membros e origem</h2><p class="note">Nomes reais, com namespace completo. Os __MODULES__ agrupamentos «module» representam funções livres; não são classes C++. __LOCALS__ structs «local» são auxiliares de implementação.</p><div class="catalog-layout"><div><label for="type-search">Buscar classe, struct, enum ou módulo</label><input id="type-search" type="search" placeholder="Ex.: Jogador, Mundo, Repositorio"><div id="type-list" class="type-list"></div></div><article id="type-detail" class="panel" aria-live="polite"></article></div></section>
+<footer>Código analisado: __REVISION__ · defaults omitidos nas vistas de classes · SFML e nlohmann::json representados como dependências externas.</footer>
 <script>
 'use strict';
 const diagrams=__DIAGRAMS__;
@@ -82,7 +109,9 @@ $('type-list').addEventListener('click',e=>{const b=e.target.closest('[data-type
 def data_json(value):
     return json.dumps(value,ensure_ascii=False).replace('</',r'<\/')
 
-page=PAGE.replace('__REV__',MODEL['revision'][:8]).replace('__DIAGRAMS__',data_json(DIAGRAMS)).replace('__SVGS__',data_json(SVG)).replace('__MODEL__',data_json(MODEL))
+page=(PAGE.replace('__REVISION__',REVISION_LABEL).replace('__SUMMARY__',SUMMARY)
+      .replace('__MODULES__',str(COUNTS['modules'])).replace('__LOCALS__',spelled(COUNTS['locals']))
+      .replace('__DIAGRAMS__',data_json(DIAGRAMS)).replace('__SVGS__',data_json(SVG)).replace('__MODEL__',data_json(MODEL)))
 (OUT/'index.html').write_text(page)
 
 FONTS=Path('/usr/share/fonts/truetype/dejavu')
@@ -112,7 +141,7 @@ def begin(size,title,section,anchor=None):
     c.drawString(42,h-60,title)
     c.setStrokeColor(LINE);c.line(42,h-77,w-42,h-77)
     c.setFillColor(MUTED);c.setFont('DejaVu Sans',8)
-    c.drawString(42,22,'UML da implementação · 10/10/2026 · revisão '+MODEL['revision'][:8])
+    c.drawString(42,22,'UML da implementação · '+REVISION_LABEL)
     c.drawRightString(w-42,22,str(page_number))
     if anchor:
         c.bookmarkPage(anchor);c.addOutlineEntry(title,anchor,0,False)
@@ -138,11 +167,11 @@ def table(data,widths,y,header=True):
     return y-th-12
 
 y=begin(A4,'UML completo do projeto','análise',anchor='inicio')
-y=para('<b>137 arquivos C++ próprios analisados</b><br/>75 cabeçalhos e 62 fontes · 61 classes · 25 structs · 9 enums · 25 diagramas.',y)
+y=para(f"<b>{COUNTS['files']} arquivos C++ próprios analisados</b><br/>{COUNTS['headers']} cabeçalhos e {COUNTS['sources']} fontes · {COUNTS['classes']} classes · {COUNTS['structs']} structs · {COUNTS['enums']} enums · {COUNTS['diagrams']} diagramas.",y)
 y=para('Esta documentação representa o código existente. Os tipos e membros foram extraídos por árvore sintática, e as relações de propriedade e os fluxos foram conferidos nas implementações. SFML e nlohmann::json aparecem como dependências externas.',y)
 y=para('<b>Estrutura central.</b> Jogo inicializa serviços e telas. Gerenciador_Estados possui as telas e delega ao estado ativo; gráficos e eventos cuidam da janela e da entrada. Fase herda de Estado e coordena listas, colisões, sessão, eventos, câmera, painel e persistência.',y)
 y=para('<b>Simulação.</b> Logica::Mundo fornece referências temporárias aos objetos da Fase. Logica::simular executa um passo fixo de 1/60 segundo; funções puras implementam movimento e decisões de IA. A câmera e o descarte visual não interrompem a simulação das entidades.',y)
-y=para('<b>Persistência.</b> Três slots guardam snapshots completos, backups e RNG. Serializador tem acesso friend. A retomada valida listas temporárias antes da troca. Resultados de tempo e pontos ficam em repositórios distintos, com deduplicação pelo ID da partida.',y)
+y=para('<b>Persistência.</b> Três slots guardam snapshots completos, backups e RNG; a leitura e a escrita passam pelo DAO selecionado (DaoJson ou DaoTexto). Serializador tem acesso friend. A retomada valida listas temporárias antes da troca. Resultados de tempo e pontos ficam em repositórios distintos, com deduplicação pelo ID da partida.',y)
 y=para('<b>Como ler.</b> A vista 01 dá o mapa geral; 02 a 14 detalham os subsistemas; 15 contém todos os membros numa única prancha. As vistas 16 a 25 explicam componentes e comportamento. O tamanho das páginas dos diagramas acompanha o desenho para preservar os textos ao ampliar.',y)
 y=para('O visualizador <b>docs/uml/index.html</b> inclui zoom e catálogo pesquisável. Os fontes editáveis estão em <b>docs/uml/plantuml</b>, e o modelo com arquivos, linhas e hashes está em <b>docs/uml/modelo-uml.json</b>.',y)
 c.showPage()
@@ -157,6 +186,7 @@ y=table([
     ['Observer','Eventos notifica Pontuacao e ObservadorSom. Efeitos recebe pelo serviço de áudio.'],
     ['Strategy','CriterioResultado, CriterioPontos e CriterioTempo; classificação dos repositórios.'],
     ['Iterator','Lista<TL>::Iterador percorre os nós da lista acadêmica.'],
+    ['DAO','DaoPartida define ler e salvar; DaoJson e DaoTexto implementam os formatos; Slots escolhe pelo Formato.'],
 ], [90,A4[0]-174],y)
 y=para('<b>Fidelidade ao código.</b> Pause e Ranking herdam de Estado; Botao está em Estados::Menu, no singular. Os observadores de teclado existem, mas o loop atual encaminha sf::Event diretamente para Estado::tratar_evento. Preferências, controles e seleção de slots são modos internos das telas.',y)
 y=para('<b>Regras de resultado.</b> Tempo: vitória sem assistência. Pontos: total positivo sem assistência, mesmo após derrota. F2 pode recuperar checkpoint antes de confirmar nomes e marca a tentativa como assistida. A vitória na fase 1 em dupla avança para a fase 2 em dupla, preservando o tempo total.',y)

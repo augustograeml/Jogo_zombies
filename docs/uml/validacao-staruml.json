@@ -1,20 +1,20 @@
 {
   "staruml": "7.1.1",
-  "sourceRevision": "b327689942dbc236e44171628165240a922c83ba",
-  "types": 120,
-  "attributes": 297,
-  "operations": 565,
-  "structuralRelations": 228,
+  "sourceRevision": "b89a06e94bdd8df163ba143b3cef0c4ad57c14e5",
+  "types": 126,
+  "attributes": 300,
+  "operations": 581,
+  "structuralRelations": 241,
   "diagrams": [
     {
       "name": "01-visao-geral | Zombies++ | Estrutura geral dos tipos proprios",
       "type": "UMLClassDiagram",
-      "views": 221
+      "views": 230
     },
     {
       "name": "02-personagens | Entidades | Base, personagens, IA e animacao",
       "type": "UMLClassDiagram",
-      "views": 44
+      "views": 48
     },
     {
       "name": "03-obstaculos | Entidades | Obstaculos e interacoes",
@@ -34,7 +34,7 @@
     {
       "name": "06-fases | Estados | Fases e coordenacao da partida",
       "type": "UMLClassDiagram",
-      "views": 53
+      "views": 54
     },
     {
       "name": "07-listas | Listas | Colecao encadeada e Iterator",
@@ -54,7 +54,7 @@
     {
       "name": "10-persistencia | Persistencia | Saves, validacao e snapshots",
       "type": "UMLClassDiagram",
-      "views": 24
+      "views": 39
     },
     {
       "name": "11-ranking-strategy | Persistencia | Rankings e Strategy",
@@ -79,7 +79,7 @@
     {
       "name": "15-classes-completo | Zombies++ | Catalogo completo de membros e relacoes",
       "type": "UMLClassDiagram",
-      "views": 344
+      "views": 367
     },
     {
       "name": "16-componentes | Zombies++ | Componentes e dependencias",
@@ -109,7 +109,7 @@
     {
       "name": "21-sequencia-save-retomada | Persistencia | Salvar e retomar a partida",
       "type": "UMLSequenceDiagram",
-      "views": 50
+      "views": 58
     },
     {
       "name": "22-sequencia-resultado | Resultado | Nomes, rankings e proxima fase",
@@ -119,7 +119,7 @@
     {
       "name": "23-ia-arqueiro | IA | Estados do arqueiro",
       "type": "UMLStatechartDiagram",
-      "views": 13
+      "views": 14
     },
     {
       "name": "24-ia-corpo-a-corpo | IA | Zumbi e gigante",
@@ -132,6 +132,6 @@
       "views": 76
     }
   ],
-  "totalElements": 15946,
+  "totalElements": 16481,
   "nativeLayoutErrors": 0
 }

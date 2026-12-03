@@ -1,6 +1,6 @@
 {
   "project": "Zombies++",
-  "revision": "c222ac8b92c7a939391f9db7abd8bcb05c61dec7",
+  "revision": "b89a06e94bdd8df163ba143b3cef0c4ad57c14e5",
   "files": [
     {
       "path": "Animacao/corrida.h",
@@ -13146,7 +13146,7 @@
     },
     {
       "a": "Listas::ListaEntidade",
-      "b": "Listas::Lista",
+      "b": "Entidades::Entidade",
       "kind": "composition",
       "label": "LEs",
       "multiplicity": "0..*",
@@ -13154,7 +13154,7 @@
     },
     {
       "a": "Listas::ListaEntidade",
-      "b": "Entidades::Entidade",
+      "b": "Listas::Lista",
       "kind": "composition",
       "label": "LEs",
       "multiplicity": "0..*",
@@ -13980,9 +13980,9 @@
       "a": "Persistencia::Slots",
       "b": "Persistencia::ArquivoJson",
       "kind": "dependency",
-      "label": "ler / escrever",
+      "label": "validar: numero / inteiro",
       "multiplicity": "",
-      "evidence": "declaracao"
+      "evidence": "src/slots.cpp:33"
     },
     {
       "a": "Persistencia::Slots",
@@ -13990,15 +13990,71 @@
       "kind": "dependency",
       "label": "DAO selecionado",
       "multiplicity": "",
-      "evidence": "declaracao"
+      "evidence": "src/slots.cpp:21"
+    },
+    {
+      "a": "Persistencia::Slots",
+      "b": "Persistencia::DaoJson",
+      "kind": "dependency",
+      "label": "instancias proprias\ndao() / ler() / listar() / recuperar()",
+      "multiplicity": "",
+      "evidence": "src/slots.cpp:22"
+    },
+    {
+      "a": "Persistencia::Slots",
+      "b": "Persistencia::DaoTexto",
+      "kind": "dependency",
+      "label": "instancias proprias\ndao() / ler() / listar() / recuperar()",
+      "multiplicity": "",
+      "evidence": "src/slots.cpp:23"
     },
     {
       "a": "Persistencia::DaoJson",
       "b": "Persistencia::ArquivoJson",
       "kind": "dependency",
-      "label": "JSON",
+      "label": "ler_json / escrever_json",
       "multiplicity": "",
-      "evidence": "declaracao"
+      "evidence": "src/dao_texto.cpp:25"
+    },
+    {
+      "a": "Persistencia::DaoTextoFuncoes",
+      "b": "Persistencia::DaoTexto",
+      "kind": "dependency",
+      "label": "ler_texto / escrever_texto",
+      "multiplicity": "",
+      "evidence": "src/dao_texto.cpp:65"
+    },
+    {
+      "a": "Jogo",
+      "b": "Persistencia::Slots",
+      "kind": "dependency",
+      "label": "definir_validador",
+      "multiplicity": "",
+      "evidence": "src/jogo.cpp:15"
+    },
+    {
+      "a": "Estados::Menus::Menu_Principal",
+      "b": "Persistencia::Formato",
+      "kind": "dependency",
+      "label": "selecionar_formato / formato_atual",
+      "multiplicity": "",
+      "evidence": "src/menu_principal.cpp:97"
+    },
+    {
+      "a": "Estados::Menus::Pause",
+      "b": "Persistencia::Slots",
+      "kind": "dependency",
+      "label": "selecionar_formato / formato_atual",
+      "multiplicity": "",
+      "evidence": "src/pause.cpp:50"
+    },
+    {
+      "a": "Estados::Menus::Pause",
+      "b": "Persistencia::Formato",
+      "kind": "dependency",
+      "label": "Formato::Json / Texto",
+      "multiplicity": "",
+      "evidence": "src/pause.cpp:51"
     },
     {
       "a": "Persistencia::RepositorioRanking",
@@ -14540,7 +14596,7 @@
     {
       "id": "10-persistencia",
       "title": "Persistencia | Saves, validacao e snapshots",
-      "description": "Serializador com acesso friend, slots, resumo de saves, migração de formato e snapshot transacional. Json é alias de nlohmann::json.",
+      "description": "Serializador com acesso friend, slots, resumo de saves, DAOs de partida (abstrato, JSON e texto) selecionados pelo formato, migração de formato e snapshot transacional. Json é alias de nlohmann::json.",
       "kind": "classes",
       "types": [
         "Entidades::Entidade",
@@ -14552,6 +14608,7 @@
         "Persistencia::DaoPartida",
         "Persistencia::DaoTexto",
         "Persistencia::DaoTextoFuncoes",
+        "Persistencia::Formato",
         "Persistencia::Migracao",
         "Persistencia::ResumoSlot",
         "Persistencia::Serializador",

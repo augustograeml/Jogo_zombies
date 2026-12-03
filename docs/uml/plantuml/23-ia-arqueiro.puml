@@ -24,6 +24,7 @@ Preparando : [alvo mudou] / reiniciar preparacao
 Preparando --> Recarga : preparacao >= 30\nretornar true / atirar()
 Preparando --> Patrulha : nenhum alvo / preparacao=0
 Patrulha --> Recarga : [recarregando]
+Preparando --> Recarga : [recarregando]\npreparacao=0
 Recarga --> Recarga : [recarregando]\npreparacao=0
 Recarga --> Preparando : recarga terminou + alvo valido
 Recarga --> Patrulha : recarga terminou + sem alvo

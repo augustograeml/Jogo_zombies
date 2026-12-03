@@ -176,8 +176,10 @@ def resolve(name,scope):
     return matches[0] if len(matches)==1 else None
 
 def references(value,scope):
-    return {q for token in re.findall(r'[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*',value)
-            if (q:=resolve(token,scope))}
+    # Ordenado: a ordem de iteracao de um set varia entre processos (hash aleatorio)
+    # e mudaria a ordem das relacoes no JSON/PlantUML a cada regeneracao.
+    return sorted({q for token in re.findall(r'[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*',value)
+                   if (q:=resolve(token,scope))})
 
 # Classes de conveniência de namespaces são marcadas <<module>>: NÃO existem
 # como classes C++. Servem apenas para representar funções livres nos diagramas.
@@ -274,9 +276,17 @@ edge('Persistencia::RepositorioPontos','Persistencia::CriterioPontos','dependenc
 edge('Persistencia::SnapshotMundo','Persistencia::Serializador','dependency','cada entidade')
 edge('Persistencia::SnapshotMundo','Persistencia::Migracao','dependency','migrar_partida')
 edge('Persistencia::SnapshotMundo','Persistencia::Aleatorio','dependency','restaura motor')
-edge('Persistencia::Slots','Persistencia::ArquivoJson','dependency','ler / escrever')
-edge('Persistencia::Slots','Persistencia::DaoPartida','dependency','DAO selecionado')
-edge('Persistencia::DaoJson','Persistencia::ArquivoJson','dependency','JSON')
+edge('Persistencia::Slots','Persistencia::ArquivoJson','dependency','validar: numero / inteiro','', 'src/slots.cpp:33')
+edge('Persistencia::Slots','Persistencia::DaoPartida','dependency','DAO selecionado','', 'src/slots.cpp:21')
+# Slots instancia os dois DAOs concretos (static locais em dao()/recuperar() e temporarios em ler()/listar()).
+edge('Persistencia::Slots','Persistencia::DaoJson','dependency','instancias proprias\ndao() / ler() / listar() / recuperar()','', 'src/slots.cpp:22')
+edge('Persistencia::Slots','Persistencia::DaoTexto','dependency','instancias proprias\ndao() / ler() / listar() / recuperar()','', 'src/slots.cpp:23')
+edge('Persistencia::DaoJson','Persistencia::ArquivoJson','dependency','ler_json / escrever_json','', 'src/dao_texto.cpp:25')
+edge('Persistencia::DaoTextoFuncoes','Persistencia::DaoTexto','dependency','ler_texto / escrever_texto','', 'src/dao_texto.cpp:65')
+edge('Jogo','Persistencia::Slots','dependency','definir_validador','', 'src/jogo.cpp:15')
+edge('Estados::Menus::Menu_Principal','Persistencia::Formato','dependency','selecionar_formato / formato_atual','', 'src/menu_principal.cpp:97')
+edge('Estados::Menus::Pause','Persistencia::Slots','dependency','selecionar_formato / formato_atual','', 'src/pause.cpp:50')
+edge('Estados::Menus::Pause','Persistencia::Formato','dependency','Formato::Json / Texto','', 'src/pause.cpp:51')
 edge('Persistencia::RepositorioRanking','Persistencia::ArquivoJson','dependency','ler / escrever')
 edge('Persistencia::RepositorioPontos','Persistencia::ArquivoJson','dependency','ler / escrever')
 edge('Logica::Simulacao','Logica::Mundo','dependency','contexto por referencia')
@@ -373,7 +383,10 @@ endlegend
 DIAGRAMS=[]
 def structural(filename,title,names=None,full=True,kinds=None,notes='',desc=''):
     names=sorted(set(names or MODEL.keys()))
-    body=HEADER+'title '+title+'\n\n'
+    # A prancha completa (15) so roteia com Graphviz e linetype ortho: o Smetana falha
+    # (Pshortestpath failed) e, com polyline/curve, o Graphviz descarta uma aresta.
+    header=HEADER.replace('skinparam linetype polyline','skinparam linetype ortho') if filename.startswith('15-') else HEADER
+    body=header+'title '+title+'\n\n'
     groups=sorted(set(group(q) for q in names))
     for g in groups:
         body+=f'package "{g}" {COLORS.get(g,"#EEEEEE")} {{\n'
@@ -418,9 +431,9 @@ structural('08-logica-movimento-ia','Logica | Entrada, movimento e decisoes de I
     desc='Modelos e funções puras de comandos, salto, queda, movimento, orientação e inteligência artificial. Comandos é alias de std::array<Controle, 2>.')
 structural('09-eventos-audio','Logica e Audio | Observer, pontuacao e efeitos',select('Logica::Evento','Logica::Notificacao','Logica::Observador','Logica::Eventos','Logica::Pontuacao','Audio'),
     desc='Observer ativo da simulação: o Subject publica fatos para Pontuacao e ObservadorSom. Efeitos também implementa Observador e recebe via serviço de áudio.')
-structural('10-persistencia','Persistencia | Saves, validacao e snapshots',select('Persistencia::Serializador','Persistencia::Slots','Persistencia::ResumoSlot','Persistencia::ArquivoJson','Persistencia::DaoPartida','Persistencia::DaoJson','Persistencia::DaoTexto','Persistencia::DaoTextoFuncoes','Persistencia::SnapshotMundo','Persistencia::Aleatorio','Persistencia::Migracao')+['Logica::Mundo','Entidades::Entidade','Listas::ListaEntidade'],
-    notes='note bottom of Persistencia_SnapshotMundo\nValida listas temporarias e somente depois troca o mundo.\nFalhas preservam o mundo atual e o motor aleatorio.\nend note\n',
-    desc='Serializador com acesso friend, slots, resumo de saves, migração de formato e snapshot transacional. Json é alias de nlohmann::json.')
+structural('10-persistencia','Persistencia | Saves, validacao e snapshots',select('Persistencia::Serializador','Persistencia::Slots','Persistencia::ResumoSlot','Persistencia::ArquivoJson','Persistencia::DaoPartida','Persistencia::DaoJson','Persistencia::DaoTexto','Persistencia::DaoTextoFuncoes','Persistencia::Formato','Persistencia::SnapshotMundo','Persistencia::Aleatorio','Persistencia::Migracao')+['Logica::Mundo','Entidades::Entidade','Listas::ListaEntidade'],
+    notes='note bottom of Persistencia_SnapshotMundo\nValida listas temporarias e somente depois troca o mundo.\nFalhas preservam o mundo atual e o motor aleatorio.\nend note\nnote bottom of Persistencia_Slots\nSingleton. Seleciona DaoJson ou DaoTexto pelo Formato;\na leitura e a escrita passam pelo DAO escolhido.\nend note\n',
+    desc='Serializador com acesso friend, slots, resumo de saves, DAOs de partida (abstrato, JSON e texto) selecionados pelo formato, migração de formato e snapshot transacional. Json é alias de nlohmann::json.')
 structural('11-ranking-strategy','Persistencia | Rankings e Strategy',select('Persistencia::Resultado','Persistencia::ResultadoPontos','Persistencia::CriterioResultado','Persistencia::CriterioPontos','Persistencia::CriterioTempo','Persistencia::RepositorioRanking','Persistencia::RepositorioPontos','Persistencia::ArquivoJson'),
     notes='note bottom of Persistencia_RepositorioRanking\nTempos: somente vitorias sem assistencia.\nClassifica usando CriterioTempo.\nend note\nnote bottom of Persistencia_RepositorioPontos\nPontos positivos: vitoria ou derrota, sem assistencia.\nConsulta recebe CriterioResultado por referencia.\nID da partida evita duplicacao.\nend note\n',
     desc='Duas estruturas de resultado, repositórios separados e políticas de ordenação por tempo e por pontos.')
