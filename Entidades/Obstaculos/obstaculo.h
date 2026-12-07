@@ -17,11 +17,9 @@ namespace Entidades
                 virtual bool e_escorregadio() const { return false; }
                 bool e_coletavel() const override { return false; }
 
-                // Obstaculos estaticos nao precisam de um passo proprio.
-                // Subclasses implementam somente as interacoes que possuem.
                 virtual void executar() {}
                 virtual void mover() {}
-                virtual void atualizar() {}
+                void atualizar() override;
                 void colidir(Entidade*, int) override {}
         };
     }

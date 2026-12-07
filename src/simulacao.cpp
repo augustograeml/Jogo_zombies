@@ -1,7 +1,6 @@
 #include "../Logica/mundo.h"
 #include "../Entidades/Personagens/jogador.h"
 #include "../Entidades/Personagens/inimigo.h"
-#include "../Entidades/Obstaculos/coracao.h"
 #include "../Persistencia/aleatorio.h"
 #include "../Persistencia/pontos.h"
 namespace Logica {
@@ -38,9 +37,11 @@ FimPasso simular(Mundo& m, const Comandos& comandos) {
         inimigo->perceber(visiveis);
         antes.push_back({*it,(*it)->get_vida(),(*it)->get_vivo(),0});
     }
-    for (auto it = obstaculos.get_primeiro(); it != nullptr; ++it)
+    for (auto it = obstaculos.get_primeiro(); it != nullptr; ++it) {
+        (*it)->atualizar();
         if ((*it)->e_coletavel())
             antes.push_back({*it,(*it)->get_vida(),(*it)->get_vivo(),0});
+    }
     jogadores.executar();
     inimigos.executar();
     motor_fase = Persistencia::motor();

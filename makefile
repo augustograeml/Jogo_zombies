@@ -52,7 +52,12 @@ build/teste-logica$(EXE): tests/logica.cpp Audio/sintese.h Logica/entrada.h Logi
 	$(CXX) $(CXXFLAGS) $< -o $@
 build/novidades$(EXE): tests/novidades.cpp $(TEST_OBJECTS) $(HEADERS)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) tests/novidades.cpp $(TEST_OBJECTS) $(LDLIBS) -o $@
-.PHONY: test-logica test-integracao
+.PHONY: test-logica test-integracao test-plataformas
+build/plataformas$(EXE): verificacao/plataformas.cpp $(TEST_OBJECTS) $(HEADERS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) $< $(TEST_OBJECTS) $(LDLIBS) -o $@
+test-plataformas: build/plataformas$(EXE)
+	./build/plataformas$(EXE)
+
 test-logica: build/comportamentos$(EXE) build/teste-animacao$(EXE) build/teste-fisica$(EXE) build/teste-persistencia$(EXE) build/teste-persistencia-texto$(EXE) build/teste-logica$(EXE) build/geracao-aleatoria$(EXE)
 	./build/teste-animacao$(EXE)
 	./build/teste-fisica$(EXE)
@@ -61,7 +66,7 @@ test-logica: build/comportamentos$(EXE) build/teste-animacao$(EXE) build/teste-f
 	./build/teste-logica$(EXE)
 	./build/comportamentos$(EXE)
 	./build/geracao-aleatoria$(EXE)
-test-integracao: build/checkpoint$(EXE) build/controles$(EXE) build/ia-terreno$(EXE) build/comandos$(EXE) build/expansao$(EXE) build/percurso-continuo$(EXE) build/escala-mundo$(EXE) build/apresentacao$(EXE) build/novo-slot$(EXE) build/comportamentos-integracao$(EXE) build/acessibilidade$(EXE) build/servicos$(EXE) build/camera$(EXE) build/caminhada$(EXE) build/testes$(EXE) build/novidades$(EXE) build/superficies$(EXE) build/animacao-integracao$(EXE) build/resultado-falha$(EXE) build/menu-saves$(EXE) build/fluxo-menus$(EXE) build/refatoracao$(EXE)
+test-integracao: test-plataformas build/checkpoint$(EXE) build/controles$(EXE) build/ia-terreno$(EXE) build/comandos$(EXE) build/expansao$(EXE) build/percurso-continuo$(EXE) build/escala-mundo$(EXE) build/apresentacao$(EXE) build/novo-slot$(EXE) build/comportamentos-integracao$(EXE) build/acessibilidade$(EXE) build/servicos$(EXE) build/camera$(EXE) build/caminhada$(EXE) build/testes$(EXE) build/novidades$(EXE) build/superficies$(EXE) build/animacao-integracao$(EXE) build/resultado-falha$(EXE) build/menu-saves$(EXE) build/fluxo-menus$(EXE) build/refatoracao$(EXE)
 	./build/testes$(EXE)
 	./build/comandos$(EXE)
 	./build/checkpoint$(EXE)
