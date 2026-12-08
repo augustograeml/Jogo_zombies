@@ -47,9 +47,12 @@ namespace Entidades
                     getPosicao().x, getPosicao().y, alvos, recarregar > 0);
                 if (comportamento.acao == Logica::AcaoArqueiro::Preparando) {
                     velocidade.x = 0;
-                    if (!nochao) velocidade.y += 0.1f; else velocidade.y = 0;
+                    if (!nochao) 
+                        velocidade.y += 0.1f; 
+                    else 
+                        velocidade.y = 0;
                     atualizar(); nochao = false;
-                    corpo.setFillColor(sf::Color(255, 160, 100));
+                    corpo.setFillColor(sf::Color(255, 160, 100)); //laranja
                 } else { mover(); corpo.setFillColor(sf::Color::White); }
                 if (recarregar > 0) --recarregar;
                 if (disparar) { direcao = comportamento.direita; atirar(); }
