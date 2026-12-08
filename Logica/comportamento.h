@@ -34,7 +34,6 @@ inline bool decidir_arqueiro(EstadoArqueiro& e, float x, float y, const std::vec
     e.acao = AcaoArqueiro::Preparando;
 
     if (++e.preparacao < antecipacao) 
-
         return false;
         
     e.preparacao = 0; e.acao = AcaoArqueiro::Recarga;

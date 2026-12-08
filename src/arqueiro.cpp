@@ -54,7 +54,8 @@ namespace Entidades
                     atualizar(); nochao = false;
                     corpo.setFillColor(sf::Color(255, 160, 100)); //laranja
                 } else { mover(); corpo.setFillColor(sf::Color::White); }
-                if (recarregar > 0) --recarregar;
+                if (recarregar > 0) 
+                    --recarregar;
                 if (disparar) { direcao = comportamento.direita; atirar(); }
             }
             for (auto& flecha : vetor_projeteis) flecha.executar();
