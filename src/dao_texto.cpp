@@ -22,6 +22,7 @@ void escrever_atomico(const std::filesystem::path& caminho, const std::string& c
     }
 }
 }
+
 Json DaoJson::ler(const std::filesystem::path& caminho) const { return ler_json(caminho); }
 void DaoJson::salvar(const std::filesystem::path& caminho, const Json& dados) const { escrever_json(caminho, dados); }
 Json DaoTexto::ler(const std::filesystem::path& caminho) const {
@@ -50,6 +51,7 @@ Json DaoTexto::ler(const std::filesystem::path& caminho) const {
     if (!encontrou) throw std::runtime_error("Snapshot TXT vazio.");
     return resultado;
 }
+
 void DaoTexto::salvar(const std::filesystem::path& caminho, const Json& dados) const {
     std::ostringstream texto;
     texto << cabecalho << '\n';

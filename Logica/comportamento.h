@@ -11,7 +11,6 @@ struct EstadoArqueiro {
     unsigned preparacao = 0;
     bool direita = true;
 };
-// Decisao pura, sem teclado, janela, ponteiros de entidade ou relogio real.
 inline bool decidir_arqueiro(EstadoArqueiro& e, float x, float y, const std::vector<Alvo>& jogadores,
                             bool recarregando, float alcance = Recursos::Configuracao::alcance_arqueiro,
                             unsigned antecipacao = Recursos::Configuracao::preparacao_arqueiro) {
@@ -27,6 +26,7 @@ inline bool decidir_arqueiro(EstadoArqueiro& e, float x, float y, const std::vec
     e.alvo = escolhido ? escolhido->id : -1;
     if (recarregando) { e.acao = AcaoArqueiro::Recarga; e.preparacao = 0; return false; }
     if (!escolhido) { e.acao = AcaoArqueiro::Patrulha; e.preparacao = 0; return false; }
+    // compara a posicao horizontal dos dois pra saber pra qual lado vai atirar
     e.direita = escolhido->x >= x;
     if (e.acao != AcaoArqueiro::Preparando || anterior != e.alvo) e.preparacao = 0;
     e.acao = AcaoArqueiro::Preparando;
